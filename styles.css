@@ -219,5 +219,10 @@ body .nav.scrolled .icon-btn{background:#12284d;color:#fff;border-color:#1c3560}
   .timeline,.steps{grid-template-columns:1fr}
 }
 @media(max-width:700px){.eyebrow{font-size:.78rem;letter-spacing:.1em;line-height:1.5}.cover h1{white-space:normal}}
+.cv-actions{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 0}
+.cv-preview{display:block;max-width:720px;margin-top:26px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:var(--text)}
+.cv-preview img{display:block;width:100%;height:auto}
+.cv-preview span{display:block;padding:12px 16px;background:var(--surface);font:500 .85rem var(--sans);color:var(--accent-t)}
+.cv-preview:hover{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.nav,.icon-btn{display:none}.view{display:block!important}body{background:#fff;color:#000}.page{padding-top:20px}}
