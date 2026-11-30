@@ -169,6 +169,7 @@ h4{font-size:1.1rem;margin-bottom:4px}
 
 
 /* ===== HOME BODY ===== */
+.on-home .footer .wrap{max-width:1560px;padding-left:clamp(28px,4vw,64px);padding-right:clamp(28px,4vw,64px)}
 .home-body{max-width:1560px;padding-left:clamp(28px,4vw,64px);padding-right:clamp(28px,4vw,64px)}
 .intro{display:grid;grid-template-columns:200px 1fr;gap:48px;align-items:center;padding-bottom:64px;border-bottom:1px solid var(--line)}
 .intro-text{font:500 clamp(1.2rem,2.4vw,1.65rem)/1.5 var(--serif);color:var(--text);max-width:1100px;margin-bottom:18px}
