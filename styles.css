@@ -187,7 +187,8 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .hl-links a{color:var(--accent-t);font-weight:500}
 .hl-links a:hover{text-decoration:underline}
 @media(max-width:1180px){.highlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hl-book{display:block;width:150px;margin-top:20px;border-radius:4px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .25s}
+.hl-book{display:block;width:150px;margin:20px auto 0;border-radius:4px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .25s}
+.hl-book + .links-row,.hl-photo + .links-row{margin-top:16px}
 .hl-book:hover{transform:translateY(-3px)}
 .hl-book img{display:block;width:100%;height:auto}
 .hl-photo{display:block;margin-top:18px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-alt)}
