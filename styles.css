@@ -171,7 +171,7 @@ h4{font-size:1.1rem;margin-bottom:4px}
 /* ===== HOME BODY ===== */
 .home-body{max-width:1560px;padding-left:clamp(28px,4vw,64px);padding-right:clamp(28px,4vw,64px)}
 .intro{display:grid;grid-template-columns:200px 1fr;gap:48px;align-items:center;padding-bottom:64px;border-bottom:1px solid var(--line)}
-.intro-text{font:500 clamp(1.2rem,2.4vw,1.65rem)/1.5 var(--serif);color:var(--text);max-width:1000px;margin-bottom:18px}
+.intro-text{font:500 clamp(1.2rem,2.4vw,1.65rem)/1.5 var(--serif);color:var(--text);max-width:1040px;margin-bottom:18px}
 .highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:56px}
 .hl{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:28px 24px;transition:transform .25s,box-shadow .25s}
 .hl:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
