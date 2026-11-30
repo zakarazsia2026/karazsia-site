@@ -64,8 +64,8 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .prose p:first-child{color:var(--text)}
 
 /* ===== COVER (home) ===== */
-.cover{position:relative;width:100%;min-height:100vh;aspect-ratio:2010/1326;display:flex;align-items:flex-start;justify-content:center;text-align:left;padding:0;color:#fff;background:url(assets/cover.jpg) center 66%/cover no-repeat,repeating-linear-gradient(135deg,#0d0d0d 0 14px,#121212 14px 28px)}
-.cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.05) 25vh,rgba(0,0,0,.1) 55vh,rgba(0,0,0,.72) 100vh,rgba(0,0,0,.85) 100%)}
+.cover{position:relative;width:100%;height:100vh;min-height:520px;display:flex;align-items:flex-start;justify-content:center;text-align:left;padding:0;color:#fff;background:url(assets/cover.jpg) center 100%/max(100%,calc(100vh * 1.515)) auto no-repeat,repeating-linear-gradient(135deg,#0d0d0d 0 14px,#121212 14px 28px)}
+.cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.05) 25vh,rgba(0,0,0,.1) 55vh,rgba(0,0,0,.58) 100%)}
 .cover-inner{position:absolute;left:0;right:0;top:calc(100vh - 44px);transform:translateY(-100%);max-width:1120px;margin:0 auto;padding:0 28px;width:100%;min-width:0}
 .eyebrow{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8);margin:0;font-family:var(--sans);font-weight:500;font-size:1.05rem;letter-spacing:.16em;text-transform:uppercase}
 .cover h1{text-shadow:0 2px 18px rgba(0,0,0,.55);font-size:clamp(2.2rem,8.6vw,7rem);margin-bottom:16px;letter-spacing:-.03em;font-weight:700;line-height:.98;white-space:nowrap;color:#fff}
