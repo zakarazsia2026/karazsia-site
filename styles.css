@@ -190,6 +190,9 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .hl-book{display:block;width:150px;margin:20px auto 0;border-radius:4px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .25s}
 .hl-photo + .hl-photo{margin-top:12px}
 .hl-book + .links-row,.hl-photo + .links-row{margin-top:16px}
+.hl{display:flex;flex-direction:column}
+.hl > .links-row{margin-top:auto;padding-top:18px}
+.hl > .hl-book + .links-row,.hl > .hl-photo + .links-row{margin-top:auto}
 .hl-book:hover{transform:translateY(-3px)}
 .hl-book img{display:block;width:100%;height:auto}
 .hl-photo{display:block;margin-top:18px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-alt)}
