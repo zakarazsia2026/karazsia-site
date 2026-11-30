@@ -64,7 +64,7 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .prose p:first-child{color:var(--text)}
 
 /* ===== COVER (home) ===== */
-.cover{position:relative;min-height:100vh;display:flex;align-items:flex-end;justify-content:center;text-align:left;padding:calc(var(--nav-h) + 40px) 0 72px;color:#fff;background:url(assets/cover.jpg) center 87%/cover no-repeat,repeating-linear-gradient(135deg,#0d0d0d 0 14px,#121212 14px 28px)}
+.cover{position:relative;min-height:100vh;display:flex;align-items:flex-end;justify-content:center;text-align:left;padding:calc(var(--nav-h) + 40px) 0 72px;color:#fff;background:url(assets/cover.jpg) center 66%/cover no-repeat,repeating-linear-gradient(135deg,#0d0d0d 0 14px,#121212 14px 28px)}
 .cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.05) 25%,rgba(0,0,0,.1) 55%,rgba(0,0,0,.72) 100%)}
 .cover-inner{position:relative;max-width:1120px;margin:0 auto;padding:0 28px;width:100%}
 .eyebrow{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8);margin:0;font-family:var(--sans);font-weight:500;font-size:1.05rem;letter-spacing:.16em;text-transform:uppercase}
