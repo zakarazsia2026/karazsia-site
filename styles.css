@@ -263,3 +263,4 @@ body.lb-open{overflow:hidden}
 
 .video-wrap{max-width:1100px;margin:8px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
 .video-wrap video{display:block;width:100%;height:auto}
+.tiles.stack{grid-template-columns:1fr;max-width:720px}
