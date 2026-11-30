@@ -184,6 +184,10 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .hl-links a{color:var(--accent-t);font-weight:500}
 .hl-links a:hover{text-decoration:underline}
 @media(max-width:1180px){.highlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hl-photo{display:block;margin-top:18px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-alt)}
+.hl-photo img{display:block;width:100%;height:auto}
+.hl-photo span{display:block;padding:6px 10px;font:500 .72rem var(--sans);color:var(--muted)}
+.hl-photo:hover{border-color:var(--accent)}
 .hl .summary{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.92rem}
 
 
