@@ -193,6 +193,8 @@ h4{font-size:1.1rem;margin-bottom:4px}
 .hl{display:flex;flex-direction:column}
 .hl > .links-row{margin-top:auto;padding-top:18px}
 .hl > .hl-book + .links-row,.hl > .hl-photo + .links-row{margin-top:auto}
+.hl-sub{margin:20px 0 0;padding-top:12px;margin-top:auto;font:600 1.05rem/1.3 var(--serif);color:var(--text)}
+.hl > .hl-sub + .links-row{margin-top:0;padding-top:6px}
 .hl-book:hover{transform:translateY(-3px)}
 .hl-book img{display:block;width:100%;height:auto}
 .hl-photo{display:block;margin-top:18px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-alt)}
