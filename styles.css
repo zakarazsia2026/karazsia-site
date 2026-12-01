@@ -303,3 +303,4 @@ body.lb-open{overflow:hidden}
 #v-model-un .plain li b{color:var(--text)}
 #v-model-un .muted{font-size:1.05rem}
 @media(max-width:600px){#v-model-un .plain li{grid-template-columns:90px 1fr;gap:14px}}
+.award-summary{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:8px 0 28px}
