@@ -104,3 +104,28 @@
     });
   })();
 })();
+
+/* Model UN award summary: counts are computed from #award-list, so adding an <li> there updates the summary automatically */
+(function(){
+  var list=document.getElementById('award-list'),box=document.getElementById('award-summary');
+  if(!list||!box)return;
+  var cats=[
+    {re:/outstanding delegation/i,label:'Outstanding Delegation Awards',note:'1st place'},
+    {re:/distinguished delegation/i,label:'Distinguished Delegation Awards',note:'2nd place'},
+    {re:/honorable mention delegation/i,label:'Honorable Mention Delegation Awards',note:'3rd place'},
+    {re:/position paper/i,label:'Position Paper Awards',note:'Individual writing'},
+    {re:/outstanding delegates?\b/i,label:'Outstanding Delegate Awards',note:'Individual performance'}
+  ];
+  var items=[].slice.call(list.querySelectorAll('li')),counts=cats.map(function(){return 0}),other=0,min=9999,max=0;
+  items.forEach(function(li){
+    var t=li.textContent,y=li.querySelector('.mono'),yr=y&&parseInt(y.textContent,10);
+    if(yr){min=Math.min(min,yr);max=Math.max(max,yr);}
+    var hit=false;
+    for(var i=0;i<cats.length;i++){if(cats[i].re.test(t)){counts[i]++;hit=true;break;}}
+    if(!hit)other++;
+  });
+  var h='<div class="as-top"><div><h4>VSU Model UN Award Summary</h4><p>National Model United Nations and Florida Model UN conferences'+(max?', '+min+'\u2013'+max:'')+'</p></div><div class="as-total"><b>'+items.length+'</b><span>Total awards</span></div></div><div class="as-grid">';
+  cats.forEach(function(c,i){h+='<div class="as-tile"><b>'+counts[i]+'</b><i></i><span>'+c.label+'</span><em>'+c.note+'</em></div>';});
+  if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
+  box.innerHTML=h+'</div>';
+})();
