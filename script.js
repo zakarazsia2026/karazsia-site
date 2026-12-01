@@ -127,7 +127,21 @@
   var h='<div class="as-top"><div><h4>VSU Model UN Award Summary</h4><p>National Model United Nations and Florida Model UN conferences'+(max?', '+min+'\u2013'+max:'')+'</p></div><div class="as-total"><b>'+items.length+'</b><span>Total awards</span></div></div><div class="as-grid">';
   cats.forEach(function(c,i){h+='<div class="as-tile"><b>'+counts[i]+'</b><i></i><span>'+c.label+'</span><em>'+c.note+'</em></div>';});
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
-  box.innerHTML=h+'</div>';
+  h+='</div>';
+  /* Travel reach: computed from #trip-list ("City, ST" = United States; "City, Country" = that country) */
+  var tl=document.getElementById('trip-list');
+  if(tl){
+    var cities=[],ctry=[];
+    [].slice.call(tl.querySelectorAll('li')).forEach(function(li){
+      var m=li.querySelector('.mono'),t=li.textContent.replace(m?m.textContent:'','').trim();
+      if(!t)return;
+      var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),c=/^([A-Z]{2}|D\.C\.)$/.test(last)?'United States':last;
+      if(cities.indexOf(t)<0)cities.push(t);
+      if(ctry.indexOf(c)<0)ctry.push(c);
+    });
+    if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+  }
+  box.innerHTML=h;
 })();
 
 /* Video helpers: the host does not support HTTP range requests, so skipping ahead only works once a video is fully
