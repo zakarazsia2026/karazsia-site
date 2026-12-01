@@ -281,3 +281,5 @@ body.lb-open{overflow:hidden}
 @media(min-width:901px){.dd.closed .panel,.dd.closed:hover .panel,.dd.closed:focus-within .panel{display:none}}
 .blurb{max-width:860px;color:var(--text);font-size:1.08rem;line-height:1.7;margin:-4px 0 40px}
 #sec-philosophy ~ .two p.muted + p.muted{margin-top:16px}
+.phil{max-width:880px}.phil .muted{color:var(--text);line-height:1.7}.phil .muted+.muted{margin-top:16px}.phil .links-row{margin-top:20px}
+.mentoring{margin-top:44px}
