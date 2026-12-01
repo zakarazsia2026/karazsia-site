@@ -23,6 +23,14 @@
     });
   });
 
+  /* Close a dropdown after choosing an item; it reopens once the mouse leaves and hovers again */
+  document.querySelectorAll('.dd').forEach(function(dd){
+    dd.querySelectorAll('.panel a').forEach(function(a){
+      a.addEventListener('click',function(){dd.classList.add('closed');if(document.activeElement)document.activeElement.blur();});
+    });
+    dd.addEventListener('mouseleave',function(){dd.classList.remove('closed');});
+  });
+
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});

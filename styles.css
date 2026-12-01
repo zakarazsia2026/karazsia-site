@@ -278,3 +278,4 @@ body.lb-open{overflow:hidden}
 #v-about h3.sp{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.015em;line-height:1.12;margin-bottom:12px}
 .vt-title{font-size:1.2rem;margin-bottom:10px}
 .plain .addr{display:block;line-height:1.7}
+@media(min-width:901px){.dd.closed .panel,.dd.closed:hover .panel,.dd.closed:focus-within .panel{display:none}}
