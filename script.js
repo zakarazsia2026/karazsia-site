@@ -39,6 +39,8 @@
 
   function route(){
     var h=(location.hash||'#home').slice(1);
+    var secId=null;
+    if(h==='courses'||h==='philosophy'){secId='sec-'+h;h='teaching';}
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
     document.querySelectorAll('.menu .top').forEach(function(a){a.classList.toggle('active',a.dataset.root===rootOf[h]);});
@@ -48,7 +50,8 @@
     menu.classList.remove('open');burger.setAttribute('aria-expanded',false);
     document.querySelectorAll('.dd.open').forEach(function(o){o.classList.remove('open');});
     document.body.classList.toggle('on-home',h==='home');
-    window.scrollTo(0,0);
+    var sec=secId&&document.getElementById(secId);
+    if(sec){var y=sec.getBoundingClientRect().top+window.scrollY-90;window.scrollTo(0,y);}else window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);
   window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>10);},{passive:true});
