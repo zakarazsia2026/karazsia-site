@@ -273,3 +273,5 @@ body.lb-open{overflow:hidden}
 .vt-item span{color:var(--accent-2)}
 .vt-item h4{margin:6px 0 2px}
 .vt-item p{color:var(--muted);font-size:.92rem;margin:0}
+.vt-item p,.vt-item span{font-size:17px}
+.vt-item h4{font-size:1.27rem}
