@@ -408,3 +408,12 @@ body.lb-open{overflow:hidden}
 #v-news .arch-h{font-family:var(--serif,'Fraunces',serif);font-size:1.5rem;margin:30px 0 6px;color:var(--text)}
 #v-news .arch-empty{color:var(--muted);font-size:1.15rem;margin:6px 0 24px}
 #v-news #sec-news-archive{margin-top:72px}
+
+#v-news .arch-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:800px){#v-news .arch-cols{grid-template-columns:1fr;gap:8px}}
+#v-news .arch-col .arch-h{margin-top:10px}
+#v-news .archive .pub{grid-template-columns:1fr;gap:4px;padding:18px 0}
+#v-news .archive .year{font-size:.95rem;padding-top:0}
+#v-news .archive h4{font-size:1.2rem}
+#v-news .archive .venue{font-size:1.02rem;line-height:1.5}
+#v-news .archive .links-row a{font-size:.95rem}
