@@ -288,3 +288,7 @@ body.lb-open{overflow:hidden}
 .blurb em{color:inherit}
 #v-research .plain li{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline}
 @media(max-width:600px){#v-research .plain li{grid-template-columns:80px 1fr;gap:14px}}
+#v-research .pub h4{font-size:1.2rem;line-height:1.35}
+#v-research .authors,#v-research .venue{font-size:1.05rem;line-height:1.55}
+#v-research .plain li{font-size:1.1rem}
+#v-research .year,#v-research .plain .mono{font-size:.9rem}
