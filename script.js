@@ -130,18 +130,62 @@
   box.innerHTML=h+'</div>';
 })();
 
+/* Video helpers: the host does not support HTTP range requests, so skipping ahead only works once a video is fully
+   downloaded. We load each video into memory first (cached), which makes the scrub bar and skip buttons work everywhere. */
+(function(){
+  var cache={};
+  function load(url){
+    if(!cache[url]){
+      cache[url]=fetch(url).then(function(r){if(!r.ok)throw new Error('load');return r.blob();}).then(function(b){return URL.createObjectURL(b);}).catch(function(){delete cache[url];return null;});
+    }
+    return cache[url];
+  }
+  window.seekableVideo=load;
+
+  /* Inline players on each wargame page: swap to the fully loaded copy the first time play is pressed */
+  document.querySelectorAll('.video-wrap video').forEach(function(v){
+    var src=v.querySelector('source');if(!src)return;
+    var url=src.getAttribute('src'),done=false;
+    v.addEventListener('play',function(){
+      if(done)return;done=true;
+      var t=v.currentTime;v.pause();
+      load(url).then(function(blobUrl){
+        if(blobUrl){v.src=blobUrl;}
+        v.addEventListener('loadedmetadata',function h(){v.removeEventListener('loadedmetadata',h);v.currentTime=t;v.play();});
+        v.load();
+      });
+    });
+  });
+})();
+
 /* Video pop-up for wargame thumbnails */
 (function(){
   var thumbs=document.querySelectorAll('.war-thumb[data-video]');
   if(!thumbs.length)return;
   var m=document.createElement('div');m.className='vm';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-  m.innerHTML='<button class="vm-close" type="button" aria-label="Close video">\u00d7</button><video controls playsinline></video><div class="vm-title"></div>';
+  m.innerHTML='<button class="vm-close" type="button" aria-label="Close video">\u00d7</button><div class="vm-box"><video controls playsinline></video><div class="vm-loading">Loading video\u2026</div></div><div class="vm-skip"><button type="button" data-skip="-10" aria-label="Back 10 seconds">\u2212 10s</button><button type="button" data-skip="10" aria-label="Forward 10 seconds">+ 10s</button><button type="button" data-skip="30" aria-label="Forward 30 seconds">+ 30s</button></div><div class="vm-title"></div>';
   document.body.appendChild(m);
-  var v=m.querySelector('video'),t=m.querySelector('.vm-title'),last=null;
-  function open(btn){last=btn;v.src=btn.dataset.video;t.textContent=btn.dataset.title||'';m.hidden=false;document.body.classList.add('lb-open');var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});m.querySelector('.vm-close').focus();}
-  function close(){v.pause();v.removeAttribute('src');v.load();m.hidden=true;document.body.classList.remove('lb-open');if(last)last.focus();}
+  var v=m.querySelector('video'),t=m.querySelector('.vm-title'),ld=m.querySelector('.vm-loading'),last=null,token=0;
+  function open(btn){
+    last=btn;var my=++token;t.textContent=btn.dataset.title||'';m.hidden=false;document.body.classList.add('lb-open');
+    v.removeAttribute('src');ld.hidden=false;m.querySelector('.vm-close').focus();
+    window.seekableVideo(btn.dataset.video).then(function(u){
+      if(my!==token)return;ld.hidden=true;v.src=u||btn.dataset.video;
+      var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    });
+  }
+  function close(){token++;v.pause();v.removeAttribute('src');v.load();m.hidden=true;document.body.classList.remove('lb-open');if(last)last.focus();}
   thumbs.forEach(function(b){b.addEventListener('click',function(){open(b);});});
-  m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('vm-close'))close();});
-  document.addEventListener('keydown',function(e){if(!m.hidden&&e.key==='Escape')close();});
+  m.addEventListener('click',function(e){
+    if(e.target===m||e.target.classList.contains('vm-close'))close();
+    var sk=e.target.closest&&e.target.closest('[data-skip]');
+    if(sk&&v.duration){v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+parseFloat(sk.dataset.skip)));}
+  });
+  document.addEventListener('keydown',function(e){
+    if(m.hidden)return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowRight'&&v.duration){v.currentTime=Math.min(v.duration,v.currentTime+10);}
+    else if(e.key==='ArrowLeft'&&v.duration){v.currentTime=Math.max(0,v.currentTime-10);}
+  });
   window.addEventListener('hashchange',function(){if(!m.hidden)close();});
 })();
