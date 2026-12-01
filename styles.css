@@ -286,3 +286,5 @@ body.lb-open{overflow:hidden}
 .blurb a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px}
 .blurb,.phil{max-width:none}
 .blurb em{color:inherit}
+#v-research .plain li{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:baseline}
+@media(max-width:600px){#v-research .plain li{grid-template-columns:80px 1fr;gap:14px}}
