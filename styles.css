@@ -387,3 +387,9 @@ body.lb-open{overflow:hidden}
 .tm-frame{fill:none;stroke:var(--accent-t);stroke-width:1.2;stroke-dasharray:4 3}
 .tm figcaption{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:6px}
 @media(max-width:760px){.tm{grid-template-columns:1fr}}
+
+#v-model-un h3.sp#sec-partners+.blurb{margin-bottom:22px}
+.partners{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.partner{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:18px 20px}
+.partner b{display:block;font:700 1.2rem/1.25 var(--serif);color:var(--text)}
+.partner span{display:block;margin-top:6px;color:var(--muted);line-height:1.4}
