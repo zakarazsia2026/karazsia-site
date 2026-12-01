@@ -1,6 +1,6 @@
 :root{
   --bg:#0b1f3f; --bg-alt:#0d2548; --surface:#12294f; --surface-2:#173360;
-  --text:#f5f7fb; --muted:#aebbd3; --line:#24467d;
+  --text:#f5f7fb; --muted:#d3dcec; --line:#24467d;
   --accent:#e0232e; --accent-t:#ff6b73; --accent-2:#d4dcec; --accent-ink:#ffffff;
   --shadow:0 20px 50px -20px rgba(0,0,0,.65);
   --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'Inter',system-ui,sans-serif;
