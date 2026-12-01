@@ -316,3 +316,5 @@ body.lb-open{overflow:hidden}
 .as-tile span{display:block;font-weight:600;line-height:1.3}
 .as-tile em{display:block;font-style:normal;font-size:.85rem;color:var(--muted);margin-top:6px}
 @media(min-width:901px){.dd .panel>a{white-space:nowrap}}
+.soon-wrap{margin:28px 0 -14px}
+.soon{display:inline-block;padding:7px 16px;border:1px dashed var(--accent);border-radius:99px;color:var(--accent-t);background:var(--surface);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
