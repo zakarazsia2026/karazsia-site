@@ -28,8 +28,11 @@
     dd.querySelectorAll('.panel a, a.top').forEach(function(a){
       a.addEventListener('click',function(){dd.classList.add('closed');if(document.activeElement)document.activeElement.blur();});
     });
-    dd.addEventListener('mouseleave',function(){dd.classList.remove('closed');});
   });
+  /* Reopen only after the pointer has really moved off the menu (ignores the synthetic events some browsers fire after a page change) */
+  document.addEventListener('mousemove',function(e){
+    document.querySelectorAll('.dd.closed').forEach(function(dd){if(!dd.contains(e.target))dd.classList.remove('closed');});
+  },{passive:true});
 
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
