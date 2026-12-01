@@ -37,13 +37,13 @@
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});
-  var rootOf={home:'home',about:'about',cv:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',contact:'about'};
+  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service'};
   var nav=document.getElementById('nav');
 
   function route(){
     var h=(location.hash||'#home').slice(1);
     var secId=null;
-    var alias={courses:['teaching','courses'],'current-courses':['teaching','current-courses'],'all-courses':['teaching','all-courses'],philosophy:['teaching','philosophy'],appointments:['about','appointments'],'research-themes':['research','themes'],publications:['research','publications'],'working-papers':['research','working-papers'],talks:['research','talks'],grants:['research','grants'],'professional-service':['service','professional'],'vsu-service':['service','vsu'],'gsu-service':['service','gsu'],memberships:['service','memberships'],'mun-program':['model-un','program'],'mun-accomplishments':['model-un','accomplishments'],'mun-awards':['model-un','awards'],'mun-trips':['model-un','trips'],'mun-management':['model-un','management']};
+    var alias={courses:['teaching','courses'],'current-courses':['teaching','current-courses'],'all-courses':['teaching','all-courses'],philosophy:['teaching','philosophy'],appointments:['about','appointments'],cv:['about','cv'],contact:['about','contact'],'research-themes':['research','themes'],publications:['research','publications'],'working-papers':['research','working-papers'],talks:['research','talks'],grants:['research','grants'],'professional-service':['service','professional'],'vsu-service':['service','vsu'],'gsu-service':['service','gsu'],memberships:['service','memberships'],'mun-program':['model-un','program'],'mun-accomplishments':['model-un','accomplishments'],'mun-awards':['model-un','awards'],'mun-trips':['model-un','trips'],'mun-management':['model-un','management']};
     if(alias[h]){secId='sec-'+alias[h][1];h=alias[h][0];}
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
