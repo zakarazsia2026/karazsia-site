@@ -129,3 +129,19 @@
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
   box.innerHTML=h+'</div>';
 })();
+
+/* Video pop-up for wargame thumbnails */
+(function(){
+  var thumbs=document.querySelectorAll('.war-thumb[data-video]');
+  if(!thumbs.length)return;
+  var m=document.createElement('div');m.className='vm';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML='<button class="vm-close" type="button" aria-label="Close video">\u00d7</button><video controls playsinline></video><div class="vm-title"></div>';
+  document.body.appendChild(m);
+  var v=m.querySelector('video'),t=m.querySelector('.vm-title'),last=null;
+  function open(btn){last=btn;v.src=btn.dataset.video;t.textContent=btn.dataset.title||'';m.hidden=false;document.body.classList.add('lb-open');var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});m.querySelector('.vm-close').focus();}
+  function close(){v.pause();v.removeAttribute('src');v.load();m.hidden=true;document.body.classList.remove('lb-open');if(last)last.focus();}
+  thumbs.forEach(function(b){b.addEventListener('click',function(){open(b);});});
+  m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('vm-close'))close();});
+  document.addEventListener('keydown',function(e){if(!m.hidden&&e.key==='Escape')close();});
+  window.addEventListener('hashchange',function(){if(!m.hidden)close();});
+})();
