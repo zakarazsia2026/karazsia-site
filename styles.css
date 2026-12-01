@@ -359,3 +359,4 @@ body.lb-open{overflow:hidden}
 .play-form .btn{margin-top:12px;padding:14px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:600 1rem var(--sans)}
 @media(max-width:900px){.play-panel{grid-template-columns:1fr}}
 #v-wargames .page-head .sub{max-width:none}
+.play-panel .play-tag{font-size:1.05rem;letter-spacing:.06em}
