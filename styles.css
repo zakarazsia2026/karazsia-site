@@ -283,3 +283,4 @@ body.lb-open{overflow:hidden}
 #sec-philosophy ~ .two p.muted + p.muted{margin-top:16px}
 .phil{max-width:880px}.phil .muted{color:var(--text);line-height:1.7}.phil .muted+.muted{margin-top:16px}.phil .links-row{margin-top:20px}
 .mentoring{margin-top:44px}
+.blurb a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px}
