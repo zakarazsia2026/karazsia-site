@@ -373,3 +373,17 @@ body.lb-open{overflow:hidden}
 .as-sub{margin:30px 0 16px;padding-top:22px;border-top:1px solid var(--line)}
 .as-sub h5{font:700 clamp(1.15rem,2vw,1.5rem)/1.2 var(--serif);color:var(--text)}
 .as-travel{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+.tm{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.tm figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}
+.tm-svg{display:block;width:100%;height:auto}
+.tm-land path{fill:#1a3a6e;stroke:#0b1f3f;stroke-width:.6}
+.tm-land path.v{fill:rgba(224,35,46,.45);stroke:var(--accent-t);stroke-width:.8}
+.tm-halo{fill:rgba(255,107,115,.28)}
+.tm-dot{fill:var(--accent-t);stroke:#fff;stroke-width:1.6}
+.tm-inset .tm-dot{stroke-width:.4}
+.tm-lbl{fill:var(--text);font:600 30px var(--sans,Inter,sans-serif);paint-order:stroke;stroke:#0b1f3f;stroke-width:5px}
+.tm-inset .tm-lbl{stroke-width:1px}
+.tm-frame{fill:none;stroke:var(--accent-t);stroke-width:1.2;stroke-dasharray:4 3}
+.tm figcaption{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:6px}
+@media(max-width:760px){.tm{grid-template-columns:1fr}}

@@ -129,7 +129,7 @@
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
   h+='</div>';
   /* Travel reach: computed from #trip-list ("City, ST" = United States; "City, Country" = that country) */
-  var tl=document.getElementById('trip-list');
+  var tl=document.getElementById('trip-list'),mapNode=null;
   if(tl){
     var cities=[],ctry=[];
     [].slice.call(tl.querySelectorAll('li')).forEach(function(li){
@@ -139,9 +139,55 @@
       if(cities.indexOf(t)<0)cities.push(t);
       if(ctry.indexOf(c)<0)ctry.push(c);
     });
-    if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+    /* Map: land shapes are cloned from the hidden #world-land group; dots are placed from the lat/lon lookup below */
+    var geo={'New York, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39]};
+    var land=document.getElementById('world-land'),K=4;
+    function px(ll){return [(ll[1]+180)*K,(90-ll[0])*K];}
+    function nm(c){return c==='United States'?'United States of America':c;}
+    function mapSvg(vb,label,inset){
+      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox',vb);svg.setAttribute('role','img');svg.setAttribute('aria-label',label);svg.setAttribute('class','tm-svg');
+      var g=land.cloneNode(true);g.removeAttribute('id');g.setAttribute('class','tm-land');
+      [].slice.call(g.querySelectorAll('path')).forEach(function(p){if(ctry.map(nm).indexOf(p.getAttribute('data-n'))>-1)p.setAttribute('class','v');});
+      svg.appendChild(g);
+      var box=vb.split(' ').map(Number),sc=box[2]/(inset?100:1440);
+      cities.forEach(function(c){
+        var ll=geo[c];if(!ll)return;var p=px(ll);
+        var inInset=p[0]>=346&&p[0]<=446&&p[1]>=180&&p[1]<=256;
+        if(inset&&!inInset)return;
+        var d=document.createElementNS('http://www.w3.org/2000/svg','g');d.setAttribute('class','tm-pin');
+        var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',p[0]);ring.setAttribute('cy',p[1]);ring.setAttribute('r',(inset?2.2:13));ring.setAttribute('class','tm-halo');
+        var dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1]);dot.setAttribute('r',inset?1.1:6);dot.setAttribute('class','tm-dot');
+        var tt=document.createElementNS('http://www.w3.org/2000/svg','title');tt.textContent=c;
+        d.appendChild(ring);d.appendChild(dot);d.appendChild(tt);svg.appendChild(d);
+        if(inset||!inInset){
+          var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+          t.textContent=c.split(',')[0];t.setAttribute('class','tm-lbl');
+          var right=!(c.indexOf('Kobe')===0);
+          t.setAttribute('x',p[0]+(inset?(c.indexOf('Tallahassee')===0||c.indexOf('Gainesville')===0?-3:3):(right?20:-20)));
+          t.setAttribute('y',p[1]+(inset?1.2:-16));
+          if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
+          else if(!inset&&!right)t.setAttribute('text-anchor','end');
+          if(inset)t.setAttribute('style','font-size:3.6px');
+          svg.appendChild(t);
+        }
+      });
+      if(!inset){
+        var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',346);r.setAttribute('y',180);r.setAttribute('width',100);r.setAttribute('height',76);r.setAttribute('class','tm-frame');svg.appendChild(r);
+      }
+      return svg;
+    }
+    if(land&&cities.length){
+      var wrap=document.createElement('div');wrap.className='tm';
+      var a=document.createElement('figure');a.className='tm-world';a.appendChild(mapSvg('0 40 1440 560','World map of conference cities traveled to',false));
+      var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('346 180 100 76','Map of conference cities in the eastern United States',true));
+      var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
+      wrap.appendChild(a);wrap.appendChild(b2);mapNode=wrap;
+    }
+        if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
+  if(mapNode)box.appendChild(mapNode);
 })();
 
 /* Video helpers: the host does not support HTTP range requests, so skipping ahead only works once a video is fully
