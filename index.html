@@ -460,16 +460,17 @@
       <div class="play-copy">
         <span class="mono play-tag">For students</span>
         <h3>Play the Wargames</h3>
-        <p>Sign in to join a wargame session, see your team assignment and briefing, and submit your orders each turn. Student access opens when the first game is released.</p>
+        <p>Enter the session code from your instructor to join a wargame, see your team assignment and briefing, and take part in the game. Joining opens when the first session is released.</p>
       </div>
-      <form class="play-form" onsubmit="return false" aria-label="Student login (not yet active)">
-        <label for="pl-email">VSU email</label>
-        <input id="pl-email" type="email" placeholder="name@valdosta.edu" autocomplete="email" disabled>
+      <form class="play-form" onsubmit="return false" aria-label="Join a wargame session (not yet active)">
         <label for="pl-code">Session code</label>
         <input id="pl-code" type="text" placeholder="Enter the code from your instructor" disabled>
-        <button type="button" class="btn" disabled>Student login opens soon</button>
+        <label for="pl-name">Your name</label>
+        <input id="pl-name" type="text" placeholder="First and last name" autocomplete="name" disabled>
+        <button type="button" class="btn" disabled>Joining opens soon</button>
       </form>
     </div>
+    <h3 class="sp" id="sec-briefings">Briefing Videos</h3>
     <div class="war-list sp">
       <div class="war-row">
         <a class="tile" href="#taiwan-invasion"><h3>Taiwan Invasion</h3><p>Watch the briefing video for the Taiwan Invasion wargame.</p><b>&rarr;</b></a>
