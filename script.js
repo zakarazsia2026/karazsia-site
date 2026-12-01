@@ -139,7 +139,7 @@
       if(cities.indexOf(t)<0)cities.push(t);
       if(ctry.indexOf(c)<0)ctry.push(c);
     });
-    if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+    if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
 })();
