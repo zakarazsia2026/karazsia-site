@@ -322,7 +322,7 @@ body.lb-open{overflow:hidden}
 .tiles.stack + .soon-wrap{margin:44px 0 8px}
 .war-list{display:flex;flex-direction:column;gap:24px}
 .war-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.war-row .tile{display:flex;flex-direction:column;justify-content:center;padding:32px 32px 56px}
+.war-row .tile{display:flex;flex-direction:column;justify-content:center;padding:56px 32px 56px}
 .war-row .tile h3{font-size:clamp(1.3rem,2.2vw,1.8rem);margin-bottom:10px}
 .war-thumb{position:relative;display:block;padding:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9;width:100%;transition:border-color .25s,transform .25s,box-shadow .25s}
 .war-thumb:hover,.war-thumb:focus-visible{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
@@ -341,6 +341,6 @@ body.lb-open{overflow:hidden}
 /* Auto-numbering for wargames: add a .war-row (page) / a.wg (dropdown) and it numbers itself */
 .war-list,.dd .panel{counter-reset:wg}
 .war-row{counter-increment:wg}
-.war-row .tile h3::before{content:counter(wg) ". ";color:var(--accent-t)}
+.war-row .tile::before{content:counter(wg);position:absolute;top:16px;left:22px;font:700 1.6rem/1 var(--serif);color:var(--accent-t)}
 .dd .panel>a.wg{counter-increment:wg}
 .dd .panel>a.wg::before{content:counter(wg) ". ";color:var(--accent-t)}
