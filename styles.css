@@ -285,3 +285,4 @@ body.lb-open{overflow:hidden}
 .mentoring{margin-top:44px}
 .blurb a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px}
 .blurb,.phil{max-width:none}
+.blurb em{color:inherit}
