@@ -393,3 +393,5 @@ body.lb-open{overflow:hidden}
 .partner{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:18px 20px}
 .partner b{display:block;font:700 1.2rem/1.25 var(--serif);color:var(--text)}
 .partner span{display:block;margin-top:6px;color:var(--muted);line-height:1.4}
+.mentoring .plain li{display:block}
+.mentoring .plain li .mono{display:block;margin-bottom:4px}
