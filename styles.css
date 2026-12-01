@@ -275,7 +275,7 @@ body.lb-open{overflow:hidden}
 .vt-item p{color:var(--muted);font-size:.92rem;margin:0}
 .vt-item p,.vt-item span{font-size:17px}
 .vt-item h4{font-size:1.27rem}
-#v-about h3.sp,#v-teaching h3.sp{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.015em;line-height:1.12;margin-bottom:12px}
+#v-about h3.sp,#v-teaching h3.sp,#v-research h3.sp{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.015em;line-height:1.12;margin-bottom:12px}
 .vt-title{font-size:1.2rem;margin-bottom:10px}
 .plain .addr{display:block;line-height:1.7}
 @media(min-width:901px){.dd.closed .panel,.dd.closed:hover .panel,.dd.closed:focus-within .panel{display:none}}

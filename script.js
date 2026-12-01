@@ -43,7 +43,8 @@
   function route(){
     var h=(location.hash||'#home').slice(1);
     var secId=null;
-    if(h==='courses'||h==='philosophy'){secId='sec-'+h;h='teaching';}
+    var alias={courses:'teaching',philosophy:'teaching',publications:'research','working-papers':'research',talks:'research'};
+    if(alias[h]){secId='sec-'+h;h=alias[h];}
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
     document.querySelectorAll('.menu .top').forEach(function(a){a.classList.toggle('active',a.dataset.root===rootOf[h]);});
