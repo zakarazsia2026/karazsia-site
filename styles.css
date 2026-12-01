@@ -367,3 +367,5 @@ body.lb-open{overflow:hidden}
 .vm-skip{display:flex;gap:10px}
 .vm-skip button{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font:600 .9rem var(--sans);cursor:pointer}
 .vm-skip button:hover{background:var(--accent);border-color:var(--accent)}
+.links-row.dots{align-items:center}
+.links-row.dots a+a::before{content:"\2022";color:var(--muted);margin-right:16px;display:inline-block;text-decoration:none}
