@@ -319,3 +319,4 @@ body.lb-open{overflow:hidden}
 .soon-wrap{display:flex;align-items:center;justify-content:center;gap:24px;margin:40px 0 8px}
 .soon-wrap::before,.soon-wrap::after{content:"";flex:1;height:1px;background:var(--line)}
 .soon{font:600 clamp(1.5rem,3vw,2.2rem)/1.2 var(--serif);color:var(--text);letter-spacing:-.005em;text-transform:none;padding:0;border:0;background:none;text-align:center}
+.tiles.stack + .soon-wrap{margin:44px 0 8px}
