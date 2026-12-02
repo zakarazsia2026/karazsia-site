@@ -475,3 +475,14 @@ body.lb-open{overflow:hidden}
 .trip-card.intl .tc-tag{border-color:var(--accent-t);color:var(--accent-t)}
 .tc-bar{display:block;height:5px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:auto}
 .tc-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+/* city illustrations */
+.tc-art{display:block;margin:-22px -22px 16px;height:92px;background:linear-gradient(180deg,#14346a 0%,#3a63a3 100%);overflow:hidden}
+.trip-card.intl .tc-art{background:linear-gradient(180deg,#14305f 0%,#3a4f86 100%)}
+.tc-art svg{display:block;width:100%;height:100%}
+.tc-art .f{fill:#4a74b4}.tc-art .m{fill:#1c3c70}.tc-art .n{fill:#0b1f3f}
+.tc-art polygon.f,.tc-art rect.f{fill:#4a74b4}.tc-art polygon.m,.tc-art rect.m{fill:#1c3c70}
+.tc-art .a{fill:var(--accent)}.tc-art .s{fill:#ffb3b7;opacity:.85}
+.tc-art .snow polygon{fill:#e8eef9;opacity:.9}
+.tc-art .moss path{stroke:#0b1f3f;stroke-width:2;fill:none;stroke-linecap:round}
+.tc-art .w path{stroke:#4a6aa3;stroke-width:2;fill:none;stroke-linecap:round}
