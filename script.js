@@ -170,7 +170,7 @@
       if(ctry.indexOf(c)<0)ctry.push(c);
     });
     /* Map: land shapes are cloned from the hidden #world-land group; dots are placed from the lat/lon lookup below */
-    var geo={'New York, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39]};
+    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39]};
     var land=document.getElementById('world-land'),K=4;
     function px(ll){return [(ll[1]+180)*K,(90-ll[0])*K];}
     function nm(c){return c==='United States'?'United States of America':c;}
