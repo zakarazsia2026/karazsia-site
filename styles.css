@@ -585,3 +585,6 @@ body.lb-open{overflow:hidden}
 .ms-legend .lg-both{background:repeating-linear-gradient(135deg,#e0232e 0 4px,#9b1c36 4px 8px);border-color:#ffc4cb}
 @media(max-width:700px){.ms-break{margin-left:0}}
 .ms-first{font-style:normal;margin-left:10px;padding:2px 9px;border-radius:999px;background:#9b1c36;color:#fff;letter-spacing:.1em}
+.ms-gap{position:relative;height:72px;list-style:none}
+.ms-gap svg{position:absolute;top:0;left:215px;background:var(--bg);display:block}
+@media(max-width:700px){.ms-gap svg{left:-12px}}
