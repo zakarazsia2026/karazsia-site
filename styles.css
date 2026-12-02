@@ -536,3 +536,8 @@ body.lb-open{overflow:hidden}
 .ms-pin .tm-halo{animation:ms-pulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ms-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.ms-pin .tm-halo{animation:none}}
+
+.ms-map{position:relative}
+.ms-map [data-name]{cursor:pointer}
+.ms-map .tm-land path.ms-v:hover{fill:rgba(255,107,115,.95)}
+.ms-tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-135%);padding:6px 12px;border-radius:8px;background:#0b1f3f;border:1px solid var(--accent-t);color:var(--text);font:600 .95rem var(--sans,Inter,sans-serif);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .12s;z-index:5}

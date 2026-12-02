@@ -446,7 +446,7 @@
   if(st){var bs=st.querySelectorAll('b');if(bs.length===3){bs[0].textContent=items.length;bs[1].textContent=cards.length;bs[2].textContent=names.length;}}
   if(!land)return;
   var ALIAS={'Russian Federation':'Russia','United States':'United States of America','Czech Republic':'Czechia','Democratic Republic of the Congo':'Dem. Rep. Congo','DR Congo':'Dem. Rep. Congo','Republic of the Congo':'Congo','Dominican Republic':'Dominican Rep.','Central African Republic':'Central African Rep.','Equatorial Guinea':'Eq. Guinea','South Sudan':'S. Sudan','Bosnia and Herzegovina':'Bosnia and Herz.','North Macedonia':'Macedonia','Eswatini':'eSwatini','Ivory Coast':'Côte d’Ivoire',"Cote d'Ivoire":'Côte d\'Ivoire','Palestine, State of':'Palestine','State of Palestine':'Palestine','Solomon Islands':'Solomon Is.','Trinidad & Tobago':'Trinidad and Tobago','Timor Leste':'Timor-Leste','Korea, Republic of':'South Korea','Republic of Korea':'South Korea','Syrian Arab Republic':'Syria','Viet Nam':'Vietnam','Lao PDR':'Laos','Turkiye':'Turkey','Türkiye':'Turkey','Moldova, Republic of':'Moldova','Great Britain':'United Kingdom'};
-  var want={};names.forEach(function(n){want[ALIAS[n]||n]=1;});
+  var want={},disp={};names.forEach(function(n){want[ALIAS[n]||n]=1;disp[ALIAS[n]||n]=n;});
   var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
   svg.setAttribute('viewBox','0 12 1440 568');svg.setAttribute('role','img');svg.setAttribute('class','tm-svg');
   svg.setAttribute('aria-label','World map highlighting the '+names.length+' Member States our delegations have represented');
@@ -454,7 +454,7 @@
   var marks=[];
   [].slice.call(g.querySelectorAll('path')).forEach(function(p){
     var n=p.getAttribute('data-n');if(!want[n])return;
-    p.setAttribute('class','v ms-v');delete want[n];
+    p.setAttribute('class','v ms-v');p.setAttribute('data-name',disp[n]||n);delete want[n];
     var nums=(p.getAttribute('d').match(/-?\d+\.?\d*/g)||[]).map(Number),xs=[],ys=[];
     nums.forEach(function(v,i){(i%2?ys:xs).push(v);});
     var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
@@ -462,12 +462,22 @@
   });
   svg.appendChild(g);
   marks.forEach(function(m){
-    var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin');
+    var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin');d.setAttribute('data-name',disp[m.n]||m.n);
     var a=document.createElementNS(NS,'circle');a.setAttribute('cx',m.x);a.setAttribute('cy',m.y);a.setAttribute('r',15);a.setAttribute('class','tm-halo');
     var b=document.createElementNS(NS,'circle');b.setAttribute('cx',m.x);b.setAttribute('cy',m.y);b.setAttribute('r',5);b.setAttribute('class','tm-dot');
     d.appendChild(a);d.appendChild(b);svg.appendChild(d);
   });
   var fig=document.createElement('figure');fig.className='ms-map';fig.appendChild(svg);
   var cap=document.createElement('figcaption');cap.className='mono';cap.textContent='Highlighted: Member States represented by our delegations';fig.appendChild(cap);
+  var tip=document.createElement('div');tip.className='ms-tip';tip.setAttribute('role','status');fig.appendChild(tip);
+  function show(e){
+    var t=e.target.closest&&e.target.closest('[data-name]');
+    if(!t){tip.style.opacity=0;return;}
+    var r=fig.getBoundingClientRect();
+    tip.textContent=t.getAttribute('data-name');
+    tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1;
+  }
+  fig.addEventListener('mousemove',show);fig.addEventListener('click',show);
+  fig.addEventListener('mouseleave',function(){tip.style.opacity=0;});
   tl.parentNode.insertBefore(fig,tl);
 })();
