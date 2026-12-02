@@ -529,3 +529,45 @@
   box.innerHTML=tiles.map(function(t,i){return '<div class="ft-tile'+(i===tiles.length-1?' ft-total':'')+'"><span class="ft-l mono">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>';}).join('')+
     '<p class="ft-note mono">Calculated automatically from the lists below and from Model UN program management. Excludes the declined 2018 grant; includes approximate amounts for the 2024 MIT Summer Wargaming Institute and the 2015 APSA Africa Workshop.</p>';
 })();
+
+/* Funding by year chart: built from the same lists as the tracker above, so it updates when a list changes. */
+(function(){
+  var box=document.getElementById('fund-tracker');if(!box)return;
+  function listAfter(re){var hs=[].slice.call(document.querySelectorAll('h4.vt-title,h3.sp'));for(var i=0;i<hs.length;i++){if(re.test(hs[i].textContent)){var n=hs[i].nextElementSibling;while(n&&n.tagName!=='UL')n=n.nextElementSibling;return n;}}return null;}
+  function byYear(ul){var o={};if(!ul)return o;[].slice.call(ul.querySelectorAll('li')).forEach(function(li){
+    var lab=li.querySelector('.mono'),tx=li.textContent;if(!lab)return;
+    if(/^total$/i.test(lab.textContent.trim())||/declined/i.test(tx))return;
+    var ym=lab.textContent.match(/\d{4}/);if(!ym)return;
+    var m=tx.match(/\$[\d,]+(?:\.\d+)?/g);if(!m)return;
+    m.forEach(function(x){o[ym[0]]=(o[ym[0]]||0)+parseFloat(x.replace(/[$,]/g,''));});});return o;}
+  var cats=[
+    {n:'External grants and fellowships',c:'#ff6b73',d:byYear(listAfter(/^External grants/i))},
+    {n:'Institutional grants and fellowships',c:'#b3203a',d:byYear(listAfter(/^Institutional grants/i))},
+    {n:'Cash awards',c:'#f2c14e',d:(function(){var a=byYear(listAfter(/^External awards/i)),b=byYear(listAfter(/^Institutional awards/i)),o={};[a,b].forEach(function(m){for(var k in m)o[k]=(o[k]||0)+m[k];});return o;})()},
+    {n:'Model UN program management',c:'#4a76b4',d:byYear(listAfter(/^Program Management$/i))}];
+  var all=[];cats.forEach(function(c){for(var k in c.d)all.push(+k);});
+  if(!all.length)return;
+  var y0=Math.min.apply(0,all),y1=Math.max.apply(0,all),years=[];for(var y=y0;y<=y1;y++)years.push(y);
+  var totals=years.map(function(y){return cats.reduce(function(s,c){return s+(c.d[y]||0);},0);});
+  var mx=Math.max.apply(0,totals),step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
+  var W=1000,H=380,L=64,R=14,T=16,B=44,pw=W-L-R,ph=H-T-B,bw=pw/years.length;
+  function fm(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart of funding by year, '+y0+' to '+y1+'" class="fc-svg">';
+  for(var v=0;v<=top;v+=step){var yy=T+ph-v/top*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="fc-grid"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" class="fc-t">$'+(v/1000)+'k</text>';}
+  years.forEach(function(y,i){
+    var x=L+i*bw+bw*.18,w=bw*.64,acc=0,g='<g class="fc-bar" data-y="'+y+'">';
+    cats.forEach(function(c){var val=c.d[y]||0;if(!val)return;var h=val/top*ph;acc+=h;g+='<rect x="'+x+'" y="'+(T+ph-acc)+'" width="'+w+'" height="'+h+'" fill="'+c.c+'"/>';});
+    g+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/></g>';
+    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(H-B+20)+'" text-anchor="middle" class="fc-t">'+y+'</text>';});
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
+  var fig=document.createElement('figure');fig.className='fund-chart';
+  fig.innerHTML='<div class="fc-h mono">Funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Multi-year items are plotted in the year they began. Excludes the declined 2018 grant.</figcaption>';
+  var note=box.querySelector('.ft-note');box.insertBefore(fig,note);
+  var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
+  function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
+    var y=+b.getAttribute('data-y'),h='<b>'+y+'</b>',t=0;
+    cats.forEach(function(c){var v=c.d[y]||0;if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';}});
+    h+='<span class="fc-tt">Total: '+fm(t)+'</span>';tip.innerHTML=h;
+    var r=wrap.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1;}
+  wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
+})();

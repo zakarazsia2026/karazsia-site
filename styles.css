@@ -598,3 +598,19 @@ body.lb-open{overflow:hidden}
 .ft-note{grid-column:1/-1;margin:2px 0 0;font-size:.78rem;color:var(--muted)}
 .ft-total{align-items:center;text-align:center}
 .ft-note{text-align:center}
+.fund-chart{grid-column:1/-1;margin:6px 0 0;padding:20px 22px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.fc-h{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t);margin-bottom:10px}
+.fc-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.fc-legend span,.fc-tip span{display:inline-flex;align-items:center;gap:7px}
+.fc-legend i,.fc-tip i{width:14px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.fc-wrap{position:relative}
+.fc-svg{width:100%;height:auto;display:block}
+.fc-grid{stroke:rgba(169,184,212,.18);stroke-width:1}
+.fc-axis{stroke:rgba(169,184,212,.4);stroke-width:1}
+.fc-t{fill:#a9b8d4;font:12px Inter,sans-serif}
+.fc-bar{cursor:pointer}
+.fc-bar:hover rect:not([fill=transparent]){filter:brightness(1.2)}
+.fc-tip{display:flex;flex-direction:column;gap:3px;white-space:nowrap;font:400 .85rem Inter,sans-serif}
+.fc-tip b{font-size:.95rem}
+.fc-tt{margin-top:3px;padding-top:4px;border-top:1px solid var(--line);font-weight:600}
+.fund-chart figcaption{margin-top:8px;text-align:center;font-size:.76rem;color:var(--muted)}
