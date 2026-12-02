@@ -546,7 +546,7 @@ body.lb-open{overflow:hidden}
 .ms-soon{font-style:normal;margin-left:10px;padding:2px 9px;border-radius:999px;background:var(--accent);color:#fff;letter-spacing:.1em}
 .ms-upcoming .ms-card{border-style:dashed}
 
-.thanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 8px}
+.thanks{display:grid;grid-template-columns:1fr;gap:16px;margin:0 0 8px}
 .thanks-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .thanks-h{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t);margin-bottom:6px}
 .thanks-card ul{list-style:none;margin:0;padding:0}
