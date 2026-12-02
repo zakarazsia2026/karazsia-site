@@ -441,3 +441,7 @@ body.lb-open{overflow:hidden}
 .rot-slide img{width:100%;height:100%;object-fit:cover;display:block}
 .rot-hint{text-align:left;color:var(--muted);font-size:.9rem;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.rot-slide{transition:none}}
+
+.rot-progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.22);z-index:3;pointer-events:none}
+.rot-progress span{display:block;height:100%;width:0;background:var(--accent)}
+.rotator.no-auto .rot-progress{display:none}
