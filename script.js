@@ -253,20 +253,19 @@
 /* News archive: show a note while an archive list is empty */
 (function(){document.querySelectorAll('#v-news ol.archive').forEach(function(ol){if(!ol.querySelector('li')){var p=document.createElement('p');p.className='arch-empty';p.textContent='No archived stories yet.';ol.parentNode.insertBefore(p,ol);ol.style.display='none';}});})();
 
-/* Model UN Learning Lab: photos rotate automatically (15 s each) with a progress bar; pause on hover/focus, when the viewer is open, or when the tab is hidden */
+/* Model UN Learning Lab: photos rotate automatically (15 s each) with a progress bar; pause when a thumbnail is clicked (until the viewer clicks elsewhere), when the enlarged viewer is open, or when the tab is hidden */
 (function(){
   var box=document.getElementById('lab-rotator');if(!box)return;
   var slides=[].slice.call(box.querySelectorAll('.rot-slide')),dots=[].slice.call(box.querySelectorAll('.rot-thumb')),bar=box.querySelector('.rot-progress span');
-  var DUR=15000,cur=0,elapsed=0,last=0,hold=false,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DUR=15000,cur=0,elapsed=0,last=0,pinned=false,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function go(i){cur=(i+slides.length)%slides.length;elapsed=0;if(bar)bar.style.width='0%';slides.forEach(function(s,k){s.classList.toggle('active',k===cur);s.tabIndex=k===cur?0:-1;s.setAttribute('aria-hidden',k===cur?'false':'true');});dots.forEach(function(d,k){d.classList.toggle('on',k===cur);});}
   function tick(t){
     var dt=last?Math.min(t-last,250):0;last=t;
-    if(!hold&&!document.hidden&&!document.body.classList.contains('lb-open')){elapsed+=dt;if(bar)bar.style.width=Math.min(100,elapsed/DUR*100)+'%';if(elapsed>=DUR)go(cur+1);}
+    if(!pinned&&!document.hidden&&!document.body.classList.contains('lb-open')){elapsed+=dt;if(bar)bar.style.width=Math.min(100,elapsed/DUR*100)+'%';if(elapsed>=DUR)go(cur+1);}
     requestAnimationFrame(tick);
   }
-  dots.forEach(function(d,k){d.addEventListener('click',function(){go(k);});});
-  box.addEventListener('mouseenter',function(){hold=true;});box.addEventListener('mouseleave',function(){hold=false;});
-  box.addEventListener('focusin',function(){hold=true;});box.addEventListener('focusout',function(){hold=false;});
+  dots.forEach(function(d,k){d.addEventListener('click',function(){pinned=true;go(k);});});
+  document.addEventListener('click',function(e){if(pinned&&!e.target.closest('.rot-thumbs'))pinned=false;});
   go(0);
   if(reduce){box.classList.add('no-auto');return;}
   requestAnimationFrame(tick);
