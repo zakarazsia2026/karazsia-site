@@ -460,6 +460,12 @@
     var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
     if(Math.max(x1-x0,y1-y0)<30)marks.push({n:n,x:(x0+x1)/2,y:(y0+y1)/2});
   });
+  /* Microstates that are too small to exist in the land data get a marker from their coordinates (lat, lon). */
+  var COORDS={'Monaco':[43.74,7.42],'Liechtenstein':[47.14,9.55],'San Marino':[43.94,12.46],'Andorra':[42.55,1.6],'Malta':[35.9,14.45],'Vatican City':[41.9,12.45],'Singapore':[1.35,103.82],'Maldives':[3.2,73.2],'Bahrain':[26.07,50.55],'Barbados':[13.19,-59.54],'Mauritius':[-20.2,57.5],'Seychelles':[-4.68,55.49],'Luxembourg':[49.82,6.13],'Saint Lucia':[13.9,-60.97],'Antigua and Barbuda':[17.06,-61.8],'Grenada':[12.12,-61.68],'Comoros':[-11.65,43.35],'Cape Verde':[16,-24],'Cabo Verde':[16,-24],'Samoa':[-13.76,-172.1],'Tonga':[-21.18,-175.2],'Micronesia':[7.4,150.5],'Palau':[7.5,134.6],'Kiribati':[1.87,-157.4],'Tuvalu':[-8.5,179.2],'Nauru':[-0.52,166.93],'Marshall Islands':[7.1,171.2],'Sao Tome and Principe':[0.2,6.6],'Saint Kitts and Nevis':[17.3,-62.7],'Dominica':[15.4,-61.35],'Saint Vincent and the Grenadines':[13.25,-61.2]};
+  Object.keys(want).forEach(function(n){
+    var c=COORDS[n];if(!c)return;
+    marks.push({n:n,x:(c[1]+180)*4,y:(90-c[0])*4});
+  });
   svg.appendChild(g);
   marks.forEach(function(m){
     var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin');d.setAttribute('data-name',disp[m.n]||m.n);
