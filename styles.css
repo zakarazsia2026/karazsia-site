@@ -529,3 +529,10 @@ body.lb-open{overflow:hidden}
 .ms-date b{font-size:1.55rem}
 @media(max-width:700px){.ms-date{padding-right:0}}
 .ms-timeline:before{left:240px}.ms-item:before{left:232px}
+.ms-map{margin:0 0 34px;padding:18px 18px 12px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(120% 120% at 50% 0%,#14315f,#0d2347 70%)}
+.ms-map .tm-land path{fill:#183868}
+.ms-map .tm-land path.v{fill:rgba(224,35,46,.78);stroke:#ff8f96;stroke-width:1;filter:drop-shadow(0 0 5px rgba(255,107,115,.55))}
+.ms-map figcaption{margin-top:8px;text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ms-pin .tm-halo{animation:ms-pulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ms-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.ms-pin .tm-halo{animation:none}}
