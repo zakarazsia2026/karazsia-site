@@ -499,3 +499,4 @@ body.lb-open{overflow:hidden}
 .trip-upcoming .tu-pill{margin-left:auto;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--accent);padding:6px 14px;border-radius:999px;white-space:nowrap}
 @media(max-width:640px){.trip-upcoming{flex-wrap:wrap;gap:14px}.trip-upcoming .tu-pill{margin-left:0}}
 .trip-upcoming+.trip-stat{margin-top:9px}
+.trip-upcoming{margin-top:18px}
