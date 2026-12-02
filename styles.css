@@ -596,3 +596,5 @@ body.lb-open{overflow:hidden}
 .ft-tile small{color:var(--muted);font-size:.9rem}
 .ft-total{grid-column:1/-1;border-color:var(--accent);box-shadow:0 0 0 1px rgba(224,35,46,.35) inset}
 .ft-note{grid-column:1/-1;margin:2px 0 0;font-size:.78rem;color:var(--muted)}
+.ft-total{align-items:center;text-align:center}
+.ft-note{text-align:center}
