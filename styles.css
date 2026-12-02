@@ -541,3 +541,5 @@ body.lb-open{overflow:hidden}
 .ms-map [data-name]{cursor:pointer}
 .ms-map .tm-land path.ms-v:hover{fill:rgba(255,107,115,.95)}
 .ms-tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-135%);padding:6px 12px;border-radius:8px;background:#0b1f3f;border:1px solid var(--accent-t);color:var(--text);font:600 .95rem var(--sans,Inter,sans-serif);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .12s;z-index:5}
+.ms-pin .tm-halo{animation:none;fill:rgba(224,35,46,.14)}
+.ms-pin .tm-dot{fill:rgba(224,35,46,.78);stroke:#ff8f96;stroke-width:1;r:4.5px;filter:drop-shadow(0 0 5px rgba(255,107,115,.55))}
