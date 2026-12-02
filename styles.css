@@ -420,3 +420,8 @@ body.lb-open{overflow:hidden}
 
 .war-row .tile .tags{margin-top:16px;gap:8px}
 .war-row .tile .tags li{font-size:.8rem;color:var(--text);padding:5px 12px}
+
+#v-news .title-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 28px}
+#v-news .title-row h1{margin:0}
+#v-news .news-updated{color:var(--muted);font-size:1.05rem;margin:0;letter-spacing:.02em}
+#v-news .news-updated time{color:var(--accent-t)}
