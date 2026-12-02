@@ -443,7 +443,8 @@
   var items=[].slice.call(tl.querySelectorAll('.ms-item')),cards=[].slice.call(tl.querySelectorAll('.ms-card>span')),names=[];
   cards.forEach(function(s){var n=s.textContent.trim();if(names.indexOf(n)<0)names.push(n);});
   var eras={};
-  function tally(list){var c=0,n=[];list.forEach(function(it){[].slice.call(it.querySelectorAll('.ms-card>span')).forEach(function(s){c++;var x=s.textContent.trim();if(n.indexOf(x)<0)n.push(x);});});return {d:c,n:n};}
+  var yrs={};
+  function tally(list){var c=0,n=[];list.forEach(function(it){var y=(it.getAttribute('data-start')||'').slice(0,4);[].slice.call(it.querySelectorAll('.ms-card>span')).forEach(function(s){c++;var x=s.textContent.trim();if(n.indexOf(x)<0)n.push(x);if(y){var l=yrs[x]=yrs[x]||[];if(l.indexOf(y)<0)l.push(y);}});});return {d:c,n:n};}
   var mine=items.filter(function(i){return !i.classList.contains('ms-prev');}),prev=items.filter(function(i){return i.classList.contains('ms-prev');});
   var tm=tally(mine),tp=tally(prev);
   tm.n.forEach(function(n){(eras[n]=eras[n]||{}).m=1;});tp.n.forEach(function(n){(eras[n]=eras[n]||{}).p=1;});
@@ -491,7 +492,7 @@
     var t=e.target.closest&&e.target.closest('[data-name]');
     if(!t){tip.style.opacity=0;return;}
     var r=fig.getBoundingClientRect();
-    var E={me:'Since fall 2021',prev:'Before fall 2021',both:'Both eras'};tip.innerHTML='';tip.appendChild(document.createTextNode(t.getAttribute('data-name')));var sm=document.createElement('small');sm.textContent=E[t.getAttribute('data-era')]||'';tip.appendChild(sm);
+    tip.innerHTML='';var nm=t.getAttribute('data-name');tip.appendChild(document.createTextNode(nm));var sm=document.createElement('small');sm.textContent=(yrs[nm]||[]).slice().sort().join(', ');tip.appendChild(sm);
     tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1;
   }
   fig.addEventListener('mousemove',show);fig.addEventListener('click',show);
