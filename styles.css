@@ -462,6 +462,8 @@ body.lb-open{overflow:hidden}
 /* Study Programs & Conferences: city cards */
 .trip-stat{font-size:1.15rem;color:var(--muted);margin:6px 0 26px;letter-spacing:.02em}
 .trip-stat b{font-family:'Fraunces',serif;font-size:2.2rem;color:var(--text);margin-right:4px}
+.trip-names{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 24px}
+.trip-names span{font-size:.95rem;color:var(--text);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px}
 .trip-stat i{font-style:normal;color:var(--accent-t);margin:0 12px}
 .trip-cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin:0 0 20px;padding:0}
 .trip-card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:22px 22px 18px;transition:transform .25s,border-color .25s,box-shadow .25s;overflow:hidden}

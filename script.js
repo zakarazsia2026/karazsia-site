@@ -415,6 +415,9 @@
   var stat=document.createElement('p');stat.className='trip-stat';
   stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries');
   wrap.appendChild(stat);
+  var names=document.createElement('p');names.className='trip-names';
+  rows.forEach(function(r,i){var s=document.createElement('span');s.textContent=r.city;names.appendChild(s);});
+  wrap.appendChild(names);
   var grid=document.createElement('ul');grid.className='trip-cards';
   rows.forEach(function(r){
     var li=document.createElement('li');li.className='trip-card'+(r.us?'':' intl');
