@@ -442,8 +442,14 @@
   if(!tl)return;
   var items=[].slice.call(tl.querySelectorAll('.ms-item')),cards=[].slice.call(tl.querySelectorAll('.ms-card>span')),names=[];
   cards.forEach(function(s){var n=s.textContent.trim();if(names.indexOf(n)<0)names.push(n);});
-  var st=document.querySelector('.ms-stats');
-  if(st){var bs=st.querySelectorAll('b');if(bs.length===3){bs[0].textContent=items.length;bs[1].textContent=cards.length;bs[2].textContent=names.length;}}
+  var eras={};
+  function tally(list){var c=0,n=[];list.forEach(function(it){[].slice.call(it.querySelectorAll('.ms-card>span')).forEach(function(s){c++;var x=s.textContent.trim();if(n.indexOf(x)<0)n.push(x);});});return {d:c,n:n};}
+  var mine=items.filter(function(i){return !i.classList.contains('ms-prev');}),prev=items.filter(function(i){return i.classList.contains('ms-prev');});
+  var tm=tally(mine),tp=tally(prev);
+  tm.n.forEach(function(n){(eras[n]=eras[n]||{}).m=1;});tp.n.forEach(function(n){(eras[n]=eras[n]||{}).p=1;});
+  function setStats(sel,a,b,c){var st=document.querySelector(sel);if(!st)return;var bs=st.querySelectorAll('b');if(bs.length===3){bs[0].textContent=a;bs[1].textContent=b;bs[2].textContent=c;}}
+  setStats('.ms-stats[data-scope="me"]',mine.length,tm.d,tm.n.length);
+  setStats('.ms-stats[data-scope="all"]',items.length,cards.length,names.length);
   if(!land)return;
   var ALIAS={'Russian Federation':'Russia','United States':'United States of America','Czech Republic':'Czechia','Democratic Republic of the Congo':'Dem. Rep. Congo','DR Congo':'Dem. Rep. Congo','Republic of the Congo':'Congo','Dominican Republic':'Dominican Rep.','Central African Republic':'Central African Rep.','Equatorial Guinea':'Eq. Guinea','South Sudan':'S. Sudan','Bosnia and Herzegovina':'Bosnia and Herz.','North Macedonia':'Macedonia','Eswatini':'eSwatini','Ivory Coast':'Côte d’Ivoire',"Cote d'Ivoire":'Côte d\'Ivoire','Palestine, State of':'Palestine','State of Palestine':'Palestine','Solomon Islands':'Solomon Is.','Trinidad & Tobago':'Trinidad and Tobago','Timor Leste':'Timor-Leste','Korea, Republic of':'South Korea','Republic of Korea':'South Korea','Syrian Arab Republic':'Syria','Viet Nam':'Vietnam','Lao PDR':'Laos','Turkiye':'Turkey','Türkiye':'Turkey','Moldova, Republic of':'Moldova','Great Britain':'United Kingdom'};
   var want={},disp={};names.forEach(function(n){want[ALIAS[n]||n]=1;disp[ALIAS[n]||n]=n;});
@@ -451,10 +457,12 @@
   svg.setAttribute('viewBox','0 12 1440 568');svg.setAttribute('role','img');svg.setAttribute('class','tm-svg');
   svg.setAttribute('aria-label','World map highlighting the '+names.length+' Member States our delegations have represented');
   var g=land.cloneNode(true);g.removeAttribute('id');g.setAttribute('class','tm-land');
+  function ek(n){var e=eras[n]||{};return e.m&&e.p?'both':e.p?'prev':'me';}
+  function ec(n){return {both:'e-b',prev:'e-p',me:'e-m'}[ek(n)];}
   var marks=[];
   [].slice.call(g.querySelectorAll('path')).forEach(function(p){
     var n=p.getAttribute('data-n');if(!want[n])return;
-    p.setAttribute('class','v ms-v');p.setAttribute('data-name',disp[n]||n);delete want[n];
+    p.setAttribute('class','v ms-v '+ec(disp[n]||n));p.setAttribute('data-name',disp[n]||n);p.setAttribute('data-era',ek(disp[n]||n));delete want[n];
     var nums=(p.getAttribute('d').match(/-?\d+\.?\d*/g)||[]).map(Number),xs=[],ys=[];
     nums.forEach(function(v,i){(i%2?ys:xs).push(v);});
     var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
@@ -466,21 +474,24 @@
     var c=COORDS[n];if(!c)return;
     marks.push({n:n,x:(c[1]+180)*4,y:(90-c[0])*4});
   });
+  var defs=document.createElementNS(NS,'defs');defs.innerHTML='<pattern id="ms-both" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="12" fill="#e0232e"/><rect x="6" width="6" height="12" fill="#9b1c36"/></pattern>';svg.appendChild(defs);
   svg.appendChild(g);
   marks.forEach(function(m){
-    var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin');d.setAttribute('data-name',disp[m.n]||m.n);
+    var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin '+ec(disp[m.n]||m.n));d.setAttribute('data-name',disp[m.n]||m.n);d.setAttribute('data-era',ek(disp[m.n]||m.n));
     var a=document.createElementNS(NS,'circle');a.setAttribute('cx',m.x);a.setAttribute('cy',m.y);a.setAttribute('r',15);a.setAttribute('class','tm-halo');
     var b=document.createElementNS(NS,'circle');b.setAttribute('cx',m.x);b.setAttribute('cy',m.y);b.setAttribute('r',5);b.setAttribute('class','tm-dot');
     d.appendChild(a);d.appendChild(b);svg.appendChild(d);
   });
   var fig=document.createElement('figure');fig.className='ms-map';fig.appendChild(svg);
   var cap=document.createElement('figcaption');cap.className='mono';cap.textContent='Highlighted: Member States represented by our delegations';fig.appendChild(cap);
+  var lg=document.createElement('div');lg.className='ms-legend';
+  lg.innerHTML='<span><i class="lg-me"></i>Since fall 2021 (Dr. Karazsia)</span><span><i class="lg-prev"></i>Before fall 2021</span><span><i class="lg-both"></i>Both eras</span>';fig.appendChild(lg);
   var tip=document.createElement('div');tip.className='ms-tip';tip.setAttribute('role','status');fig.appendChild(tip);
   function show(e){
     var t=e.target.closest&&e.target.closest('[data-name]');
     if(!t){tip.style.opacity=0;return;}
     var r=fig.getBoundingClientRect();
-    tip.textContent=t.getAttribute('data-name');
+    var E={me:'Since fall 2021',prev:'Before fall 2021',both:'Both eras'};tip.innerHTML='';tip.appendChild(document.createTextNode(t.getAttribute('data-name')));var sm=document.createElement('small');sm.textContent=E[t.getAttribute('data-era')]||'';tip.appendChild(sm);
     tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1;
   }
   fig.addEventListener('mousemove',show);fig.addEventListener('click',show);

@@ -556,3 +556,31 @@ body.lb-open{overflow:hidden}
 .thanks-card li span{display:block;margin-top:4px;color:var(--muted);line-height:1.4}
 #v-model-un h3.sp#mun-thanks{margin-top:44px}
 #v-model-un h3.sp#mun-thanks+.blurb{margin-bottom:22px}
+
+.ms-stats-l{flex-basis:100%;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-t)}
+.ms-stats{margin-bottom:12px}
+.ms-stats-all{margin-top:0;margin-bottom:30px;padding-top:14px;border-top:1px solid var(--line);font-size:1rem}
+.ms-stats-all b{font-size:1.7rem}
+.ms-stats-all .ms-stats-l{color:var(--muted)}
+.ms-break{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px 0;padding:14px 18px;text-align:center;position:relative;z-index:1;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ms-break span{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-t)}
+.ms-break em{font-style:normal;color:var(--muted);font-size:.95rem}
+.ms-break-prev span{color:#e07a8c}
+.ms-prev:before{border-color:#9b1c36}
+.ms-prev .ms-conf{color:#e07a8c}
+.ms-map .tm-land path.e-m{fill:rgba(224,35,46,.78)}
+.ms-map .tm-land path.e-p{fill:rgba(155,28,54,.92);stroke:#f2a0ad;filter:drop-shadow(0 0 5px rgba(242,160,173,.35))}
+.ms-map .tm-land path.e-b{fill:url(#ms-both);stroke:#ffc4cb}
+.ms-map .tm-land path.e-p:hover{fill:rgba(205,60,88,.98)}
+.ms-map .tm-land path.e-b:hover{filter:brightness(1.25)}
+.ms-pin.e-p .tm-dot{fill:rgba(155,28,54,.92);stroke:#f2a0ad;filter:drop-shadow(0 0 5px rgba(242,160,173,.35))}
+.ms-pin.e-p .tm-halo{fill:rgba(155,28,54,.16)}
+.ms-pin.e-b .tm-dot{fill:rgba(224,35,46,.88);stroke:#9b1c36;stroke-width:3}
+.ms-tip small{display:block;font-weight:400;font-size:.75rem;color:var(--muted);margin-top:1px}
+.ms-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+.ms-legend span{display:inline-flex;align-items:center;gap:8px}
+.ms-legend i{width:22px;height:12px;border-radius:3px;display:inline-block;border:1px solid #ff8f96}
+.ms-legend .lg-me{background:rgba(224,35,46,.78)}
+.ms-legend .lg-prev{background:rgba(155,28,54,.92);border-color:#f2a0ad}
+.ms-legend .lg-both{background:repeating-linear-gradient(135deg,#e0232e 0 4px,#9b1c36 4px 8px);border-color:#ffc4cb}
+@media(max-width:700px){.ms-break{margin-left:0}}
