@@ -256,7 +256,7 @@
 /* Model UN Learning Lab: photos rotate automatically; pause on hover/focus or when the viewer is open */
 (function(){
   var box=document.getElementById('lab-rotator');if(!box)return;
-  var slides=[].slice.call(box.querySelectorAll('.rot-slide')),dots=[].slice.call(box.querySelectorAll('.rot-dots button'));
+  var slides=[].slice.call(box.querySelectorAll('.rot-slide')),dots=[].slice.call(box.querySelectorAll('.rot-thumb'));
   var cur=0,timer=null,paused=false,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function go(i){cur=(i+slides.length)%slides.length;slides.forEach(function(s,k){s.classList.toggle('active',k===cur);s.tabIndex=k===cur?0:-1;s.setAttribute('aria-hidden',k===cur?'false':'true');});dots.forEach(function(d,k){d.classList.toggle('on',k===cur);});}
   function start(){stop();if(reduce)return;timer=setInterval(function(){if(!paused&&!document.body.classList.contains('lb-open')&&!document.hidden)go(cur+1);},4500);}
