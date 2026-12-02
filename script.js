@@ -416,7 +416,9 @@
   stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries');
   wrap.appendChild(stat);
   var names=document.createElement('p');names.className='trip-names';
-  rows.forEach(function(r,i){var s=document.createElement('span');s.textContent=r.city;names.appendChild(s);});
+  var nm=rows.map(function(r){return r.city;}),ti=nm.findIndex(function(c){return /^tallahassee/i.test(c);}),bi=nm.findIndex(function(c){return /^banff/i.test(c);});
+  if(ti>-1&&bi>-1){var tn=nm.splice(ti,1)[0];bi=nm.findIndex(function(c){return /^banff/i.test(c);});nm.splice(bi+1,0,tn);}
+  nm.forEach(function(c){var s=document.createElement('span');s.textContent=c;names.appendChild(s);});
   wrap.appendChild(names);
   var grid=document.createElement('ul');grid.className='trip-cards';
   rows.forEach(function(r){
