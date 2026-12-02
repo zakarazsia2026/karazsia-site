@@ -458,3 +458,20 @@ body.lb-open{overflow:hidden}
 @media print{.subtabs{display:none}.subpane{display:block!important}}
 
 .war-row .war-thumb{align-self:center;height:auto}
+
+/* Study Programs & Conferences: city cards */
+.trip-stat{font-size:1.15rem;color:var(--muted);margin:6px 0 26px;letter-spacing:.02em}
+.trip-stat b{font-family:'Fraunces',serif;font-size:2.2rem;color:var(--text);margin-right:4px}
+.trip-stat i{font-style:normal;color:var(--accent-t);margin:0 12px}
+.trip-cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin:0 0 20px;padding:0}
+.trip-card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:22px 22px 18px;transition:transform .25s,border-color .25s,box-shadow .25s;overflow:hidden}
+.trip-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--shadow)}
+.trip-card.intl{background:linear-gradient(160deg,#1a2f5c,var(--surface));border-top-color:var(--accent-t)}
+.tc-n{font-family:'Fraunces',serif;font-weight:800;font-size:3.6rem;line-height:1;color:var(--text)}
+.tc-u{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-t);margin:4px 0 14px}
+.trip-card h4{font-family:'Fraunces',serif;font-size:1.5rem;line-height:1.2;margin:0 0 4px;color:var(--text)}
+.tc-p{color:var(--muted);font-size:1rem;margin:0 0 16px}
+.tc-tag{align-self:flex-start;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--text);margin-bottom:16px}
+.trip-card.intl .tc-tag{border-color:var(--accent-t);color:var(--accent-t)}
+.tc-bar{display:block;height:5px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:auto}
+.tc-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}

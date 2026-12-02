@@ -300,3 +300,32 @@
   if(reduce){box.classList.add('no-auto');return;}
   requestAnimationFrame(tick);
 })();
+
+/* Study Programs & Conferences: city cards built from #trip-list (add an <li> there and a card appears; most-visited first) */
+(function(){
+  var tl=document.getElementById('trip-list');if(!tl)return;
+  var rows=[];
+  [].slice.call(tl.querySelectorAll('li')).forEach(function(li,i){
+    var m=li.querySelector('.mono'),n=parseInt(m?m.textContent:'',10)||1,t=li.textContent.replace(m?m.textContent:'','').trim();if(!t)return;
+    var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),us=/^([A-Z]{2}|D\.C\.)$/.test(last);
+    var city=us&&last==='D.C.'?t:parts.slice(0,-1).join(',').trim()||t;
+    rows.push({n:n,city:us&&last!=='D.C.'?parts.slice(0,-1).join(',').trim():(last==='D.C.'?parts.slice(0,-1).join(',').trim()+', D.C.':parts[0].trim()),region:us?(last==='D.C.'?'District of Columbia':last):last,country:us?'United States':last,us:us,i:i});
+  });
+  if(!rows.length)return;
+  rows.sort(function(a,b){return b.n-a.n||a.i-b.i;});
+  var total=rows.reduce(function(s,r){return s+r.n;},0),ctry=[];rows.forEach(function(r){if(ctry.indexOf(r.country)<0)ctry.push(r.country);});
+  var max=rows[0].n,wrap=document.createElement('div');wrap.className='trip-wrap';
+  var stat=document.createElement('p');stat.className='trip-stat';
+  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries');
+  wrap.appendChild(stat);
+  var grid=document.createElement('ul');grid.className='trip-cards';
+  rows.forEach(function(r){
+    var li=document.createElement('li');li.className='trip-card'+(r.us?'':' intl');
+    var SN={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};var place=r.us?(SN[r.region]?SN[r.region]+', United States':'United States'):r.country;
+    li.innerHTML='<span class="tc-n">'+r.n+'</span><span class="tc-u">'+(r.n===1?'trip':'trips')+'</span><h4></h4><p class="tc-p"></p><span class="tc-tag mono">'+(r.us?'Domestic':'International')+'</span><span class="tc-bar"><i style="width:'+Math.round(r.n/max*100)+'%"></i></span>';
+    li.querySelector('h4').textContent=r.city;li.querySelector('.tc-p').textContent=place;
+    grid.appendChild(li);
+  });
+  wrap.appendChild(grid);
+  tl.parentNode.insertBefore(wrap,tl);tl.style.display='none';
+})();
