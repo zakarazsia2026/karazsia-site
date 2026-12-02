@@ -414,6 +414,9 @@
   var max=rows[0].n,wrap=document.createElement('div');wrap.className='trip-wrap';
   var stat=document.createElement('p');stat.className='trip-stat';
   stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries');
+  var up=document.createElement('div');up.className='trip-upcoming';
+  up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
+  wrap.appendChild(up);
   wrap.appendChild(stat);
   var names=document.createElement('p');names.className='trip-names';
   var nm=rows.map(function(r){return r.city;}),ti=nm.findIndex(function(c){return /^tallahassee/i.test(c);}),bi=nm.findIndex(function(c){return /^banff/i.test(c);});

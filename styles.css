@@ -488,3 +488,14 @@ body.lb-open{overflow:hidden}
 .tc-art .snow polygon{fill:#e8eef9;opacity:.9}
 .tc-art .moss path{stroke:#0b1f3f;stroke-width:2;fill:none;stroke-linecap:round}
 .tc-art .w path{stroke:#4a6aa3;stroke-width:2;fill:none;stroke-linecap:round}
+
+.trip-upcoming{display:flex;align-items:center;gap:22px;margin:0;padding:20px 26px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;background:linear-gradient(100deg,#16315f,#12294f 60%);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.trip-upcoming .tu-d{flex:none;text-align:center;padding-right:22px;border-right:1px solid var(--line)}
+.trip-upcoming small{display:block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t)}
+.trip-upcoming b{font-family:'Fraunces',serif;font-size:2rem;line-height:1.1;color:var(--text)}
+.trip-upcoming .tu-d span{display:block;font-size:1.15rem;color:var(--muted)}
+.trip-upcoming h4{font-family:'Fraunces',serif;font-size:1.6rem;margin:0 0 4px;color:var(--text)}
+.trip-upcoming p{margin:0;font-size:1.05rem;color:var(--muted)}
+.trip-upcoming .tu-pill{margin-left:auto;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--accent);padding:6px 14px;border-radius:999px;white-space:nowrap}
+@media(max-width:640px){.trip-upcoming{flex-wrap:wrap;gap:14px}.trip-upcoming .tu-pill{margin-left:0}}
+.trip-upcoming+.trip-stat{margin-top:9px}
