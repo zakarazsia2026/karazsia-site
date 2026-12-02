@@ -417,3 +417,6 @@ body.lb-open{overflow:hidden}
 #v-news .archive h4{font-size:1.2rem}
 #v-news .archive .venue{font-size:1.02rem;line-height:1.5}
 #v-news .archive .links-row a{font-size:.95rem}
+
+.war-row .tile .tags{margin-top:16px;gap:8px}
+.war-row .tile .tags li{font-size:.8rem;color:var(--text);padding:5px 12px}
