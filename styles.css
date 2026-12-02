@@ -456,3 +456,5 @@ body.lb-open{overflow:hidden}
 .subpane > h3.sp:first-child{margin-top:0}
 @media(max-width:700px){.subtabs a{padding:12px 12px 13px;font-size:.74rem}}
 @media print{.subtabs{display:none}.subpane{display:block!important}}
+
+.war-row .war-thumb{align-self:center;height:auto}
