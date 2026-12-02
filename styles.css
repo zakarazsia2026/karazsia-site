@@ -477,7 +477,7 @@ body.lb-open{overflow:hidden}
 .tc-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 
 /* city illustrations */
-.tc-art{display:block;margin:-22px -22px 16px;height:92px;background:linear-gradient(180deg,#14346a 0%,#3a63a3 100%);overflow:hidden}
+.tc-art{display:block;margin:-22px -22px 16px;height:128px;background:linear-gradient(180deg,#14346a 0%,#3a63a3 100%);overflow:hidden}
 .trip-card.intl .tc-art{background:linear-gradient(180deg,#14305f 0%,#3a4f86 100%)}
 .tc-art svg{display:block;width:100%;height:100%}
 .tc-art .f{fill:#4a74b4}.tc-art .m{fill:#1c3c70}.tc-art .n{fill:#0b1f3f}
