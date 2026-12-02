@@ -499,3 +499,33 @@
   fig.addEventListener('mouseleave',function(){tip.style.opacity=0;});
   tl.parentNode.insertBefore(fig,tl);
 })();
+
+
+/* Funding tracker: totals are calculated from the dollar amounts in the lists below and from Program Management, so editing a list updates the tracker. */
+(function(){
+  var box=document.getElementById('fund-tracker');if(!box)return;
+  function listAfter(re){var hs=[].slice.call(document.querySelectorAll('h4.vt-title,h3.sp'));for(var i=0;i<hs.length;i++){if(re.test(hs[i].textContent)){var n=hs[i].nextElementSibling;while(n&&n.tagName!=='UL')n=n.nextElementSibling;return n;}}return null;}
+  function sum(ul,opt){var t=0,approx=false,c=0;if(!ul)return {t:0,c:0,approx:false};[].slice.call(ul.querySelectorAll('li')).forEach(function(li){
+    var lab=li.querySelector('.mono'),tx=li.textContent;
+    if(lab&&/^total$/i.test(lab.textContent.trim()))return;
+    if(/declined/i.test(tx))return;
+    var m=tx.match(/\$[\d,]+(?:\.\d+)?/g);if(!m)return;c++;
+    if(/approx/i.test(tx))approx=true;
+    m.forEach(function(x){t+=parseFloat(x.replace(/[$,]/g,''));});});
+    return {t:t,c:c,approx:approx};}
+  function fmt(n){var w=Math.round(n)===n;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:w?0:2,maximumFractionDigits:2});}
+  var ext=sum(listAfter(/^External grants/i)),ins=sum(listAfter(/^Institutional grants/i)),
+      aw1=sum(listAfter(/^External awards/i)),aw2=sum(listAfter(/^Institutional awards/i)),
+      pm=sum(listAfter(/^Program Management$/i));
+  var aw={t:aw1.t+aw2.t,c:aw1.c+aw2.c};
+  var grand=ext.t+ins.t+aw.t+pm.t;
+  var tiles=[
+    ['External grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
+    ['Institutional grants and fellowships',fmt(ins.t),ins.c+' awarded'],
+    ['Cash awards',fmt(aw.t),aw.c+' with a cash prize'],
+    ['Model UN program management',fmt(pm.t),'Budgets managed, 2021\u2013present'],
+    ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'All of the above']
+  ];
+  box.innerHTML=tiles.map(function(t,i){return '<div class="ft-tile'+(i===tiles.length-1?' ft-total':'')+'"><span class="ft-l mono">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>';}).join('')+
+    '<p class="ft-note mono">Calculated automatically from the lists below and from Program Management. Excludes the declined 2018 grant; includes approximate amounts for the 2024 MIT Summer Wargaming Institute and the 2015 APSA Africa Workshop.</p>';
+})();
