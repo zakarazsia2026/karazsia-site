@@ -40,10 +40,35 @@
   var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
   var nav=document.getElementById('nav');
 
+  /* Sub-tabs: About Me, Teaching, Research, Service and Model UN show a row of sub-tabs at the top; only the chosen sub-tab's content is displayed */
+  var alias={courses:['teaching','courses'],'current-courses':['teaching','current-courses'],'all-courses':['teaching','all-courses'],philosophy:['teaching','philosophy'],appointments:['about','appointments'],cv:['about','cv'],contact:['about','contact'],'research-themes':['research','themes'],publications:['research','publications'],'working-papers':['research','working-papers'],talks:['research','talks'],grants:['research','grants'],'professional-service':['service','professional'],'vsu-service':['service','vsu'],'gsu-service':['service','gsu'],memberships:['service','memberships'],'mun-partners':['model-un','partners'],'news-upcoming':['news','upcoming'],'news-genocide':['news','news-genocide'],'news-un':['news','news-un'],'news-archive':['news','news-archive'],'mun-program':['model-un','program'],'mun-accomplishments':['model-un','accomplishments'],'mun-awards':['model-un','awards'],'mun-trips':['model-un','trips'],'mun-learning-lab':['model-un','learning-lab'],'mun-management':['model-un','management']};
+  var subs={};
+  ['about','teaching','research','service','model-un'].forEach(function(v){
+    var view=views[v],wrap=view&&view.querySelector('.wrap');if(!wrap)return;
+    var kids=[].slice.call(wrap.children),panes={},order=[],cur=null;
+    function mk(key,label){var p=document.createElement('div');p.className='subpane';p.dataset.key=key;p.dataset.label=label||'';panes[key]=p;order.push(key);return p;}
+    cur=mk('overview','Overview');
+    kids.forEach(function(k){
+      if(k.matches&&k.matches('h3.sp')&&k.id&&k.id.indexOf('sec-')===0){cur=mk(k.id.slice(4),k.textContent.trim());}
+      cur.appendChild(k);
+    });
+    var bar=document.createElement('nav');bar.className='subtabs';bar.setAttribute('aria-label',(view.dataset.title||v)+' sections');
+    var tabs={};
+    var hashFor={};Object.keys(alias).forEach(function(h){if(alias[h][0]===v&&!hashFor[alias[h][1]])hashFor[alias[h][1]]=h;});
+    order.forEach(function(key){
+      var h=key==='overview'?v:(hashFor[key]||(v+'-'+key));
+      if(key!=='overview'&&!hashFor[key])alias[h]=[v,key];
+      var link=document.querySelector('.menu .panel a[href="#'+h+'"]');
+      var a=document.createElement('a');a.href='#'+h;a.textContent=link?link.textContent:panes[key].dataset.label;a.dataset.key=key;
+      bar.appendChild(a);tabs[key]=a;wrap.appendChild(panes[key]);
+    });
+    wrap.insertBefore(bar,wrap.firstChild);
+    subs[v]={panes:panes,tabs:tabs};
+  });
+
   function route(){
     var h=(location.hash||'#home').slice(1);
     var secId=null;
-    var alias={courses:['teaching','courses'],'current-courses':['teaching','current-courses'],'all-courses':['teaching','all-courses'],philosophy:['teaching','philosophy'],appointments:['about','appointments'],cv:['about','cv'],contact:['about','contact'],'research-themes':['research','themes'],publications:['research','publications'],'working-papers':['research','working-papers'],talks:['research','talks'],grants:['research','grants'],'professional-service':['service','professional'],'vsu-service':['service','vsu'],'gsu-service':['service','gsu'],memberships:['service','memberships'],'mun-partners':['model-un','partners'],'news-upcoming':['news','upcoming'],'news-genocide':['news','news-genocide'],'news-un':['news','news-un'],'news-archive':['news','news-archive'],'mun-program':['model-un','program'],'mun-accomplishments':['model-un','accomplishments'],'mun-awards':['model-un','awards'],'mun-trips':['model-un','trips'],'mun-learning-lab':['model-un','learning-lab'],'mun-management':['model-un','management']};
     if(alias[h]){secId='sec-'+alias[h][1];h=alias[h][0];}
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
@@ -55,6 +80,11 @@
     document.querySelectorAll('.dd.open').forEach(function(o){o.classList.remove('open');});
     document.body.classList.toggle('on-home',h==='home');
     var sec=secId&&document.getElementById(secId);
+    if(subs[h]){
+      var key='overview',S=subs[h];
+      if(sec){var pk=secId.slice(4);if(S.panes[pk]){key=pk;sec=null;}else{var pn=sec.closest('.subpane');if(pn)key=pn.dataset.key;}}
+      Object.keys(S.panes).forEach(function(k){S.panes[k].classList.toggle('active',k===key);S.tabs[k].classList.toggle('active',k===key);S.tabs[k].setAttribute('aria-current',k===key?'page':'false');});
+    }
     if(sec){var y=sec.getBoundingClientRect().top+window.scrollY-90;window.scrollTo(0,y);}else window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);
@@ -261,7 +291,7 @@
   function go(i){cur=(i+slides.length)%slides.length;elapsed=0;if(bar)bar.style.width='0%';slides.forEach(function(s,k){s.classList.toggle('active',k===cur);s.tabIndex=k===cur?0:-1;s.setAttribute('aria-hidden',k===cur?'false':'true');});dots.forEach(function(d,k){d.classList.toggle('on',k===cur);});}
   function tick(t){
     var dt=last?Math.min(t-last,250):0;last=t;
-    if(!pinned&&!document.hidden&&!document.body.classList.contains('lb-open')){elapsed+=dt;if(bar)bar.style.width=Math.min(100,elapsed/DUR*100)+'%';if(elapsed>=DUR)go(cur+1);}
+    if(!pinned&&!document.hidden&&box.offsetParent!==null&&!document.body.classList.contains('lb-open')){elapsed+=dt;if(bar)bar.style.width=Math.min(100,elapsed/DUR*100)+'%';if(elapsed>=DUR)go(cur+1);}
     requestAnimationFrame(tick);
   }
   dots.forEach(function(d,k){d.addEventListener('click',function(){pinned=true;go(k);});});
