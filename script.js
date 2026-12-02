@@ -485,7 +485,7 @@
   var fig=document.createElement('figure');fig.className='ms-map';fig.appendChild(svg);
   var cap=document.createElement('figcaption');cap.className='mono';cap.textContent='Highlighted: Member States represented by our delegations';fig.appendChild(cap);
   var lg=document.createElement('div');lg.className='ms-legend';
-  lg.innerHTML='<span><i class="lg-me"></i>Since fall 2021 (Dr. Karazsia)</span><span><i class="lg-prev"></i>Before fall 2021</span><span><i class="lg-both"></i>Both eras</span>';fig.appendChild(lg);
+  lg.innerHTML='<span><i class="lg-me"></i>Under my leadership (since fall 2021)</span><span><i class="lg-prev"></i>Before fall 2021</span><span><i class="lg-both"></i>Both eras</span>';fig.appendChild(lg);
   var tip=document.createElement('div');tip.className='ms-tip';tip.setAttribute('role','status');fig.appendChild(tip);
   function show(e){
     var t=e.target.closest&&e.target.closest('[data-name]');
