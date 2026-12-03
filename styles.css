@@ -550,10 +550,11 @@ body.lb-open{overflow:hidden}
 .thanks-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .thanks-h{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t);margin-bottom:6px}
 .thanks-card ul{list-style:none;margin:0;padding:0}
-.thanks-card li{padding:10px 0;border-bottom:1px solid var(--line)}
+.thanks-card li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px 32px;flex-wrap:wrap}
 .thanks-card li:last-child{border-bottom:0;padding-bottom:0}
-.thanks-card li b{display:block;font:700 1.15rem/1.25 var(--serif);color:var(--text)}
-.thanks-card li span{display:block;margin-top:4px;color:var(--muted);line-height:1.4}
+.thanks-card li b{display:block;flex:0 1 auto;font:700 1.15rem/1.25 var(--serif);color:var(--text)}
+.thanks-card li span{display:block;margin-top:0;color:var(--muted);line-height:1.4;text-align:right;flex:0 1 60%;margin-left:auto}
+@media(max-width:640px){.thanks-card li span{flex-basis:100%;text-align:left;margin-top:4px}}
 #v-model-un h3.sp#mun-thanks{margin-top:44px}
 #v-model-un h3.sp#mun-thanks+.blurb{margin-bottom:22px}
 
