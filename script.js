@@ -155,7 +155,7 @@
     if(!hit)other++;
   });
   [].forEach.call(document.querySelectorAll('.award-count'),function(e){e.textContent=items.length;});
-  var h='<div class="as-top"><div><h4>VSU Model UN Award Summary</h4><p>National Model United Nations and Florida Model UN conferences'+(max?', '+min+'\u2013'+max:'')+'</p></div><div class="as-total"><b>'+items.length+'</b><span>Total awards</span></div></div><div class="as-grid">';
+  var h='<div class="as-top"><div><h4>VSU Model UN Award Summary</h4><p>National Model United Nations and Florida Model UN conferences'+(max?', '+min+'\u2013'+(max>=new Date().getFullYear()?'present':max):'')+'</p></div><div class="as-total"><b>'+items.length+'</b><span>Total awards</span></div></div><div class="as-grid">';
   cats.forEach(function(c,i){h+='<div class="as-tile"><b>'+counts[i]+'</b><i></i><span>'+c.label+'</span><em>'+c.note+'</em></div>';});
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
   h+='</div>';
