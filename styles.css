@@ -621,3 +621,4 @@ body.lb-open{overflow:hidden}
 .ms-flags .ms-clip:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .ms-clip img{display:block;width:100%;height:auto;border-radius:6px;filter:sepia(.15)}
 .ms-clip small{display:block;margin-top:8px;font-size:.72rem;line-height:1.5;color:var(--muted);text-align:center;letter-spacing:.04em}
+.ms-founding .ms-flags{align-items:flex-start}
