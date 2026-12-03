@@ -215,7 +215,7 @@
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
       wrap.appendChild(a);wrap.appendChild(b2);mapNode=wrap;
     }
-        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled Since 2021 Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
   var tbox=document.getElementById('travel-summary');
