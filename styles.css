@@ -617,8 +617,9 @@ body.lb-open{overflow:hidden}
 .fund-chart figcaption{margin-top:8px;text-align:center;font-size:.76rem;color:var(--muted)}
 #travel-summary .as-sub{margin-top:0;padding-top:0;border-top:0}
 
-.ms-flags .ms-clip{display:block;width:min(100%,420px);padding:8px 8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.ms-flags .ms-clip{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .ms-flags .ms-clip:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.3)}
-.ms-clip img{display:block;width:100%;height:auto;border-radius:6px;filter:sepia(.15)}
-.ms-clip small{display:block;margin-top:8px;font-size:.72rem;line-height:1.5;color:var(--muted);text-align:center;letter-spacing:.04em}
+.ms-clip img{width:97px;height:54px;object-fit:contain;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.45);display:block;flex:none}
+.ms-clip-t b{display:block;font:400 1.3rem Fraunces,serif;color:var(--text)}
+.ms-clip-t small{display:block;margin-top:2px;font-size:.72rem;line-height:1.5;color:var(--muted);letter-spacing:.04em}
 .ms-founding .ms-flags{align-items:center}
