@@ -601,7 +601,7 @@
     g+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/></g>';
     s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(H-B+20)+'" text-anchor="middle" class="fc-t">'+r.y.replace('\u2013','\u2013')+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
-  var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginTop='28px';
+  var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
   fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Budgets managed as Faculty Adviser, by fiscal year. Excludes the private foundation account and student fee management.</figcaption>';
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
