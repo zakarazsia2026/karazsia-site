@@ -572,3 +572,44 @@
     var r=wrap.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1;}
   wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
 })();
+
+/* Model UN budget by fiscal year chart: built from the Program Management list, so it updates when a row changes. */
+(function(){
+  var host=document.getElementById('mun-budget-chart');if(!host)return;
+  var hs=[].slice.call(document.querySelectorAll('h3.sp')),ul=null;
+  for(var i=0;i<hs.length;i++){if(/^Program Management$/i.test(hs[i].textContent)){var n=hs[i].nextElementSibling;while(n&&n.tagName!=='UL')n=n.nextElementSibling;ul=n;break;}}
+  if(!ul)return;
+  var rows=[];
+  [].slice.call(ul.querySelectorAll('li')).forEach(function(li){
+    var lab=li.querySelector('.mono');if(!lab)return;var l=lab.textContent.trim();
+    if(/^total$/i.test(l))return;
+    var m=li.textContent.match(/\$[\d,]+(?:\.\d+)?/g);if(!m)return;
+    var v=m.map(function(x){return parseFloat(x.replace(/[$,]/g,''));});
+    rows.push({y:l,b:v[0]||0,r:v[1]||0});});
+  if(!rows.length)return;
+  rows.reverse();
+  var cats=[{n:'Annual program budget',c:'#4a76b4',k:'b'},{n:'Model UN Learning Lab renovation',c:'#f2c14e',k:'r'}];
+  var totals=rows.map(function(r){return r.b+r.r;}),mx=Math.max.apply(0,totals),
+      step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
+  var W=1000,H=380,L=64,R=14,T=16,B=44,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
+  function fm(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart of Model UN program budgets by fiscal year, '+rows[0].y+' to '+rows[rows.length-1].y+'" class="fc-svg">';
+  for(var v=0;v<=top;v+=step){var yy=T+ph-v/top*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="fc-grid"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" class="fc-t">$'+(v/1000)+'k</text>';}
+  rows.forEach(function(r,i){
+    var x=L+i*bw+bw*.18,w=bw*.64,acc=0,g='<g class="fc-bar" data-i="'+i+'">';
+    cats.forEach(function(c){var val=r[c.k];if(!val)return;var hh=val/top*ph;acc+=hh;g+='<rect x="'+x+'" y="'+(T+ph-acc)+'" width="'+w+'" height="'+hh+'" fill="'+c.c+'"/>';});
+    g+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/></g>';
+    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(H-B+20)+'" text-anchor="middle" class="fc-t">'+r.y.replace('\u2013','\u2013')+'</text>';});
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
+  var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginTop='28px';
+  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Budgets managed as Faculty Adviser, by fiscal year. Excludes the private foundation account and student fee management.</figcaption>';
+  host.appendChild(fig);
+  var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
+  function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
+    var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>',t=0;
+    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';}});
+    h+='<span class="fc-tt">Total: '+fm(t)+'</span>';tip.innerHTML=h;
+    var q=wrap.getBoundingClientRect();tip.style.left=(e.clientX-q.left)+'px';tip.style.top=(e.clientY-q.top)+'px';tip.style.opacity=1;}
+  wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
+})();
+
