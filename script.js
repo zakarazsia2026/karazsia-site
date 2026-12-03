@@ -299,7 +299,6 @@
   dots.forEach(function(d,k){d.addEventListener('click',function(){pinned=true;go(k);});});
   document.addEventListener('click',function(e){if(pinned&&!e.target.closest('.rot-thumbs'))pinned=false;});
   go(0);
-  if(reduce){box.classList.add('no-auto');return;}
   requestAnimationFrame(tick);
 })();
 
