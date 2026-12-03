@@ -37,7 +37,7 @@
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});
-  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news',reports:'reports'};
+  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
   var nav=document.getElementById('nav');
 
   /* Sub-tabs: About Me, Teaching, Research, Service and Model UN show a row of sub-tabs at the top; only the chosen sub-tab's content is displayed */
