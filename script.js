@@ -160,7 +160,7 @@
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
   h+='</div>';
   /* Travel reach: computed from #trip-list ("City, ST" = United States; "City, Country" = that country) */
-  var tl=document.getElementById('trip-list'),mapNode=null;
+  var tl=document.getElementById('trip-list'),mapNode=null,th='';
   if(tl){
     var cities=[],ctry=[];
     [].slice.call(tl.querySelectorAll('li')).forEach(function(li){
@@ -215,10 +215,11 @@
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
       wrap.appendChild(a);wrap.appendChild(b2);mapNode=wrap;
     }
-        if(cities.length)h+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
-  if(mapNode)box.appendChild(mapNode);
+  var tbox=document.getElementById('travel-summary');
+  if(tbox){tbox.innerHTML=th;if(mapNode)tbox.appendChild(mapNode);}
 })();
 
 /* Video helpers: the host does not support HTTP range requests, so skipping ahead only works once a video is fully
