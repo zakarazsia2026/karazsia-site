@@ -48,10 +48,13 @@
     var kids=[].slice.call(wrap.children),panes={},order=[],cur=null;
     function mk(key,label){var p=document.createElement('div');p.className='subpane';p.dataset.key=key;p.dataset.label=label||'';panes[key]=p;order.push(key);return p;}
     cur=mk('overview','Overview');
+    var pend=[];
     kids.forEach(function(k){
+      if(k.dataset&&k.dataset.for){pend.push(k);return;}
       if(k.matches&&k.matches('h3.sp')&&k.id&&k.id.indexOf('sec-')===0){cur=mk(k.id.slice(4),k.textContent.trim());}
       cur.appendChild(k);
     });
+    pend.forEach(function(k){k.dataset.for.split(',').forEach(function(key,i){var el=k;if(i){el=k.cloneNode(true);[].slice.call(el.querySelectorAll('[id]')).forEach(function(n){n.removeAttribute('id');});}el.removeAttribute('data-for');if(panes[key])panes[key].insertBefore(el,panes[key].firstChild);});});
     var bar=document.createElement('nav');bar.className='subtabs';bar.setAttribute('aria-label',(view.dataset.title||v)+' sections');
     var tabs={};
     var hashFor={};Object.keys(alias).forEach(function(h){if(alias[h][0]===v&&!hashFor[alias[h][1]])hashFor[alias[h][1]]=h;});
