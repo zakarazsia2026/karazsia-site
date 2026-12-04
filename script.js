@@ -197,7 +197,7 @@
       var box=vb.split(' ').map(Number),sc=box[2]/(inset?100:1440);
       allCities.forEach(function(c){
         var ll=geo[c];if(!ll)return;var p=px(ll);
-        var inInset=p[0]>=346&&p[0]<=446&&p[1]>=180&&p[1]<=256;
+        var inInset=p[0]>=356&&p[0]<=456&&p[1]>=180&&p[1]<=256;
         if(inset&&!inInset)return;
         var d=document.createElementNS('http://www.w3.org/2000/svg','g');d.setAttribute('class','tm-pin'+(cities.indexOf(c)<0?' pv':''));
         var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',p[0]);ring.setAttribute('cy',p[1]);ring.setAttribute('r',(inset?2.2:13));ring.setAttribute('class','tm-halo');
@@ -217,14 +217,14 @@
         }
       });
       if(!inset){
-        var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',346);r.setAttribute('y',180);r.setAttribute('width',100);r.setAttribute('height',76);r.setAttribute('class','tm-frame');svg.appendChild(r);
+        var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',356);r.setAttribute('y',180);r.setAttribute('width',100);r.setAttribute('height',76);r.setAttribute('class','tm-frame');svg.appendChild(r);
       }
       return svg;
     }
     if(land&&allCities.length){
       var wrap=document.createElement('div');wrap.className='tm';
       var a=document.createElement('figure');a.className='tm-world';a.appendChild(mapSvg('0 40 1440 560','World map of conference cities traveled to',false));
-      var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('346 180 100 76','Map of conference cities in the eastern United States',true));
+      var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('356 180 100 76','Map of conference cities in the eastern United States',true));
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
       wrap.appendChild(a);wrap.appendChild(b2);
       var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
