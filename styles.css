@@ -628,3 +628,12 @@ body.lb-open{overflow:hidden}
 .ms-news-tile.t-type i{font:700 6px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a3172a;font-style:normal}
 .ms-news-tile.t-type b{font:700 9.5px/1.1 Fraunces,serif}
 .ms-comment{margin:2px 0 0;font-size:.92rem;line-height:1.5;color:var(--muted)}
+
+/* Travel maps: conferences before my tenure (previous faculty advisers) */
+.tm-land path.pv{fill:rgba(242,184,75,.5);stroke:#f2b84b;stroke-width:.8}
+.tm-pin.pv .tm-halo{fill:rgba(242,184,75,.28)}
+.tm-pin.pv .tm-dot{fill:#f2b84b;stroke:#fff}
+.tm-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:.84rem;color:var(--muted);margin-top:10px}
+.tm-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:2px solid #fff}
+.tm-legend .k-me{background:var(--accent-t)}
+.tm-legend .k-pv{background:#f2b84b}

@@ -170,23 +170,36 @@
       if(cities.indexOf(t)<0)cities.push(t);
       if(ctry.indexOf(c)<0)ctry.push(c);
     });
+    /* Conferences before my tenure (faculty advisers before 2021): parsed from the Member States timeline; virtual meetings are not travel */
+    var pcities=[],pctry=[],CMAP={'New York City':'New York City, NY','Atlanta, Georgia':'Atlanta, GA'};
+    [].slice.call(document.querySelectorAll('.ms-timeline .ms-item.ms-prev .ms-conf')).forEach(function(e){
+      var cl=e.cloneNode(true);[].slice.call(cl.querySelectorAll('em')).forEach(function(x){x.remove();});var t=cl.textContent.replace(/^[^\u00b7]*\u00b7\s*/,'').trim();
+      if(!t||/virtual/i.test(t))return;
+      t=CMAP[t]||t;
+      var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),c=/^([A-Z]{2}|D\.C\.)$/.test(last)?'United States':last;
+      if(pcities.indexOf(t)<0)pcities.push(t);
+      if(pctry.indexOf(c)<0)pctry.push(c);
+    });
+    var allCities=cities.slice(),allCtry=ctry.slice();
+    pcities.forEach(function(c){if(allCities.indexOf(c)<0)allCities.push(c);});
+    pctry.forEach(function(c){if(allCtry.indexOf(c)<0)allCtry.push(c);});
     /* Map: land shapes are cloned from the hidden #world-land group; dots are placed from the lat/lon lookup below */
-    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39]};
+    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39],'Xi\u2019an, China':[34.34,108.94],'Olomouc, Czech Republic':[49.59,17.25],'Erfurt, Germany':[50.98,11.03]};
     var land=document.getElementById('world-land'),K=4;
     function px(ll){return [(ll[1]+180)*K,(90-ll[0])*K];}
-    function nm(c){return c==='United States'?'United States of America':c;}
+    function nm(c){return c==='United States'?'United States of America':c==='Czech Republic'?'Czechia':c;}
     function mapSvg(vb,label,inset){
       var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox',vb);svg.setAttribute('role','img');svg.setAttribute('aria-label',label);svg.setAttribute('class','tm-svg');
       var g=land.cloneNode(true);g.removeAttribute('id');g.setAttribute('class','tm-land');
-      [].slice.call(g.querySelectorAll('path')).forEach(function(p){if(ctry.map(nm).indexOf(p.getAttribute('data-n'))>-1)p.setAttribute('class','v');});
+      [].slice.call(g.querySelectorAll('path')).forEach(function(p){var n=p.getAttribute('data-n');if(ctry.map(nm).indexOf(n)>-1)p.setAttribute('class','v');else if(pctry.map(nm).indexOf(n)>-1)p.setAttribute('class','pv');});
       svg.appendChild(g);
       var box=vb.split(' ').map(Number),sc=box[2]/(inset?100:1440);
-      cities.forEach(function(c){
+      allCities.forEach(function(c){
         var ll=geo[c];if(!ll)return;var p=px(ll);
         var inInset=p[0]>=346&&p[0]<=446&&p[1]>=180&&p[1]<=256;
         if(inset&&!inInset)return;
-        var d=document.createElementNS('http://www.w3.org/2000/svg','g');d.setAttribute('class','tm-pin');
+        var d=document.createElementNS('http://www.w3.org/2000/svg','g');d.setAttribute('class','tm-pin'+(cities.indexOf(c)<0?' pv':''));
         var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',p[0]);ring.setAttribute('cy',p[1]);ring.setAttribute('r',(inset?2.2:13));ring.setAttribute('class','tm-halo');
         var dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1]);dot.setAttribute('r',inset?1.1:6);dot.setAttribute('class','tm-dot');
         var tt=document.createElementNS('http://www.w3.org/2000/svg','title');tt.textContent=c;
@@ -194,7 +207,7 @@
         if(inset||!inInset){
           var t=document.createElementNS('http://www.w3.org/2000/svg','text');
           t.textContent=c.split(',')[0];t.setAttribute('class','tm-lbl');
-          var right=!(c.indexOf('Kobe')===0);
+          var right=!(c.indexOf('Kobe')===0||c.indexOf('Erfurt')===0||c.indexOf('Xi')===0);
           t.setAttribute('x',p[0]+(inset?(c.indexOf('Tallahassee')===0?-3:3):(right?20:-20)));
           t.setAttribute('y',p[1]+(inset?1.2:-16));
           if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
@@ -208,14 +221,16 @@
       }
       return svg;
     }
-    if(land&&cities.length){
+    if(land&&allCities.length){
       var wrap=document.createElement('div');wrap.className='tm';
       var a=document.createElement('figure');a.className='tm-world';a.appendChild(mapSvg('0 40 1440 560','World map of conference cities traveled to',false));
       var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('346 180 100 76','Map of conference cities in the eastern United States',true));
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
-      wrap.appendChild(a);wrap.appendChild(b2);mapNode=wrap;
+      wrap.appendChild(a);wrap.appendChild(b2);
+      var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
     }
         if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
+        if(allCities.length>cities.length)th+='<div class="as-sub" style="margin-top:26px"><h5>Overall Program History (Incomplete List)</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+allCtry.length+'</b><i></i><span>Countries Traveled To</span><em>'+allCtry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+allCities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+allCities.join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
   var tbox=document.getElementById('travel-summary');
