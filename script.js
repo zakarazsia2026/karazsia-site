@@ -181,13 +181,13 @@
       if(pctry.indexOf(c)<0)pctry.push(c);
     });
     /* Pre-2021 faculty-adviser travel that is not in the Member States timeline */
-    ['Quito, Ecuador','Galápagos Islands, Ecuador'].forEach(function(c){if(pcities.indexOf(c)<0)pcities.push(c);});
-    ['Ecuador','France','United Kingdom','South Korea','Italy'].forEach(function(c){if(pctry.indexOf(c)<0)pctry.push(c);});
+    ['Quito, Ecuador','Galápagos Islands, Ecuador','Songdo, South Korea','Rome, Italy'].forEach(function(c){if(pcities.indexOf(c)<0)pcities.push(c);});
+    ['Ecuador','France','South Korea','Italy'].forEach(function(c){if(pctry.indexOf(c)<0)pctry.push(c);});
     var allCities=cities.slice(),allCtry=ctry.slice();
     pcities.forEach(function(c){if(allCities.indexOf(c)<0)allCities.push(c);});
     pctry.forEach(function(c){if(allCtry.indexOf(c)<0)allCtry.push(c);});
     /* Map: land shapes are cloned from the hidden #world-land group; dots are placed from the lat/lon lookup below */
-    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39],'Xi\u2019an, China':[34.34,108.94],'Olomouc, Czech Republic':[49.59,17.25],'Erfurt, Germany':[50.98,11.03],'Quito, Ecuador':[-0.18,-78.47],'Galápagos Islands, Ecuador':[-0.74,-90.31]};
+    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39],'Xi\u2019an, China':[34.34,108.94],'Olomouc, Czech Republic':[49.59,17.25],'Erfurt, Germany':[50.98,11.03],'Quito, Ecuador':[-0.18,-78.47],'Galápagos Islands, Ecuador':[-0.74,-90.31],'Songdo, South Korea':[37.39,126.64],'Rome, Italy':[41.90,12.50]};
     var land=document.getElementById('world-land'),K=4;
     function px(ll){return [(ll[1]+180)*K,(90-ll[0])*K];}
     function nm(c){return c==='United States'?'United States of America':c==='Czech Republic'?'Czechia':c;}
@@ -215,7 +215,7 @@
           t.setAttribute('y',p[1]+(inset?1.2:-16));
           if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
           else if(!inset&&!right)t.setAttribute('text-anchor','end');
-          if(!inset&&c.indexOf('Quito')===0){t.setAttribute('x',p[0]);t.setAttribute('y',p[1]+44);t.setAttribute('text-anchor','middle');}
+          if(!inset&&(c.indexOf('Quito')===0||c.indexOf('Songdo')===0||c.indexOf('Rome')===0)){t.setAttribute('x',p[0]);t.setAttribute('y',p[1]+44);t.setAttribute('text-anchor','middle');}
           if(inset)t.setAttribute('style','font-size:3.6px');
           svg.appendChild(t);
         }
