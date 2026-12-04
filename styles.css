@@ -634,7 +634,7 @@ body.lb-open{overflow:hidden}
 .tm-pin.pv .tm-halo{fill:rgba(242,184,75,.28)}
 .tm-pin.pv .tm-dot{fill:#f2b84b;stroke:#fff}
 .tm-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:.84rem;color:var(--muted);margin-top:10px}
-.tm-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:2px solid #fff}
+.tm-legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:0}
 .tm-legend .k-me{background:var(--accent-t)}
 .tm-legend .k-pv{background:#f2b84b}
 
