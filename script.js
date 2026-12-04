@@ -207,7 +207,7 @@
         if(inset||!inInset){
           var t=document.createElementNS('http://www.w3.org/2000/svg','text');
           t.textContent=c.split(',')[0];t.setAttribute('class','tm-lbl');
-          var right=!(c.indexOf('Kobe')===0||c.indexOf('Erfurt')===0||c.indexOf('Xi')===0);
+          var right=!(c.indexOf('Erfurt')===0||c.indexOf('Xi')===0);
           t.setAttribute('x',p[0]+(inset?(c.indexOf('Tallahassee')===0?-3:3):(right?20:-20)));
           t.setAttribute('y',p[1]+(inset?1.2:-16));
           if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
