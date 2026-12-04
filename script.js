@@ -215,6 +215,7 @@
           t.setAttribute('y',p[1]+(inset?1.2:-16));
           if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
           else if(!inset&&!right)t.setAttribute('text-anchor','end');
+          if(!inset&&c.indexOf('Quito')===0){t.setAttribute('x',p[0]);t.setAttribute('y',p[1]+44);t.setAttribute('text-anchor','middle');}
           if(inset)t.setAttribute('style','font-size:3.6px');
           svg.appendChild(t);
         }
