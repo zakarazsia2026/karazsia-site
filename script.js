@@ -429,7 +429,7 @@
   var total=rows.reduce(function(s,r){return s+r.n;},0),ctry=[];rows.forEach(function(r){if(ctry.indexOf(r.country)<0)ctry.push(r.country);});
   var max=rows[0].n,wrap=document.createElement('div');wrap.className='trip-wrap';
   var stat=document.createElement('p');stat.className='trip-stat';
-  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries');
+  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
   var up=document.createElement('div');up.className='trip-upcoming';
   up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
   wrap.appendChild(up);
