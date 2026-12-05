@@ -641,3 +641,5 @@ body.lb-open{overflow:hidden}
 .trip-stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0}
 .trip-stat .trip-era{display:inline-flex;align-items:center;gap:8px;margin-left:22px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-t);border:1px solid var(--line);border-radius:999px;padding:6px 14px;align-self:center}
 .trip-stat .trip-era i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0;background:var(--accent-t)}
+
+.thanks-card .yrs{font-style:normal;color:inherit}

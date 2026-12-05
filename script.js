@@ -635,3 +635,6 @@
   wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
 })();
 
+
+/* Partner-school partnership length: years since the start year, recalculated from today's date */
+(function(){[].slice.call(document.querySelectorAll('.yrs[data-since]')).forEach(function(el){var n=new Date().getFullYear()-parseInt(el.getAttribute('data-since'),10);if(n>=0)el.textContent=n+(n===1?' year':' years');});})();
