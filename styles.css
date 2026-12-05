@@ -644,3 +644,4 @@ body.lb-open{overflow:hidden}
 
 .thanks-card .yrs{font-style:normal;color:inherit}
 @media(min-width:641px){.thanks-card.ps li span{flex:0 0 12.8em;text-align:left}}
+@media(min-width:641px){.thanks-card.fa li span{flex:0 0 14.1em;text-align:left}}
