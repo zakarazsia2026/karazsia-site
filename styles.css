@@ -643,3 +643,4 @@ body.lb-open{overflow:hidden}
 .trip-stat .trip-era i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0;background:var(--accent-t)}
 
 .thanks-card .yrs{font-style:normal;color:inherit}
+@media(min-width:641px){.thanks-card.ps li span{flex:0 0 12.8em;text-align:left}}
