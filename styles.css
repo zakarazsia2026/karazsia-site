@@ -657,3 +657,5 @@ body.lb-open{overflow:hidden}
 #v-news .archive .pub h4{grid-column:2}
 #v-news .archive .pub .links-row{grid-column:3;margin:0;white-space:nowrap;text-align:right}
 }
+#v-news .arch-col + .arch-col{margin-top:64px;padding-top:40px;border-top:2px solid var(--accent)}
+#v-news .arch-col .arch-h{font-size:1.7rem;margin:0 0 10px;padding-left:14px;border-left:4px solid var(--accent)}
