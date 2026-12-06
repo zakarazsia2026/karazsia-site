@@ -650,3 +650,10 @@ body.lb-open{overflow:hidden}
 #v-news .archive .pub{padding:12px 0;gap:2px}
 #v-news .archive h4{font-size:1.08rem;line-height:1.3;margin:0}
 #v-news .archive .links-row{margin:2px 0 0}
+@media(min-width:721px){
+#v-news .archive .pub{display:grid;grid-template-columns:130px 1fr auto;column-gap:20px;align-items:baseline;padding:11px 0}
+#v-news .archive .pub>div{display:contents}
+#v-news .archive .pub .year{grid-column:1}
+#v-news .archive .pub h4{grid-column:2}
+#v-news .archive .pub .links-row{grid-column:3;margin:0;white-space:nowrap;text-align:right}
+}
