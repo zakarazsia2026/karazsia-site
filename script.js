@@ -603,7 +603,7 @@
   var rows=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){return {y:tr.getAttribute('data-y'),b:parseFloat(tr.getAttribute('data-state'))||0,r:parseFloat(tr.getAttribute('data-lab'))||0,p:parseFloat(tr.getAttribute('data-priv'))||0};});
   if(!rows.length)return;
   rows.reverse();
-  var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Model UN Learning Lab renovation (state)',c:'#f2c14e',k:'r'},{n:'Private foundation funds',c:'#5fb89a',k:'p'}];
+  var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Model UN Learning Lab renovation (end-of-year funds)',c:'#f2c14e',k:'r'},{n:'Private foundation funds',c:'#5fb89a',k:'p'}];
   var totals=rows.map(function(r){return r.b+r.r+r.p;}),mx=Math.max.apply(0,totals),
       step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
   var W=1000,H=380,L=64,R=14,T=34,B=12,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
