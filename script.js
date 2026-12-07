@@ -617,7 +617,7 @@
     s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-t fc-yr">'+r.y+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
   var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
-  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds. Student fee management is not included.</figcaption>';
+  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+[cats[0],cats[2],cats[1]].map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds. Student fee management is not included.</figcaption>';
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
