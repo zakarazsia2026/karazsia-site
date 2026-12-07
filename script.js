@@ -235,7 +235,7 @@
       var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('356 180 100 76','Map of conference cities in the eastern United States',true));
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
       wrap.appendChild(a);wrap.appendChild(b2);
-      var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
+      var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous program coordinators, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
     }
         if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
         if(allCities.length>cities.length)th+='<div class="as-sub" style="margin-top:26px"><h5>Overall Program History (Incomplete List)</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+allCtry.length+'</b><i></i><span>Countries Traveled To</span><em>'+allCtry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+allCities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+allCities.join(' \u00b7 ')+'</em></div></div>';
@@ -617,7 +617,7 @@
     s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-tot">'+fm(r.b+r.r+r.p)+'</text><text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph+26)+'" text-anchor="middle" class="fc-yr">'+r.y+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
   var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
-  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds.</figcaption>';
+  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Program Coordinator, by academic year. Private foundation funds exclude management of reserve funds.</figcaption>';
   var tS=0,tL=0,tP=0;rows.forEach(function(r){tS+=r.b;tL+=r.r;tP+=r.p;});
   var tl=document.createElement('div');tl.className='pm-tiles';
   tl.innerHTML='<div class="ft-tile"><span class="ft-l mono">Total funds managed</span><b>'+fm(tS+tL+tP)+'</b><small>State and private funds, 2021\u2013present</small></div>'+
