@@ -603,7 +603,7 @@
   var rows=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){return {y:tr.getAttribute('data-y'),b:parseFloat(tr.getAttribute('data-state'))||0,r:parseFloat(tr.getAttribute('data-lab'))||0,p:parseFloat(tr.getAttribute('data-priv'))||0};});
   if(!rows.length)return;
   rows.reverse();
-  var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Model UN Learning Lab renovation (end-of-year funds)',c:'#f2c14e',k:'r'},{n:'Private foundation funds',c:'#5fb89a',k:'p'}];
+  var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Private foundation funds',c:'#5fb89a',k:'p'},{n:'Model UN Learning Lab renovation (end-of-year funds)',c:'#f2c14e',k:'r'}];
   var totals=rows.map(function(r){return r.b+r.r+r.p;}),mx=Math.max.apply(0,totals),
       step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
   var W=1000,H=380,L=64,R=14,T=34,B=12,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
@@ -617,7 +617,7 @@
     s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-t fc-yr">'+r.y+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
   var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
-  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+[cats[0],cats[2],cats[1]].map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds. Student fee management is not included.</figcaption>';
+  fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds.</figcaption>';
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
