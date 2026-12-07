@@ -678,3 +678,4 @@ body.lb-open{overflow:hidden}
 .pm-tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;margin:0 0 24px}
 .pm-tiles .ft-tile:first-child b{font-size:2.2rem}
 @media(max-width:800px){.pm-tiles{grid-template-columns:1fr}}
+#mun-budget-chart .fund-chart figcaption{font-size:.98rem;line-height:1.5}
