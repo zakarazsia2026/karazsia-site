@@ -606,18 +606,24 @@
   var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Private foundation funds',c:'#5fb89a',k:'p'},{n:'Model UN Learning Lab renovation (end-of-year funds)',c:'#f2c14e',k:'r'}];
   var totals=rows.map(function(r){return r.b+r.r+r.p;}),mx=Math.max.apply(0,totals),
       step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
-  var W=1000,H=380,L=64,R=14,T=34,B=12,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
-  function fm(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
+  var W=1000,H=392,L=64,R=14,T=34,B=44,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
+  function fm(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart of Model UN program funding by academic year, '+rows[0].y+' to '+rows[rows.length-1].y+'" class="fc-svg">';
   for(var v=0;v<=top;v+=step){var yy=T+ph-v/top*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="fc-grid"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" class="fc-t">$'+(v/1000)+'k</text>';}
   rows.forEach(function(r,i){
     var x=L+i*bw+bw*.18,w=bw*.64,acc=0,g='<g class="fc-bar" data-i="'+i+'">';
     cats.forEach(function(c){var val=r[c.k];if(!val)return;var hh=val/top*ph;acc+=hh;g+='<rect x="'+x+'" y="'+(T+ph-acc)+'" width="'+w+'" height="'+Math.max(hh-2,0)+'" fill="'+c.c+'"/>';});
     g+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/></g>';
-    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-t fc-yr">'+r.y+'</text>';});
+    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-tot">'+fm(r.b+r.r+r.p)+'</text><text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph+26)+'" text-anchor="middle" class="fc-yr">'+r.y+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
   var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
   fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds.</figcaption>';
+  var tS=0,tL=0,tP=0;rows.forEach(function(r){tS+=r.b;tL+=r.r;tP+=r.p;});
+  var tl=document.createElement('div');tl.className='pm-tiles';
+  tl.innerHTML='<div class="ft-tile"><span class="ft-l mono">Total funds managed</span><b>'+fm(tS+tL+tP)+'</b><small>State and private funds, 2021\u2013present</small></div>'+
+    '<div class="ft-tile"><span class="ft-l mono">State funds</span><b>'+fm(tS+tL)+'</b><small>Includes '+fm(tL)+' for Learning Lab renovation</small></div>'+
+    '<div class="ft-tile"><span class="ft-l mono">Private foundation funds</span><b>'+fm(tP)+'</b><small>Excludes management of reserve funds</small></div>';
+  host.appendChild(tl);
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}

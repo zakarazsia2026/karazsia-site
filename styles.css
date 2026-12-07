@@ -674,4 +674,8 @@ body.lb-open{overflow:hidden}
 .fund-table thead th:last-child{padding-right:0}
 .fund-table tfoot th,.fund-table tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:600}
 @media(max-width:640px){.fund-table{min-width:0;font-size:.82rem}.fund-table th,.fund-table td{padding:11px 6px 11px 0}.fund-table thead th{font-size:.62rem;letter-spacing:.04em}.fund-table td small{font-size:.68rem}}
-.fc-yr{font-weight:600;fill:var(--text)}
+.fc-yr{font-weight:600;fill:var(--text);font-size:13px}
+.fc-tot{font-weight:700;fill:var(--accent-t);font-size:13px;text-anchor:middle}
+.pm-tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;margin:0 0 24px}
+.pm-tiles .ft-tile:first-child b{font-size:2.2rem}
+@media(max-width:800px){.pm-tiles{grid-template-columns:1fr}}
