@@ -527,7 +527,7 @@
 /* Funding tracker: totals are calculated from the dollar amounts in the lists below and from Program Management, so editing a list updates the tracker. */
 (function(){
   var box=document.getElementById('fund-tracker');if(!box)return;
-  function pmUl(){var tb=document.getElementById('mun-budget-table'),ul=document.createElement('ul');if(!tb)return null;[].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var li=document.createElement('li'),sp=document.createElement('span');sp.className='mono';sp.textContent=tr.getAttribute('data-y');li.appendChild(sp);li.appendChild(document.createTextNode(' $'+(parseFloat(tr.getAttribute('data-state'))||0).toFixed(2)+((parseFloat(tr.getAttribute('data-lab'))||0)?' plus $'+parseFloat(tr.getAttribute('data-lab')).toFixed(2):'')));ul.appendChild(li);});return ul;}
+  function pmUl(){var tb=document.getElementById('mun-budget-table'),ul=document.createElement('ul');if(!tb)return null;[].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var li=document.createElement('li'),sp=document.createElement('span');sp.className='mono';sp.textContent=tr.getAttribute('data-y');li.appendChild(sp);li.appendChild(document.createTextNode(' $'+(parseFloat(tr.getAttribute('data-state'))||0).toFixed(2)+((parseFloat(tr.getAttribute('data-lab'))||0)?' plus $'+parseFloat(tr.getAttribute('data-lab')).toFixed(2):'')+((parseFloat(tr.getAttribute('data-priv'))||0)?' plus $'+parseFloat(tr.getAttribute('data-priv')).toFixed(2):'')));ul.appendChild(li);});return ul;}
   function listAfter(re){if(re.source==='^Program Management$')return pmUl();var hs=[].slice.call(document.querySelectorAll('h4.vt-title,h3.sp'));for(var i=0;i<hs.length;i++){if(re.test(hs[i].textContent)){var n=hs[i].nextElementSibling;while(n&&n.tagName!=='UL')n=n.nextElementSibling;return n;}}return null;}
   function sum(ul,opt){var t=0,approx=false,c=0;if(!ul)return {t:0,c:0,approx:false};[].slice.call(ul.querySelectorAll('li')).forEach(function(li){
     var lab=li.querySelector('.mono'),tx=li.textContent;
@@ -547,7 +547,7 @@
     ['External grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
     ['Institutional grants and fellowships',fmt(ins.t),ins.c+' awarded'],
     ['Cash awards',fmt(aw.t),aw.c+' with a cash prize'],
-    ['Model UN program management',fmt(pm.t),'Budgets managed<br>2021\u2013present'],
+    ['Model UN program management',fmt(pm.t),'State and private funds managed<br>2021\u2013present'],
     ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'All of the above']
   ];
   box.innerHTML=tiles.map(function(t,i){return '<div class="ft-tile'+(i===tiles.length-1?' ft-total':'')+'"><span class="ft-l mono">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>';}).join('')+
@@ -557,7 +557,7 @@
 /* Funding by year chart: built from the same lists as the tracker above, so it updates when a list changes. */
 (function(){
   var box=document.getElementById('fund-tracker');if(!box)return;
-  function pmUl(){var tb=document.getElementById('mun-budget-table'),ul=document.createElement('ul');if(!tb)return null;[].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var li=document.createElement('li'),sp=document.createElement('span');sp.className='mono';sp.textContent=tr.getAttribute('data-y');li.appendChild(sp);li.appendChild(document.createTextNode(' $'+(parseFloat(tr.getAttribute('data-state'))||0).toFixed(2)+((parseFloat(tr.getAttribute('data-lab'))||0)?' plus $'+parseFloat(tr.getAttribute('data-lab')).toFixed(2):'')));ul.appendChild(li);});return ul;}
+  function pmUl(){var tb=document.getElementById('mun-budget-table'),ul=document.createElement('ul');if(!tb)return null;[].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var li=document.createElement('li'),sp=document.createElement('span');sp.className='mono';sp.textContent=tr.getAttribute('data-y');li.appendChild(sp);li.appendChild(document.createTextNode(' $'+(parseFloat(tr.getAttribute('data-state'))||0).toFixed(2)+((parseFloat(tr.getAttribute('data-lab'))||0)?' plus $'+parseFloat(tr.getAttribute('data-lab')).toFixed(2):'')+((parseFloat(tr.getAttribute('data-priv'))||0)?' plus $'+parseFloat(tr.getAttribute('data-priv')).toFixed(2):'')));ul.appendChild(li);});return ul;}
   function listAfter(re){if(re.source==='^Program Management$')return pmUl();var hs=[].slice.call(document.querySelectorAll('h4.vt-title,h3.sp'));for(var i=0;i<hs.length;i++){if(re.test(hs[i].textContent)){var n=hs[i].nextElementSibling;while(n&&n.tagName!=='UL')n=n.nextElementSibling;return n;}}return null;}
   function byYear(ul){var o={};if(!ul)return o;[].slice.call(ul.querySelectorAll('li')).forEach(function(li){
     var lab=li.querySelector('.mono'),tx=li.textContent;if(!lab)return;
@@ -606,7 +606,7 @@
   var cats=[{n:'State funds',c:'#4a76b4',k:'b'},{n:'Model UN Learning Lab renovation (state)',c:'#f2c14e',k:'r'},{n:'Private foundation funds',c:'#5fb89a',k:'p'}];
   var totals=rows.map(function(r){return r.b+r.r+r.p;}),mx=Math.max.apply(0,totals),
       step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
-  var W=1000,H=380,L=64,R=14,T=16,B=44,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
+  var W=1000,H=380,L=64,R=14,T=34,B=12,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
   function fm(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stacked bar chart of Model UN program funding by academic year, '+rows[0].y+' to '+rows[rows.length-1].y+'" class="fc-svg">';
   for(var v=0;v<=top;v+=step){var yy=T+ph-v/top*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="fc-grid"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" class="fc-t">$'+(v/1000)+'k</text>';}
@@ -614,7 +614,7 @@
     var x=L+i*bw+bw*.18,w=bw*.64,acc=0,g='<g class="fc-bar" data-i="'+i+'">';
     cats.forEach(function(c){var val=r[c.k];if(!val)return;var hh=val/top*ph;acc+=hh;g+='<rect x="'+x+'" y="'+(T+ph-acc)+'" width="'+w+'" height="'+Math.max(hh-2,0)+'" fill="'+c.c+'"/>';});
     g+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="transparent"/></g>';
-    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(H-B+20)+'" text-anchor="middle" class="fc-t">'+r.y+'</text>';});
+    s+=g+'<text x="'+(L+i*bw+bw/2)+'" y="'+(T+ph-(r.b+r.r+r.p)/top*ph-9)+'" text-anchor="middle" class="fc-t fc-yr">'+r.y+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="fc-axis"/></svg>';
   var fig=document.createElement('figure');fig.className='fund-chart';fig.style.marginBottom='28px';
   fig.innerHTML='<div class="fc-h mono">Model UN program funding by year</div><div class="fc-legend">'+cats.map(function(c){return '<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}).join('')+'</div><div class="fc-wrap">'+s+'<div class="ms-tip fc-tip" role="status"></div></div><figcaption class="mono">Funds managed as Faculty Adviser, by academic year. Private foundation funds exclude management of reserve funds. Student fee management is not included.</figcaption>';
