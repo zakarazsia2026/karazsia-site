@@ -229,7 +229,7 @@
         var vp=px([parseFloat(vc.getAttribute('data-lat')),parseFloat(vc.getAttribute('data-lon'))]);
         var vr=document.createElementNS('http://www.w3.org/2000/svg','circle');vr.setAttribute('cx',vp[0]);vr.setAttribute('cy',vp[1]);vr.setAttribute('r',inset?1.3:6);vr.setAttribute('class','tm-vpin');
         var vt=document.createElementNS('http://www.w3.org/2000/svg','title');vt.textContent=vc.getAttribute('data-name')+' (virtual conferences hosted by '+vc.getAttribute('data-host')+')';vr.appendChild(vt);svg.appendChild(vr);
-        if(inset){var vl=document.createElementNS('http://www.w3.org/2000/svg','text');vl.textContent=vc.getAttribute('data-name');vl.setAttribute('class','tm-lbl tm-vlbl');vl.setAttribute('x',vp[0]-2.6);vl.setAttribute('y',vp[1]-2.2);vl.setAttribute('text-anchor','end');vl.setAttribute('style','font-size:3.6px');svg.appendChild(vl);}
+        if(inset){var vl=document.createElementNS('http://www.w3.org/2000/svg','text');vl.textContent=vc.getAttribute('data-name')+' (virtual)';vl.setAttribute('class','tm-lbl tm-vlbl');vl.setAttribute('x',vp[0]-2.6);vl.setAttribute('y',vp[1]-2.2);vl.setAttribute('text-anchor','end');vl.setAttribute('style','font-size:3.6px');svg.appendChild(vl);}
       }
       if(!inset){
         var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',356);r.setAttribute('y',180);r.setAttribute('width',100);r.setAttribute('height',76);r.setAttribute('class','tm-frame');svg.appendChild(r);
