@@ -682,3 +682,8 @@ body.lb-open{overflow:hidden}
 .thanks-card .thanks-note{margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--muted)}
 
 .vt-note{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--muted)}
+
+.tm-vpin{fill:none;stroke:#7fd1ff;stroke-width:2;stroke-dasharray:4 3}
+.tm-inset .tm-vpin{stroke-width:.45;stroke-dasharray:.8 .6}
+.tm-vlbl{fill:#7fd1ff}
+.tm-legend .k-vr{background:none;border:2px dashed #7fd1ff;width:10px;height:10px;box-sizing:content-box}

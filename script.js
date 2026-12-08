@@ -163,7 +163,7 @@
   if(other)h+='<div class="as-tile"><b>'+other+'</b><i></i><span>Other Awards</span><em>Additional recognition</em></div>';
   h+='</div>';
   /* Travel reach: computed from #trip-list ("City, ST" = United States; "City, Country" = that country) */
-  var tl=document.getElementById('trip-list'),mapNode=null,th='';
+  var tl=document.getElementById('trip-list'),mapNode=null,th='',vc=document.getElementById('virtual-conf');
   if(tl){
     var cities=[],ctry=[],hostedC=[];
     [].slice.call(tl.querySelectorAll('li')).forEach(function(li){
@@ -225,6 +225,12 @@
           svg.appendChild(t);
         }
       });
+      if(vc){
+        var vp=px([parseFloat(vc.getAttribute('data-lat')),parseFloat(vc.getAttribute('data-lon'))]);
+        var vr=document.createElementNS('http://www.w3.org/2000/svg','circle');vr.setAttribute('cx',vp[0]);vr.setAttribute('cy',vp[1]);vr.setAttribute('r',inset?1.3:6);vr.setAttribute('class','tm-vpin');
+        var vt=document.createElementNS('http://www.w3.org/2000/svg','title');vt.textContent=vc.getAttribute('data-name')+' (virtual conferences hosted by '+vc.getAttribute('data-host')+')';vr.appendChild(vt);svg.appendChild(vr);
+        if(inset){var vl=document.createElementNS('http://www.w3.org/2000/svg','text');vl.textContent=vc.getAttribute('data-name');vl.setAttribute('class','tm-lbl tm-vlbl');vl.setAttribute('x',vp[0]-2.6);vl.setAttribute('y',vp[1]-2.2);vl.setAttribute('text-anchor','end');vl.setAttribute('style','font-size:3.6px');svg.appendChild(vl);}
+      }
       if(!inset){
         var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',356);r.setAttribute('y',180);r.setAttribute('width',100);r.setAttribute('height',76);r.setAttribute('class','tm-frame');svg.appendChild(r);
       }
@@ -236,9 +242,9 @@
       var b2=document.createElement('figure');b2.className='tm-inset';b2.appendChild(mapSvg('356 180 100 76','Map of conference cities in the eastern United States',true));
       var cap=document.createElement('figcaption');cap.textContent='Eastern United States';b2.appendChild(cap);
       wrap.appendChild(a);wrap.appendChild(b2);
-      var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
+      var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>'+(vc?'<span><i class="k-vr"></i>Virtual conferences hosted by '+vc.getAttribute('data-host')+' ('+vc.getAttribute('data-per-semester')+' per semester since '+vc.getAttribute('data-since')+')</span>':'');wrap.appendChild(lg);mapNode=wrap;
     }
-        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities</span><em>'+cities.map(function(c){return c+(hostedC.indexOf(c)>-1?' (hosted)':'');}).join(' \u00b7 ')+'</em></div></div>';
+        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities</span><em>'+cities.map(function(c){return c+(hostedC.indexOf(c)>-1?' (hosted)':'');}).join(' \u00b7 ')+'</em></div>'+(vc?'<div class="as-tile"><b>'+vc.getAttribute('data-count')+'</b><i></i><span>Virtual Conferences</span><em>'+vc.getAttribute('data-per-semester')+' per semester since '+vc.getAttribute('data-since')+' \u00b7 Hosted by '+vc.getAttribute('data-host')+'</em></div>':'')+'</div>';
         if(allCities.length>cities.length)th+='<div class="as-sub" style="margin-top:26px"><h5>Overall Program History (Incomplete List)</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+allCtry.length+'</b><i></i><span>Countries Traveled To</span><em>'+allCtry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+allCities.length+'</b><i></i><span>Conference Cities</span><em>'+allCities.map(function(c){return c+(hostedC.indexOf(c)>-1?' (hosted)':'');}).join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
@@ -329,7 +335,7 @@
 /* Study Programs & Conferences: city cards built from #trip-list (add an <li> there and a card appears; most-visited first) */
 (function(){
   var tl=document.getElementById('trip-list');if(!tl)return;
-  var rows=[];
+  var vc=document.getElementById('virtual-conf'),rows=[];
   [].slice.call(tl.querySelectorAll('li')).forEach(function(li,i){
     var m=li.querySelector('.mono'),n=parseInt(m?m.textContent:'',10)||1,t=li.textContent.replace(m?m.textContent:'','').trim();if(!t)return;
     var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),us=/^([A-Z]{2}|D\.C\.)$/.test(last);
@@ -438,7 +444,7 @@
   var total=rows.reduce(function(s,r){return s+(r.hosted?0:r.n);},0),hostedN=rows.reduce(function(s,r){return s+(r.hosted?r.n:0);},0),ctry=[];rows.forEach(function(r){if(ctry.indexOf(r.country)<0)ctry.push(r.country);});
   var max=rows[0].n,wrap=document.createElement('div');wrap.className='trip-wrap';
   var stat=document.createElement('p');stat.className='trip-stat';
-  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> '+(hostedN?'<b>'+hostedN+'</b> hosted <i>&middot;</i> ':'')+'<b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
+  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> '+(hostedN?'<b>'+hostedN+'</b> hosted <i>&middot;</i> ':'')+(vc?'<b>'+vc.getAttribute('data-count')+'</b> virtual <i>&middot;</i> ':'')+'<b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
   var up=document.createElement('div');up.className='trip-upcoming';
   up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
   wrap.appendChild(up);
