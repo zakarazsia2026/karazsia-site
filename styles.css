@@ -699,7 +699,7 @@ body.lb-open{overflow:hidden}
 .sister-yr{color:var(--muted);font-size:.95rem}
 @media(max-width:640px){.sister-name{font-size:1.4rem}}
 
-.thanks-card.pk .pk-top{text-align:center;margin:12px auto 0;max-width:410px;padding:16px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--accent-t);border-top:4px solid var(--accent-t);border-radius:12px;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,115,.18),transparent 70%),rgba(255,255,255,.03);box-shadow:0 0 26px rgba(255,107,115,.15)}
+.thanks-card.pk .pk-top{text-align:center;margin:12px auto 0;max-width:470px;padding:11px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--accent-t);border-top:4px solid var(--accent-t);border-radius:12px;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,115,.18),transparent 70%),rgba(255,255,255,.03);box-shadow:0 0 26px rgba(255,107,115,.15)}
 .pk-top b{font:700 1.35rem/1.2 var(--serif);color:var(--text)}
 .pk-role{display:inline-block;padding:5px 12px;border:1px solid var(--accent-t);border-radius:999px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t)}
 .pk-yr{color:var(--muted);font-size:.92rem}
