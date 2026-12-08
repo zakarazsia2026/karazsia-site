@@ -165,12 +165,13 @@
   /* Travel reach: computed from #trip-list ("City, ST" = United States; "City, Country" = that country) */
   var tl=document.getElementById('trip-list'),mapNode=null,th='';
   if(tl){
-    var cities=[],ctry=[];
+    var cities=[],ctry=[],hostedC=[];
     [].slice.call(tl.querySelectorAll('li')).forEach(function(li){
       var m=li.querySelector('.mono'),t=li.textContent.replace(m?m.textContent:'','').trim();
       if(!t)return;
       var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),c=/^([A-Z]{2}|D\.C\.)$/.test(last)?'United States':last;
       if(cities.indexOf(t)<0)cities.push(t);
+      if(li.classList.contains('hosted')&&hostedC.indexOf(t)<0)hostedC.push(t);
       if(ctry.indexOf(c)<0)ctry.push(c);
     });
     /* Conferences before my tenure (faculty advisers before 2021): parsed from the Member States timeline; virtual meetings are not travel */
@@ -190,7 +191,7 @@
     pcities.forEach(function(c){if(allCities.indexOf(c)<0)allCities.push(c);});
     pctry.forEach(function(c){if(allCtry.indexOf(c)<0)allCtry.push(c);});
     /* Map: land shapes are cloned from the hidden #world-land group; dots are placed from the lat/lon lookup below */
-    var geo={'New York City, NY':[40.71,-74.01],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39],'Xi\u2019an, China':[34.34,108.94],'Olomouc, Czech Republic':[49.59,17.25],'Erfurt, Germany':[50.98,11.03],'Quito, Ecuador':[-0.18,-78.47],'Galápagos Islands, Ecuador':[-0.74,-90.31],'Songdo, South Korea':[37.39,126.64],'Rome, Italy':[41.90,12.50],'Lille, France':[50.63,3.06]};
+    var geo={'New York City, NY':[40.71,-74.01],'Valdosta, GA':[30.83,-83.28],'Washington, D.C.':[38.91,-77.04],'Tallahassee, FL':[30.44,-84.28],'Kobe, Japan':[34.69,135.19],'Banff, Canada':[51.18,-115.57],'Gainesville, FL':[29.65,-82.32],'Atlanta, GA':[33.75,-84.39],'Xi\u2019an, China':[34.34,108.94],'Olomouc, Czech Republic':[49.59,17.25],'Erfurt, Germany':[50.98,11.03],'Quito, Ecuador':[-0.18,-78.47],'Galápagos Islands, Ecuador':[-0.74,-90.31],'Songdo, South Korea':[37.39,126.64],'Rome, Italy':[41.90,12.50],'Lille, France':[50.63,3.06]};
     var land=document.getElementById('world-land'),K=4;
     function px(ll){return [(ll[1]+180)*K,(90-ll[0])*K];}
     function nm(c){return c==='United States'?'United States of America':c==='Czech Republic'?'Czechia':c;}
@@ -237,8 +238,8 @@
       wrap.appendChild(a);wrap.appendChild(b2);
       var lg=document.createElement('div');lg.className='tm-legend';lg.innerHTML='<span><i class="k-me"></i>Under my leadership (2021\u2013present)</span><span><i class="k-pv"></i>Previous faculty advisers, before 2021 (incomplete record)</span>';wrap.appendChild(lg);mapNode=wrap;
     }
-        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+cities.join(' \u00b7 ')+'</em></div></div>';
-        if(allCities.length>cities.length)th+='<div class="as-sub" style="margin-top:26px"><h5>Overall Program History (Incomplete List)</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+allCtry.length+'</b><i></i><span>Countries Traveled To</span><em>'+allCtry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+allCities.length+'</b><i></i><span>Conference Cities Traveled To</span><em>'+allCities.join(' \u00b7 ')+'</em></div></div>';
+        if(cities.length)th+='<div class="as-sub"><h5>Where We\u2019ve Traveled, Since 2021, Under My Leadership</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+ctry.length+'</b><i></i><span>Countries Traveled To</span><em>'+ctry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+cities.length+'</b><i></i><span>Conference Cities</span><em>'+cities.map(function(c){return c+(hostedC.indexOf(c)>-1?' (hosted)':'');}).join(' \u00b7 ')+'</em></div></div>';
+        if(allCities.length>cities.length)th+='<div class="as-sub" style="margin-top:26px"><h5>Overall Program History (Incomplete List)</h5></div><div class="as-grid as-travel"><div class="as-tile"><b>'+allCtry.length+'</b><i></i><span>Countries Traveled To</span><em>'+allCtry.join(' \u00b7 ')+'</em></div><div class="as-tile"><b>'+allCities.length+'</b><i></i><span>Conference Cities</span><em>'+allCities.map(function(c){return c+(hostedC.indexOf(c)>-1?' (hosted)':'');}).join(' \u00b7 ')+'</em></div></div>';
   }
   box.innerHTML=h;
   var tbox=document.getElementById('travel-summary');
@@ -333,7 +334,7 @@
     var m=li.querySelector('.mono'),n=parseInt(m?m.textContent:'',10)||1,t=li.textContent.replace(m?m.textContent:'','').trim();if(!t)return;
     var parts=t.split(','),last=(parts[parts.length-1]||'').trim(),us=/^([A-Z]{2}|D\.C\.)$/.test(last);
     var city=us&&last==='D.C.'?t:parts.slice(0,-1).join(',').trim()||t;
-    rows.push({n:n,city:us&&last!=='D.C.'?parts.slice(0,-1).join(',').trim():(last==='D.C.'?parts.slice(0,-1).join(',').trim()+', D.C.':parts[0].trim()),region:us?(last==='D.C.'?'District of Columbia':last):last,country:us?'United States':last,us:us,i:i});
+    rows.push({hosted:li.classList.contains('hosted'),n:n,city:us&&last!=='D.C.'?parts.slice(0,-1).join(',').trim():(last==='D.C.'?parts.slice(0,-1).join(',').trim()+', D.C.':parts[0].trim()),region:us?(last==='D.C.'?'District of Columbia':last):last,country:us?'United States':last,us:us,i:i});
   });
   if(!rows.length)return;
 
@@ -434,10 +435,10 @@
   var GENSC=function(){rs(29);return sky('gn','#0d1c48','#3f5994','#f3a089')+stars(14,44,14)+glow('gn',336,40,11,'#ffd6c9','#fff0e8')+hazeRow('#7a9bd0',.5,128,3,24,60)+'<g fill="#1f4180"><rect x="110" y="62" width="40" height="66"/><rect x="160" y="82" width="34" height="46"/><rect x="204" y="48" width="38" height="80"/><rect x="252" y="76" width="34" height="52"/></g>'+wins(110,62,40,66,5,.55)+wins(160,82,34,46,5,.55)+wins(204,48,38,80,5,.55)+wins(252,76,34,52,5,.55)+'<rect x="0" y="128" width="400" height="22" fill="#0a1b3c"/>';};
   function art(city){var k=Object.keys(SC).filter(function(x){return city.toLowerCase().indexOf(x)===0;})[0];return '<span class="tc-art" aria-hidden="true"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" focusable="false">'+(k?SC[k]():GENSC())+'</svg></span>';}
   rows.sort(function(a,b){return b.n-a.n||a.i-b.i;});
-  var total=rows.reduce(function(s,r){return s+r.n;},0),ctry=[];rows.forEach(function(r){if(ctry.indexOf(r.country)<0)ctry.push(r.country);});
+  var total=rows.reduce(function(s,r){return s+(r.hosted?0:r.n);},0),hostedN=rows.reduce(function(s,r){return s+(r.hosted?r.n:0);},0),ctry=[];rows.forEach(function(r){if(ctry.indexOf(r.country)<0)ctry.push(r.country);});
   var max=rows[0].n,wrap=document.createElement('div');wrap.className='trip-wrap';
   var stat=document.createElement('p');stat.className='trip-stat';
-  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> <b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
+  stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> '+(hostedN?'<b>'+hostedN+'</b> hosted <i>&middot;</i> ':'')+'<b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
   var up=document.createElement('div');up.className='trip-upcoming';
   up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
   wrap.appendChild(up);
@@ -451,7 +452,7 @@
   rows.forEach(function(r){
     var li=document.createElement('li');li.className='trip-card'+(r.us?'':' intl');
     var SN={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};var place=r.us?(SN[r.region]?SN[r.region]+', United States':'United States'):r.country;
-    li.innerHTML=art(r.city)+'<span class="tc-n">'+r.n+'</span><span class="tc-u">'+(r.n===1?'trip':'trips')+'</span><h4></h4><p class="tc-p"></p><span class="tc-tag mono">'+(r.us?'Domestic':'International')+'</span><span class="tc-bar"><i style="width:'+Math.round(r.n/max*100)+'%"></i></span>';
+    li.innerHTML=art(r.city)+'<span class="tc-n">'+r.n+'</span><span class="tc-u">'+(r.hosted?'hosted':(r.n===1?'trip':'trips'))+'</span><h4></h4><p class="tc-p"></p><span class="tc-tag mono">'+(r.hosted?'Hosted PASMUN':(r.us?'Domestic':'International'))+'</span><span class="tc-bar"><i style="width:'+Math.round(r.n/max*100)+'%"></i></span>';
     li.querySelector('h4').textContent=r.city;li.querySelector('.tc-p').textContent=place;
     grid.appendChild(li);
   });
