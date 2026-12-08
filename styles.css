@@ -680,3 +680,5 @@ body.lb-open{overflow:hidden}
 @media(max-width:800px){.pm-tiles{grid-template-columns:1fr}}
 #mun-budget-chart .fund-chart figcaption{font-size:.98rem;line-height:1.5}
 .thanks-card .thanks-note{margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--muted)}
+
+.vt-note{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--muted)}
