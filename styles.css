@@ -698,3 +698,15 @@ body.lb-open{overflow:hidden}
 .sister-rule{width:90px;height:2px;margin:4px 0;background:linear-gradient(90deg,transparent,#f2c14e,transparent)}
 .sister-yr{color:var(--muted);font-size:.95rem}
 @media(max-width:640px){.sister-name{font-size:1.4rem}}
+
+.thanks-card.pk .pk-top{text-align:center;margin:12px auto 0;max-width:440px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--accent-t);border-top:4px solid var(--accent-t);border-radius:12px;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,115,.18),transparent 70%),rgba(255,255,255,.03);box-shadow:0 0 26px rgba(255,107,115,.15)}
+.pk-top b{font:700 1.45rem/1.2 var(--serif);color:var(--text)}
+.pk-role{display:inline-block;padding:5px 12px;border:1px solid var(--accent-t);border-radius:999px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t)}
+.pk-yr{color:var(--muted);font-size:.92rem}
+.pk-lines{display:block;width:100%;height:46px}
+.pk-lines path{fill:none;stroke:var(--accent-t);stroke-width:2;vector-effect:non-scaling-stroke;opacity:.8}
+.pk-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+.pk-it{padding:16px 12px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;background:rgba(255,255,255,.03)}
+.pk-it b{display:block;font:700 1.1rem/1.25 var(--serif);color:var(--text)}
+.pk-it span{display:block;margin-top:4px;color:var(--muted);font-size:.9rem}
+@media(max-width:640px){.pk-lines{display:none}.pk-row{grid-template-columns:1fr;margin-top:14px}}
