@@ -691,7 +691,7 @@ body.lb-open{overflow:hidden}
 .thanks-card.sister{position:relative;overflow:hidden;border-color:#f2c14e;box-shadow:0 0 0 1px rgba(242,193,78,.35),0 0 28px rgba(242,193,78,.18)}
 .thanks-card.sister::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(242,193,78,.22),transparent 65%);pointer-events:none}
 .thanks-card.sister>*{position:relative}
-.sister-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 0 10px}
+.sister-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 10px}
 .sister-star{font-size:2.3rem;line-height:1;color:#f2c14e}
 .sister-sub{font-size:1.05rem;letter-spacing:.18em;text-transform:uppercase;color:#f2c14e}
 .sister-name{font:700 1.7rem/1.15 var(--serif);color:var(--text)}
