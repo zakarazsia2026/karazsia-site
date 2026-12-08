@@ -216,7 +216,7 @@
           t.textContent=c.split(',')[0];t.setAttribute('class','tm-lbl');
           var right=!(c.indexOf('Erfurt')===0||c.indexOf('Xi')===0||c.indexOf('Gal')===0);
           t.setAttribute('x',p[0]+(inset?(c.indexOf('Tallahassee')===0?-3:3):(right?20:-20)));
-          t.setAttribute('y',p[1]+(inset?1.2:-16));
+          t.setAttribute('y',p[1]+(inset?(c.indexOf('New York')===0?3.4:1.2):-16));
           if(inset&&(c.indexOf('Tallahassee')===0))t.setAttribute('text-anchor','end');
           else if(!inset&&!right)t.setAttribute('text-anchor','end');
           if(!inset&&c.indexOf('Lille')===0){t.setAttribute('x',p[0]-20);t.setAttribute('y',p[1]+16);t.setAttribute('text-anchor','end');}
