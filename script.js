@@ -685,7 +685,7 @@
   var rows=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){return {y:tr.getAttribute('data-y'),b:parseFloat(tr.getAttribute('data-state'))||0,a:19105,g:Math.round(((parseFloat(tr.getAttribute('data-state'))||0)-19105)*100)/100,r:parseFloat(tr.getAttribute('data-lab'))||0,p:parseFloat(tr.getAttribute('data-priv'))||0};});
   if(!rows.length)return;
   rows.reverse();
-  var cats=[{n:'Initial University Allocation',c:'#4a76b4',k:'a'},{n:'Internal Grants',c:'#a58bd9',k:'g'},{n:'Private Foundation Funds Spent',c:'#5fb89a',k:'p'},{n:'Model UN Learning Lab renovation (end-of-year funds)',c:'#f2c14e',k:'r'}];
+  var cats=[{n:'Initial University Allocation',c:'#4a76b4',k:'a'},{n:'Internal Grants',c:'#a58bd9',k:'g'},{n:'Private Foundation Funds Spent',c:'#5fb89a',k:'p'},{n:'Model UN Learning Lab Renovation (end-of-year funds)',c:'#f2c14e',k:'r'}];
   var totals=rows.map(function(r){return r.a+r.g+r.r+r.p;}),mx=Math.max.apply(0,totals),
       step=[5000,10000,20000,25000,50000].filter(function(s){return mx/s<=6;})[0]||50000,top=Math.ceil(mx/step)*step;
   var W=1000,H=392,L=64,R=14,T=34,B=44,pw=W-L-R,ph=H-T-B,bw=pw/rows.length;
@@ -706,7 +706,7 @@
     '<div class="ft-tile"><span class="ft-l mono">Initial University Allocation</span><b>'+fm(tA)+'</b><small>'+fm(19105)+' per year</small></div>'+
     '<div class="ft-tile"><span class="ft-l mono">Internal Grants</span><b>'+fm(tG)+'</b><small>State funds above the initial allocation</small></div>'+
     '<div class="ft-tile"><span class="ft-l mono">Private Foundation Funds Spent</span><b>'+fm(tP)+'</b><small>Excludes management of reserve funds</small></div>'+
-    '<div class="ft-tile"><span class="ft-l mono">Learning Lab renovation</span><b>'+fm(tL)+'</b><small>End-of-year funds, Phases 1 and 2</small></div>';
+    '<div class="ft-tile"><span class="ft-l mono">Learning Lab Renovation</span><b>'+fm(tL)+'</b><small>End-of-year funds, Phases 1 and 2</small></div>';
   host.appendChild(tl);
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
