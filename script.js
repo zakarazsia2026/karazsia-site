@@ -63,7 +63,7 @@
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});
-  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
+  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames','student-library':'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
   var nav=document.getElementById('nav');
 
   /* Sub-tabs: About Me, Teaching, Research, Service, Model UN and News show a row of sub-tabs at the top; only the chosen sub-tab's content is displayed */
@@ -721,3 +721,61 @@
 
 /* Partner-school partnership length: years since the start year, recalculated from today's date */
 (function(){[].slice.call(document.querySelectorAll('.yrs[data-since]')).forEach(function(el){var n=new Date().getFullYear()-parseInt(el.getAttribute('data-since'),10);if(n>=0)el.textContent=n+(n===1?' year':' years');});})();
+
+
+/* Student sign-in: email + access code + name, then a locked wargame library. Talks to the /api functions (Cloudflare Pages Functions). */
+(function(){
+  var form=document.getElementById('student-form');if(!form)return;
+  var msg=document.getElementById('pl-msg'),signed=document.getElementById('pl-signed'),btn=form.querySelector('button[type=submit]'),
+      body=document.getElementById('lib-body'),welcome=document.getElementById('lib-welcome'),out=document.getElementById('lib-out');
+  function api(path,opt){
+    opt=opt||{};opt.credentials='same-origin';opt.headers={'Content-Type':'application/json'};
+    return fetch(path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(d){d._s=r.status;return d;});});
+  }
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
+  function signOut(){return api('/api/logout',{method:'POST'}).then(function(){signed.hidden=true;if(location.hash==='#student-library')location.hash='#wargames';else route();});}
+  function showSigned(name){
+    signed.hidden=false;signed.textContent='';
+    signed.appendChild(document.createTextNode('Signed in as '+name+'. '));
+    var a=el('a','',null);a.href='#student-library';a.textContent='Open the wargame library';signed.appendChild(a);
+    signed.appendChild(document.createTextNode(' \u00b7 '));
+    var b=el('button','lib-out','Sign out');b.type='button';b.addEventListener('click',signOut);signed.appendChild(b);
+  }
+  function route(){
+    if(location.hash!=='#student-library')return;
+    out.hidden=true;body.textContent='';welcome.textContent='Loading your library\u2026';
+    api('/api/library').then(function(d){
+      if(d._s!==200||!d.ok){
+        welcome.textContent='Please sign in to see the wargame library.';
+        var p=el('p','muted','Use your email, access code and name on the ');var a=el('a','','Wargames page');a.href='#wargames';p.appendChild(a);p.appendChild(document.createTextNode('.'));body.appendChild(p);return;
+      }
+      welcome.textContent='Welcome, '+d.name+'. Each wargame unlocks with its own session code from your instructor.';
+      out.hidden=false;
+      var grid=el('div','lib-grid');
+      d.wargames.forEach(function(w){
+        var c=el('div','lib-card'+(w.locked?' locked':''));
+        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock','\uD83D\uDD12 Locked'));c.appendChild(top);
+        var row=el('div','lib-row');
+        var i=el('input');i.type='text';i.placeholder='Session code';i.disabled=true;i.setAttribute('aria-label','Session code for '+w.title);row.appendChild(i);
+        var bt=el('button','btn','Unlock');bt.type='button';bt.disabled=true;row.appendChild(bt);c.appendChild(row);
+        c.appendChild(el('p','lib-note','Opens when your instructor releases the session code.'));
+        grid.appendChild(c);
+      });
+      body.appendChild(grid);
+    }).catch(function(){welcome.textContent='The student library is unavailable right now. Please try again later.';});
+  }
+  form.addEventListener('submit',function(e){
+    e.preventDefault();msg.textContent='';
+    var f=new FormData(form);
+    btn.disabled=true;btn.textContent='Joining\u2026';
+    api('/api/join',{method:'POST',body:JSON.stringify({email:f.get('email'),code:f.get('code'),name:f.get('name')})}).then(function(d){
+      btn.disabled=false;btn.textContent='Join';
+      if(d._s===200&&d.ok){form.reset();location.hash='#student-library';return;}
+      msg.textContent=d.error||'Sign-in is unavailable right now. Please try again later.';
+    }).catch(function(){btn.disabled=false;btn.textContent='Join';msg.textContent='Could not reach the sign-in service. Please try again later.';});
+  });
+  out.addEventListener('click',signOut);
+  window.addEventListener('hashchange',route);
+  api('/api/me').then(function(d){if(d._s===200&&d.ok)showSigned(d.name);}).catch(function(){});
+  route();
+})();

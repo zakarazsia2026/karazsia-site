@@ -614,14 +614,16 @@
         <h3>Play the Wargames</h3>
         <p>Enter the access code from your instructor to join a wargame, see your team assignment and briefing, and take part in the game. Joining opens when the first session is released.</p>
       </div>
-      <form class="play-form" onsubmit="return false" aria-label="Join a wargame session (not yet active)">
+      <form class="play-form" id="student-form" aria-label="Sign in to the student wargame library" novalidate>
         <label for="pl-email">Email</label>
-        <input id="pl-email" type="email" placeholder="name@email.com" autocomplete="email" disabled>
+        <input id="pl-email" name="email" type="email" placeholder="name@email.com" autocomplete="email" required>
         <label for="pl-code">Access code</label>
-        <input id="pl-code" type="text" placeholder="Enter the code from your instructor" disabled>
+        <input id="pl-code" name="code" type="text" placeholder="Enter the code from your instructor" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
         <label for="pl-name">Your name</label>
-        <input id="pl-name" type="text" placeholder="First and last name" autocomplete="name" disabled>
-        <button type="button" class="btn" disabled>Join</button>
+        <input id="pl-name" name="name" type="text" placeholder="First and last name" autocomplete="name" required>
+        <button type="submit" class="btn">Join</button>
+        <p class="play-msg" id="pl-msg" role="alert" aria-live="polite"></p>
+        <p class="play-signed" id="pl-signed" hidden></p>
       </form>
     </div>
     <h3 class="sp" id="sec-briefings">Wargame Library</h3>
@@ -649,6 +651,14 @@
       </div>
     </div>
     <p class="soon-wrap"><span class="soon">More Coming Soon</span></p>
+  </div>
+</section>
+
+<section class="view" id="v-student-library" data-title="Wargame Library (Students)">
+  <div class="wrap page">
+    <header class="page-head"><p class="crumb mono">For students</p><h1>Wargame Library</h1><p class="sub" id="lib-welcome">Loading your library&hellip;</p></header>
+    <div id="lib-body"></div>
+    <p class="lib-foot"><button type="button" class="lib-out" id="lib-out" hidden>Sign out</button></p>
   </div>
 </section>
 
