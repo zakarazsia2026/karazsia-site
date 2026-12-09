@@ -717,3 +717,6 @@ a.fa-ph{cursor:zoom-in;transition:box-shadow .15s,transform .15s}
 a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);transform:scale(1.05)}
 .fa-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .thanks-card.fa li{align-items:center}
+
+.ms-note{margin:12px 0 0;font-size:.98rem;line-height:1.5;color:var(--text)}
+.ms-upcoming .ms-note{padding-left:12px;border-left:3px solid var(--accent-t)}
