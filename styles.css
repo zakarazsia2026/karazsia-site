@@ -663,8 +663,8 @@ body.lb-open{overflow:hidden}
 #v-news .arch-sep .arch-emblem{flex:0 0 auto;display:block}
 @media(max-width:560px){#v-news .arch-sep{gap:10px}#v-news .arch-sep .arch-emblem{width:84px;height:84px}}
 .fund-table-wrap{overflow-x:auto;margin:0 0 8px}
-.fund-table{width:100%;border-collapse:collapse;min-width:640px}
-.fund-table th,.fund-table td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:baseline}
+.fund-table{width:100%;border-collapse:collapse;min-width:820px}
+.fund-table th,.fund-table td{padding:14px 32px 14px 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:baseline}
 .fund-table thead th{font:600 .8rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t);border-bottom:2px solid var(--line);padding-bottom:12px}
 .fund-table th:first-child,.fund-table td:first-child{text-align:left}
 .fund-table tbody th,.fund-table tfoot th{font-weight:400;color:var(--text)}
