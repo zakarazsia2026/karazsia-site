@@ -18,7 +18,7 @@
   var h='<div class="vsim-h mono">Upcoming Conferences &amp; Virtual Simulations</div><ul>';
   ev.forEach(function(x,i){
     var date,mid,tag;
-    if(x.kind==='virtual'){date=F({weekday:'long',month:'long',day:'numeric',year:'numeric'},x.s);mid=F({hour:'numeric',minute:'2-digit'},x.s)+' ET &middot; University of New Haven';tag='<span class="vsim-k vk-v">Virtual</span>';}
+    if(x.kind==='virtual'){date=F({month:'long',day:'numeric',year:'numeric'},x.s);mid=F({hour:'numeric',minute:'2-digit'},x.s)+' ET &middot; University of New Haven';tag='<span class="vsim-k vk-v">Virtual</span>';}
     else{var a=F({month:'long',day:'numeric'},x.s),b=F({month:'long',day:'numeric',year:'numeric'},x.e);date=(F({month:'long'},x.s)===F({month:'long'},x.e)?a+' &ndash; '+F({day:'numeric',year:'numeric'},x.e):a+' &ndash; '+b);mid=(x.note||'').replace(/&/g,'&amp;');tag='<span class="vsim-k vk-d">'+(x.title||'').replace(/&/g,'&amp;')+'</span>';}
     h+='<li class="'+(i===0?'next ':'')+x.kind+'"><span class="vsim-d">'+date+'</span><span class="vsim-t">'+mid+'</span>'+tag+'<span class="vsim-w mono">'+(i===0&&when(x)!=='Happening now'?'Next &middot; ':'')+when(x)+'</span></li>';
   });
