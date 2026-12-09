@@ -783,3 +783,11 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 #mun-budget-table td.tot,#mun-budget-table thead th:last-child,#mun-budget-table tfoot td:last-child{padding-right:32px}
 @media(max-width:640px){#mun-budget-table td.tot,#mun-budget-table thead th:last-child,#mun-budget-table tfoot td:last-child{padding-right:6px}}
 .pm-tiles .ft-tile:first-child{text-align:center}
+/* Total funds managed: highlighted card (blue glow) */
+.pm-tiles .ft-tile:first-child{position:relative;overflow:hidden;padding:26px 20px 24px;border-color:#7fd1ff;box-shadow:0 0 0 1px rgba(127,209,255,.35),0 0 28px rgba(127,209,255,.18)}
+.pm-tiles .ft-tile:first-child::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(127,209,255,.22),transparent 65%)}
+.pm-tiles .ft-tile:first-child>*{position:relative}
+.pm-tiles .ft-tile:first-child .ft-l{color:#7fd1ff;font-size:1.05rem;letter-spacing:.18em}
+.pm-tiles .ft-tile:first-child b{font-size:3.4rem;line-height:1.1}
+.pm-tiles .ft-tile:first-child b::after{content:"";display:block;width:90px;height:2px;margin:10px auto 8px;background:linear-gradient(90deg,transparent,#7fd1ff,transparent)}
+@media(max-width:640px){.pm-tiles .ft-tile:first-child b{font-size:2.6rem}}
