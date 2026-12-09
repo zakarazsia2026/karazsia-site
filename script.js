@@ -522,7 +522,7 @@
     var bp=document.createElement('button'),bm=document.createElement('button');
     bp.type=bm.type='button';bp.className=bm.className='ms-zbtn';
     bp.textContent='+';bp.setAttribute('aria-label','Zoom in');bm.textContent='\u2212';bm.setAttribute('aria-label','Zoom out');
-    zc.appendChild(bp);zc.appendChild(bm);zw.appendChild(zc);
+    zc.appendChild(bp);zc.appendChild(bm);fig.appendChild(zc);
     function apply(){
       var w=W/Z,h=H/Z,x=Math.min(Math.max(cx-w/2,0),W-w),y=Math.min(Math.max(cy-h/2,Y0),Y0+H-h);
       cx=x+w/2;cy=y+h/2;svg.setAttribute('viewBox',x+' '+y+' '+w+' '+h);
@@ -551,6 +551,7 @@
   }
   fig.addEventListener('mousemove',show);fig.addEventListener('click',show);
   fig.addEventListener('mouseleave',function(){tip.style.opacity=0;});
+  var zq=fig.querySelector('.ms-zoom');if(zq)fig.appendChild(zq);
   tl.parentNode.insertBefore(fig,tl);
 })();
 
