@@ -772,3 +772,7 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .vsim-k{flex:0 0 150px;text-align:center}
 .vsim-t{flex:1 1 300px}
 @media(max-width:640px){.vsim-k{flex:0 0 auto}}
+
+/* Travel tiles: illustration pinned to the bottom edge */
+.as-tile.has-art{display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+.as-tile.has-art .tile-art{display:block;width:calc(100% + 40px);max-width:none;margin:auto -20px 0;padding-top:16px;height:auto;box-sizing:content-box}
