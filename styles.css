@@ -759,3 +759,16 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .trip-upcoming{flex-wrap:wrap}
 .trip-upcoming .vsim{flex:1 1 100%;margin:4px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
 .trip-upcoming .vsim li:first-child{border-top:0}
+
+/* Upcoming list rows: date | details | Virtual or destination tag | countdown */
+.vsim{margin:18px 0 6px}
+.vsim li{align-items:center}
+.vsim-d{flex:1 1 240px}
+.vsim-t{flex:1 1 260px;color:var(--muted);font-size:.98rem}
+.vsim-k{flex:0 0 auto;font:600 .74rem/1 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.vsim-k.vk-v{color:#7fd1ff;border:1px solid #7fd1ff;background:rgba(127,209,255,.08)}
+.vsim-k.vk-d{color:#fff;background:var(--accent);border:1px solid var(--accent)}
+@media(max-width:640px){.vsim-d,.vsim-t{flex:1 1 100%}}
+.vsim-k{flex:0 0 150px;text-align:center}
+.vsim-t{flex:1 1 300px}
+@media(max-width:640px){.vsim-k{flex:0 0 auto}}
