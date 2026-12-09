@@ -737,3 +737,6 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .ms-map .ms-pin .tm-dot{r:calc(4.5px * var(--pk,1));stroke-width:calc(1px * var(--pk,1))}
 .ms-map .ms-pin.e-b .tm-dot{stroke-width:calc(3px * var(--pk,1))}
 .ms-map .ms-pin .tm-halo{r:calc(12px * var(--pk,1))}
+/* Supporters and Friends: left-aligned bullet-style descriptions, bullet starting where the description block begins (same x on every row) */
+.thanks-card.sf li span{text-align:left;position:relative;padding-left:1.15em}
+.thanks-card.sf li span::before{content:"\2022";position:absolute;left:0;top:0;color:var(--accent-t);font-weight:700}
