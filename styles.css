@@ -720,3 +720,12 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 
 .ms-note{margin:12px 0 0;font-size:.98rem;line-height:1.5;color:var(--text)}
 .ms-upcoming .ms-note{padding-left:12px;border-left:3px solid var(--accent-t)}
+
+/* Member States map: zoom buttons */
+.ms-zoomwrap{position:relative}
+.ms-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.ms-zbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:rgba(18,41,79,.92);color:var(--text);font:600 1.4rem/1 var(--serif,serif);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ms-zbtn:hover:not(:disabled){background:var(--accent);border-color:var(--accent-t)}
+.ms-zbtn:disabled{opacity:.35;cursor:default}
+.ms-zbtn:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
+.ms-zoomwrap .tm-svg{touch-action:pan-y}

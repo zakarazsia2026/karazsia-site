@@ -513,7 +513,31 @@
     var b=document.createElementNS(NS,'circle');b.setAttribute('cx',m.x);b.setAttribute('cy',m.y);b.setAttribute('r',5);b.setAttribute('class','tm-dot');
     d.appendChild(a);d.appendChild(b);svg.appendChild(d);
   });
-  var fig=document.createElement('figure');fig.className='ms-map';fig.appendChild(svg);
+  var fig=document.createElement('figure');fig.className='ms-map';
+  /* Zoom controls (bottom-right): + and - change the SVG viewBox; drag to pan when zoomed in */
+  var zw=document.createElement('div');zw.className='ms-zoomwrap';zw.appendChild(svg);fig.appendChild(zw);
+  (function(){
+    var W=1440,Y0=12,H=568,Z=1,MAXZ=8,cx=W/2,cy=Y0+H/2;
+    var zc=document.createElement('div');zc.className='ms-zoom';zc.setAttribute('role','group');zc.setAttribute('aria-label','Map zoom');
+    var bp=document.createElement('button'),bm=document.createElement('button');
+    bp.type=bm.type='button';bp.className=bm.className='ms-zbtn';
+    bp.textContent='+';bp.setAttribute('aria-label','Zoom in');bm.textContent='\u2212';bm.setAttribute('aria-label','Zoom out');
+    zc.appendChild(bp);zc.appendChild(bm);zw.appendChild(zc);
+    function apply(){
+      var w=W/Z,h=H/Z,x=Math.min(Math.max(cx-w/2,0),W-w),y=Math.min(Math.max(cy-h/2,Y0),Y0+H-h);
+      cx=x+w/2;cy=y+h/2;svg.setAttribute('viewBox',x+' '+y+' '+w+' '+h);
+      bp.disabled=Z>=MAXZ-0.001;bm.disabled=Z<=1.001;svg.style.cursor=Z>1?'grab':'';
+    }
+    function zoom(f){Z=Math.min(MAXZ,Math.max(1,Z*f));apply();}
+    bp.addEventListener('click',function(e){e.stopPropagation();zoom(1.6);});
+    bm.addEventListener('click',function(e){e.stopPropagation();zoom(1/1.6);});
+    var drag=null;
+    svg.addEventListener('pointerdown',function(e){if(Z<=1||e.button>0)return;drag={x:e.clientX,y:e.clientY,cx:cx,cy:cy};try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.style.cursor='grabbing';});
+    svg.addEventListener('pointermove',function(e){if(!drag)return;var k=(W/Z)/svg.getBoundingClientRect().width;cx=drag.cx-(e.clientX-drag.x)*k;cy=drag.cy-(e.clientY-drag.y)*k;apply();});
+    function end(){if(drag){drag=null;apply();}}
+    svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+    apply();
+  })();
   var cap=document.createElement('figcaption');cap.className='mono';cap.textContent='Highlighted: Member States represented by our delegations';fig.appendChild(cap);
   var lg=document.createElement('div');lg.className='ms-legend';
   lg.innerHTML='<span><i class="lg-me"></i>Under my leadership (since fall 2021)</span><span><i class="lg-prev"></i>Before fall 2021</span><span><i class="lg-both"></i>Both eras</span>';fig.appendChild(lg);
