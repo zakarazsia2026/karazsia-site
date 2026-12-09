@@ -1,3 +1,19 @@
+/* Virtual conference simulations (hosted by the University of New Haven): the running total goes up by one each time a scheduled date passes (data-base + simulations already begun), and the "Upcoming" card lists only dates still ahead. Edit data-sims in index.html to add dates; times carry their ET offset. */
+(function(){
+  var v=document.getElementById('virtual-conf');if(!v)return;
+  var sims=(v.getAttribute('data-sims')||'').split(',').map(function(t){return t.trim();}).filter(Boolean).map(function(t){return Date.parse(t);}).filter(function(n){return !isNaN(n);}).sort(function(a,b){return a-b;});
+  var now=Date.now(),base=parseInt(v.getAttribute('data-base'),10)||parseInt(v.getAttribute('data-count'),10)||0,done=sims.filter(function(n){return n<=now;}).length;
+  v.setAttribute('data-count',String(base+done));
+  var box=document.getElementById('vsim'),up=sims.filter(function(n){return n>now;});
+  if(!box||!up.length)return;
+  var D=function(n){return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(n);};
+  var T=function(n){return new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(n)+' ET';};
+  var key=function(n){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(n);};
+  var today=key(now);
+  function when(n){var a=Date.parse(key(n)+'T00:00:00Z'),b=Date.parse(today+'T00:00:00Z'),d=Math.round((a-b)/864e5);return d<=0?'Today':d===1?'Tomorrow':'In '+d+' days';}
+  box.innerHTML='<div class="vsim-h mono">Upcoming Virtual Conference Simulations</div><div class="vsim-s">Hosted by the University of New Haven</div><ul>'+up.map(function(n,i){return '<li'+(i===0?' class="next"':'')+'><span class="vsim-d">'+D(n)+'</span><span class="vsim-t">'+T(n)+'</span><span class="vsim-w mono">'+(i===0?'Next &middot; ':'')+when(n)+'</span></li>';}).join('')+'</ul>';
+  box.hidden=false;
+})();
 (function(){
   var root=document.documentElement;
 

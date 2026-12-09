@@ -742,3 +742,15 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .thanks-card.sf li .sf-b{display:block;position:relative;padding-left:1.15em;font-style:normal}
 .thanks-card.sf li .sf-b+.sf-b{margin-top:.35em}
 .thanks-card.sf li .sf-b::before{content:"\2022";position:absolute;left:0;top:0;color:var(--accent-t);font-weight:700}
+
+/* Upcoming virtual simulations card (Study Programs tab) */
+.vsim{margin:22px 0 6px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:18px 22px}
+.vsim-h{color:var(--accent-t);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.vsim-s{margin:4px 0 8px;color:var(--muted);font-size:.95rem}
+.vsim ul{list-style:none;margin:0;padding:0}
+.vsim li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:11px 0;border-top:1px solid var(--line)}
+.vsim-d{flex:1 1 230px;font-family:var(--serif);font-weight:600;font-size:1.12rem;color:var(--text)}
+.vsim-t{flex:0 0 auto;color:var(--text);font-size:1rem}
+.vsim-w{flex:0 0 130px;text-align:right;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.vsim li.next .vsim-w{color:var(--accent-t)}
+@media(max-width:640px){.vsim-w{flex:1 1 100%;text-align:left}}
