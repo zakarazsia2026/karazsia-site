@@ -754,3 +754,8 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .vsim-w{flex:0 0 130px;text-align:right;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
 .vsim li.next .vsim-w{color:var(--accent-t)}
 @media(max-width:640px){.vsim-w{flex:1 1 100%;text-align:left}}
+
+/* One combined Upcoming card: New York City conference + University of New Haven virtual simulations */
+.trip-upcoming{flex-wrap:wrap}
+.trip-upcoming .vsim{flex:1 1 100%;margin:4px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.trip-upcoming .vsim li:first-child{border-top:0}

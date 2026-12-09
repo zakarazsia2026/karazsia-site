@@ -11,7 +11,7 @@
   var key=function(n){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(n);};
   var today=key(now);
   function when(n){var a=Date.parse(key(n)+'T00:00:00Z'),b=Date.parse(today+'T00:00:00Z'),d=Math.round((a-b)/864e5);return d<=0?'Today':d===1?'Tomorrow':'In '+d+' days';}
-  box.innerHTML='<div class="vsim-h mono">Upcoming Virtual Conference Simulations</div><div class="vsim-s">Hosted by the University of New Haven</div><ul>'+up.map(function(n,i){return '<li'+(i===0?' class="next"':'')+'><span class="vsim-d">'+D(n)+'</span><span class="vsim-t">'+T(n)+'</span><span class="vsim-w mono">'+(i===0?'Next &middot; ':'')+when(n)+'</span></li>';}).join('')+'</ul>';
+  box.innerHTML='<div class="vsim-h mono">Virtual Conference Simulations</div><div class="vsim-s">Hosted by the University of New Haven</div><ul>'+up.map(function(n,i){return '<li'+(i===0?' class="next"':'')+'><span class="vsim-d">'+D(n)+'</span><span class="vsim-t">'+T(n)+'</span><span class="vsim-w mono">'+(i===0?'Next &middot; ':'')+when(n)+'</span></li>';}).join('')+'</ul>';
   box.hidden=false;
 })();
 (function(){
@@ -463,6 +463,7 @@
   stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> '+(hostedN?'<b>'+hostedN+'</b> hosted <i>&middot;</i> ':'')+(vc?'<b>'+vc.getAttribute('data-count')+'</b> virtual <i>&middot;</i> ':'')+'<b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
   var up=document.createElement('div');up.className='trip-upcoming';
   up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
+  var vs=document.getElementById('vsim');if(vs)up.appendChild(vs);
   wrap.appendChild(up);
   wrap.appendChild(stat);
   var names=document.createElement('p');names.className='trip-names';
