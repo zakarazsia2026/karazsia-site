@@ -462,7 +462,7 @@
   var stat=document.createElement('p');stat.className='trip-stat';
   stat.innerHTML='<b>'+total+'</b> trips <i>&middot;</i> <b>'+rows.length+'</b> cities <i>&middot;</i> '+(hostedN?'<b>'+hostedN+'</b> hosted <i>&middot;</i> ':'')+(vc?'<b>'+vc.getAttribute('data-count')+'</b> virtual <i>&middot;</i> ':'')+'<b>'+ctry.length+'</b> '+(ctry.length===1?'country':'countries')+'<span class="trip-era mono"><i></i>Under my leadership, 2021\u2013present</span>';
   var up=document.createElement('div');up.className='trip-upcoming';
-  up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>March</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
+  up.innerHTML='<div class="tu-d"><small>Upcoming</small><b>Mar 29 &ndash; Apr 4</b><span>2027</span></div><div class="tu-t"><h4>New York City</h4><p>100th Anniversary of the National Model United Nations</p></div><span class="tu-pill">Upcoming</span>';
   var vs=document.getElementById('vsim');if(vs)up.appendChild(vs);
   wrap.appendChild(up);
   wrap.appendChild(stat);
