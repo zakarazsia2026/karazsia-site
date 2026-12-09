@@ -782,3 +782,4 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .as-tile.has-art .tile-art{display:block;width:calc(100% + 40px);max-width:none;margin:auto -20px 0;padding-top:16px;height:auto;box-sizing:content-box}
 #mun-budget-table td.tot,#mun-budget-table thead th:last-child,#mun-budget-table tfoot td:last-child{padding-right:32px}
 @media(max-width:640px){#mun-budget-table td.tot,#mun-budget-table thead th:last-child,#mun-budget-table tfoot td:last-child{padding-right:6px}}
+.pm-tiles .ft-tile:first-child{text-align:center}
