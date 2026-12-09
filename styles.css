@@ -731,3 +731,9 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .ms-zbtn:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
 .ms-zoomwrap .tm-svg{touch-action:pan-y}
 @media (max-width:700px){.ms-map .ms-legend,.ms-map figcaption{padding-left:0;padding-right:0}.ms-zoom{position:static;justify-content:flex-end;margin-top:10px}}
+
+.ms-map .ms-pin .tm-halo{pointer-events:none}
+.ms-map .tm-land path{stroke-width:var(--sw,1)!important}
+.ms-map .ms-pin .tm-dot{r:calc(4.5px * var(--pk,1));stroke-width:calc(1px * var(--pk,1))}
+.ms-map .ms-pin.e-b .tm-dot{stroke-width:calc(3px * var(--pk,1))}
+.ms-map .ms-pin .tm-halo{r:calc(12px * var(--pk,1))}

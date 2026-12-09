@@ -509,8 +509,8 @@
   svg.appendChild(g);
   marks.forEach(function(m){
     var d=document.createElementNS(NS,'g');d.setAttribute('class','ms-pin '+ec(disp[m.n]||m.n));d.setAttribute('data-name',disp[m.n]||m.n);d.setAttribute('data-era',ek(disp[m.n]||m.n));
-    var a=document.createElementNS(NS,'circle');a.setAttribute('cx',m.x);a.setAttribute('cy',m.y);a.setAttribute('r',15);a.setAttribute('class','tm-halo');
-    var b=document.createElementNS(NS,'circle');b.setAttribute('cx',m.x);b.setAttribute('cy',m.y);b.setAttribute('r',5);b.setAttribute('class','tm-dot');
+    var a=document.createElementNS(NS,'circle');a.setAttribute('cx',m.x);a.setAttribute('cy',m.y);a.setAttribute('r',12);a.setAttribute('class','tm-halo');
+    var b=document.createElementNS(NS,'circle');b.setAttribute('cx',m.x);b.setAttribute('cy',m.y);b.setAttribute('r',4);b.setAttribute('class','tm-dot');
     d.appendChild(a);d.appendChild(b);svg.appendChild(d);
   });
   var fig=document.createElement('figure');fig.className='ms-map';
@@ -526,6 +526,7 @@
     function apply(){
       var w=W/Z,h=H/Z,x=Math.min(Math.max(cx-w/2,0),W-w),y=Math.min(Math.max(cy-h/2,Y0),Y0+H-h);
       cx=x+w/2;cy=y+h/2;svg.setAttribute('viewBox',x+' '+y+' '+w+' '+h);
+      svg.style.setProperty('--sw',(1/Math.pow(Z,.9)).toFixed(3));svg.style.setProperty('--pk',(1/Math.pow(Z,.85)).toFixed(3));
       bp.disabled=Z>=MAXZ-0.001;bm.disabled=Z<=1.001;svg.style.cursor=Z>1?'grab':'';
     }
     function zoom(f){Z=Math.min(MAXZ,Math.max(1,Z*f));apply();}
