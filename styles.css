@@ -843,3 +843,6 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .soon-thumb:hover{border-color:var(--line);transform:none;box-shadow:none}
 .soon-thumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 36px)}
 .soon-thumb span{position:relative}
+
+/* Small status note under a wargame blurb */
+.war-row .tile .wg-note{display:inline-block;margin-top:14px;padding:6px 14px;border:1px dashed var(--accent-t);border-radius:999px;color:var(--accent-t);font:600 .78rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
