@@ -860,3 +860,5 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 
 .play-form .play-contact{margin:14px 0 0;font-size:1.05rem;line-height:1.45;color:var(--muted);text-align:center}
 .play-form .play-contact a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.lib-contact{margin:4px 0 22px;font-size:1.1rem;line-height:1.5;color:var(--muted)}
+.lib-contact a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
