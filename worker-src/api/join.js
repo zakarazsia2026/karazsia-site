@@ -1,9 +1,20 @@
 import { json, sign, sameStr, cookieHeader, sameOrigin, normCode, SESSION_HOURS } from '../_lib.js';
 
+function accessSets(env) {
+  const out = [];
+  for (const k of Object.keys(env)) {
+    const m = /^ACCESS_CODES?(?:_(.+))?$/i.exec(k);
+    if (!m || typeof env[k] !== 'string') continue;
+    const codes = env[k].split(',').map(normCode).filter(Boolean);
+    if (codes.length) out.push({ role: (m[1] || 'general').toLowerCase(), codes });
+  }
+  return out;
+}
+
 const MAX_FAILS = 10; // wrong codes allowed per IP per 15 minutes
 
 export async function onRequestPost({ request, env }) {
-  if (!env.SESSION_SECRET || !(env.ACCESS_CODES || env.MASTER_CODE)) return json({ error: 'Joining is not open yet.' }, 503);
+  if (!env.SESSION_SECRET || !(accessSets(env).length || env.MASTER_CODE)) return json({ error: 'Joining is not open yet.' }, 503);
   if (!sameOrigin(request)) return json({ error: 'Request not allowed.' }, 403);
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -24,9 +35,14 @@ export async function onRequestPost({ request, env }) {
 
   // Master code (a secret in Cloudflare, never in this repo): exact match, grants access to everything.
   const master = !!env.MASTER_CODE && (await sameStr(rawCode, String(env.MASTER_CODE).trim()));
+  // Any variable named ACCESS_CODE, ACCESS_CODES or ACCESS_CODE_<GROUP> (e.g. ACCESS_CODE_PUBLIC, ACCESS_CODE_STUDENTS)
+  // holds one or more comma-separated codes; the <GROUP> part is saved as the person's role.
   let ok = master;
-  for (const c of String(env.ACCESS_CODES || '').split(',').map(normCode).filter(Boolean)) {
-    if (await sameStr(code, c)) ok = true;
+  let role = master ? 'master' : '';
+  for (const set of accessSets(env)) {
+    for (const c of set.codes) {
+      if (await sameStr(code, c)) { ok = true; if (!role) role = set.role; }
+    }
   }
   if (!ok) {
     if (env.STUDENTS) await env.STUDENTS.put(rlKey, String(fails + 1), { expirationTtl: 900 });
@@ -44,11 +60,12 @@ export async function onRequestPost({ request, env }) {
       first_joined: rec ? rec.first_joined : now,
       last_joined: now,
       joins: (rec ? rec.joins : 0) + 1,
+      role,
       master: master || (rec ? !!rec.master : false),
     }));
   }
 
-  const token = await sign({ e: email, n: name, m: master, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
+  const token = await sign({ e: email, n: name, m: master, r: role, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
   return json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
 }
 
