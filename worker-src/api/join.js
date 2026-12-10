@@ -35,6 +35,11 @@ export async function onRequestPost({ request, env }) {
       if (await sameStr(code, c)) { ok = true; if (!role) role = set.role; }
     }
   }
+  // Roles that open every wargame automatically. Default: PARENTS / PARENT (i.e. ACCESS_CODE_PARENTS).
+  // Optional: set a plain variable FULL_ACCESS_ROLES (comma-separated, e.g. "PARENTS,DONORS") to change the list.
+  const fullRoles = String(env.FULL_ACCESS_ROLES || 'PARENTS,PARENT').split(',').map((r) => r.trim().toUpperCase()).filter(Boolean);
+  const fullAccess = master || fullRoles.includes(String(role).toUpperCase());
+
   if (!ok) {
     if (env.STUDENTS) await env.STUDENTS.put(rlKey, String(fails + 1), { expirationTtl: 900 });
     return json({ error: 'That access code is not valid. Check it with your instructor.' }, 401);
@@ -57,7 +62,7 @@ export async function onRequestPost({ request, env }) {
     }));
   }
 
-  const token = await sign({ e: email, n: name, m: master, r: role, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
+  const token = await sign({ e: email, n: name, m: fullAccess, r: role, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
   return json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
 }
 
