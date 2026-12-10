@@ -1,0 +1,12 @@
+{
+  "name": "karazsia-site",
+  "main": "worker-src/index.js",
+  "compatibility_date": "2025-01-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [{ "binding": "STUDENTS" }]
+}
