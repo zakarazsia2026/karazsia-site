@@ -832,3 +832,7 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .lib-lock.open{color:#7fd1ff;border-color:rgba(127,209,255,.5)}
 .lib-open{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:var(--accent);color:#fff;font:600 .95rem var(--sans);text-decoration:none}
 .lib-err{margin:8px 0 0;min-height:1.1em;color:#ff6b73;font-size:.9rem}
+/* Preview: contact names pop up as the beam crosses each dot, then fade */
+.rd-label{position:absolute;left:0;top:0;z-index:3;white-space:nowrap;padding:.38em .8em;border-radius:999px;background:rgba(4,16,11,.9);border:1px solid #2f8a5f;color:#d6ffe8;font:700 clamp(6.6px,2.35cqw,12px)/1 'Inter',system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9);box-shadow:0 0 14px rgba(107,225,154,.35);pointer-events:none;will-change:transform,opacity;animation:rd-label 6s linear infinite;animation-delay:var(--d)}
+@keyframes rd-label{0%{opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9)}3%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}20%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}30%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}100%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.rd-label{animation:none;opacity:0}}
