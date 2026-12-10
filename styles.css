@@ -808,3 +808,5 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .lib-row input:disabled,.lib-row .btn:disabled{opacity:.55;cursor:not-allowed}
 .lib-row .btn{padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:600 .95rem var(--sans)}
 .lib-note{margin:10px 0 0;color:var(--muted);font-size:.9rem}
+.lib-lock.open{color:#7fd1ff;border-color:rgba(127,209,255,.5)}
+.lib-open{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:var(--accent);color:#fff;font:600 .95rem var(--sans);text-decoration:none}

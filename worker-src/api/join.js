@@ -3,7 +3,7 @@ import { json, sign, sameStr, cookieHeader, sameOrigin, normCode, SESSION_HOURS 
 const MAX_FAILS = 10; // wrong codes allowed per IP per 15 minutes
 
 export async function onRequestPost({ request, env }) {
-  if (!env.SESSION_SECRET || !env.ACCESS_CODES) return json({ error: 'Joining is not open yet.' }, 503);
+  if (!env.SESSION_SECRET || !(env.ACCESS_CODES || env.MASTER_CODE)) return json({ error: 'Joining is not open yet.' }, 503);
   if (!sameOrigin(request)) return json({ error: 'Request not allowed.' }, 403);
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -15,14 +15,17 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch (e) { return json({ error: 'Please fill in every field.' }, 400); }
   const email = String(body.email || '').trim().toLowerCase();
   const name = String(body.name || '').trim().replace(/\s+/g, ' ');
-  const code = normCode(body.code);
+  const rawCode = String(body.code || '').trim();
+  const code = normCode(rawCode);
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return json({ error: 'Please enter a valid email address.' }, 400);
   if (name.length < 2 || name.length > 80) return json({ error: 'Please enter your first and last name.' }, 400);
   if (!code || code.length > 64) return json({ error: 'Please enter your access code.' }, 400);
 
-  let ok = false;
-  for (const c of env.ACCESS_CODES.split(',').map(normCode).filter(Boolean)) {
+  // Master code (a secret in Cloudflare, never in this repo): exact match, grants access to everything.
+  const master = !!env.MASTER_CODE && (await sameStr(rawCode, String(env.MASTER_CODE).trim()));
+  let ok = master;
+  for (const c of String(env.ACCESS_CODES || '').split(',').map(normCode).filter(Boolean)) {
     if (await sameStr(code, c)) ok = true;
   }
   if (!ok) {
@@ -41,10 +44,11 @@ export async function onRequestPost({ request, env }) {
       first_joined: rec ? rec.first_joined : now,
       last_joined: now,
       joins: (rec ? rec.joins : 0) + 1,
+      master: master || (rec ? !!rec.master : false),
     }));
   }
 
-  const token = await sign({ e: email, n: name, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
+  const token = await sign({ e: email, n: name, m: master, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
   return json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
 }
 

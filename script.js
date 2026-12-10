@@ -749,12 +749,13 @@
         welcome.textContent='Please sign in to see the wargame library.';
         var p=el('p','muted','Use your email, access code and name on the ');var a=el('a','','Wargames page');a.href='#wargames';p.appendChild(a);p.appendChild(document.createTextNode('.'));body.appendChild(p);return;
       }
-      welcome.textContent='Welcome, '+d.name+'. Each wargame unlocks with its own session code from your instructor.';
+      welcome.textContent='Welcome, '+d.name+'. '+(d.wargames.some(function(w){return !w.locked;})?'All wargames are unlocked for you.':'Each wargame unlocks with its own session code from your instructor.');
       out.hidden=false;
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
         var c=el('div','lib-card'+(w.locked?' locked':''));
-        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock','\uD83D\uDD12 Locked'));c.appendChild(top);
+        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span',w.locked?'lib-lock':'lib-lock open',w.locked?'\uD83D\uDD12 Locked':'Unlocked'));c.appendChild(top);
+        if(!w.locked){var op=el('a','btn lib-open','Open this wargame');op.href='#'+w.id;c.appendChild(op);grid.appendChild(c);return;}
         var row=el('div','lib-row');
         var i=el('input');i.type='text';i.placeholder='Session code';i.disabled=true;i.setAttribute('aria-label','Session code for '+w.title);row.appendChild(i);
         var bt=el('button','btn','Unlock');bt.type='button';bt.disabled=true;row.appendChild(bt);c.appendChild(row);
