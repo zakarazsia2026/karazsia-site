@@ -1,0 +1,80 @@
+// Shared helpers for the student sign-in functions (Cloudflare Pages Functions).
+const enc = new TextEncoder();
+export const COOKIE = 'kz_student';
+export const SESSION_HOURS = 12;
+
+function b64u(bytes) {
+  let s = '';
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  const bin = atob(str);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+}
+// Constant-time string comparison (both sides are hashed first so lengths match).
+export async function sameStr(a, b) {
+  const [x, y] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(String(a))),
+    crypto.subtle.digest('SHA-256', enc.encode(String(b))),
+  ]);
+  const xa = new Uint8Array(x), ya = new Uint8Array(y);
+  let d = 0;
+  for (let i = 0; i < xa.length; i++) d |= xa[i] ^ ya[i];
+  return d === 0;
+}
+export async function sign(payload, secret) {
+  const body = b64u(enc.encode(JSON.stringify(payload)));
+  return body + '.' + b64u(await hmac(secret, body));
+}
+export async function verify(token, secret) {
+  if (!token || !secret || token.indexOf('.') < 1) return null;
+  const [body, sig] = token.split('.');
+  const good = b64u(await hmac(secret, body));
+  if (!(await sameStr(sig, good))) return null;
+  try {
+    const p = JSON.parse(new TextDecoder().decode(unb64u(body)));
+    if (!p.exp || Date.now() > p.exp) return null;
+    return p;
+  } catch (e) {
+    return null;
+  }
+}
+export function getCookie(request, name) {
+  const m = (request.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+  return m ? m[1] : '';
+}
+export function cookieHeader(token, maxAge) {
+  return `${COOKIE}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+export function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
+  });
+}
+// Returns the signed-in student ({e: email, n: name}) or null.
+export async function requireStudent(request, env) {
+  return verify(getCookie(request, COOKIE), env.SESSION_SECRET);
+}
+// POSTs must come from this site.
+export function sameOrigin(request) {
+  const o = request.headers.get('Origin');
+  return !o || o === new URL(request.url).origin;
+}
+export const normCode = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
+
+// The wargames shown (locked) in the student library. Add new ones here.
+export const WARGAMES = [
+  { id: 'taiwan-invasion', title: 'Taiwan Invasion' },
+  { id: 'maro', title: 'Mass Atrocity Response Operations' },
+  { id: 'cyberwar', title: 'Zero Day: A Cyberwar between Russia and Ukraine' },
+  { id: 'counterinsurgency', title: 'Counterinsurgency Operations: Operation Iraqi Freedom' },
+  { id: 'countdown', title: 'Countdown: 18 Minutes' },
+];
