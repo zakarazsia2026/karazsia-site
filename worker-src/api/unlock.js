@@ -23,8 +23,8 @@ export async function onRequestPost({ request, env }) {
   // Master code: exact match, unlocks every wargame for this person.
   const master = !!env.MASTER_CODE && (await sameStr(String(body.code || '').trim(), String(env.MASTER_CODE).trim()));
   const sets = master ? [] : codeSets(env, sessionBase(wargame.id));
-  // Codes that open every wargame: variables named ACCESS_CODE_<ROLE> whose role is in FULL_ACCESS_ROLES (default PARENTS,PARENT).
-  const fullRoles = String(env.FULL_ACCESS_ROLES || 'PARENTS,PARENT').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
+  // Codes that open every wargame: variables named ACCESS_CODE_<ROLE> whose role is in FULL_ACCESS_ROLES (default PARENTS,COLLEAGUES).
+  const fullRoles = String(env.FULL_ACCESS_ROLES || 'PARENTS,PARENT,COLLEAGUES,COLLEAGUE').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
   const fullSets = master ? [] : codeSets(env, 'ACCESS_CODES?').filter((x) => fullRoles.includes(x.role));
   if (!master && !sets.length && !fullSets.length) return json({ error: 'This wargame has no access code yet. Check with your instructor.' }, 503);
   let ok = master, full = master;
