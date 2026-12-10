@@ -22,3 +22,4 @@ If it's a subfolder (e.g. yoursite.com/academic), everything still works — all
 - Put a home-page cover photo at `assets/cover.jpg` (it appears behind the name).
 - Add a wargame: copy an `<article class="game">` block.
 - Change accent color: edit `--accent` and `--accent-2` in `styles.css`.
+
