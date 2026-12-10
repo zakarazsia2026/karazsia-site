@@ -806,3 +806,16 @@
 
 /* Wargame count on the Wargames tab radar (updates itself from the library list) */
 (function(){var t=document.getElementById('wg-count');if(!t||!window.fetch)return;fetch('/api/wargames-count',{headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&typeof d.count==='number')t.textContent=String(d.count)}).catch(function(){});})();
+
+
+/* Archive card: counts the stories listed below, so it updates itself whenever the archive changes */
+(function(){
+  function n(id){var o=document.getElementById(id);return o?o.querySelectorAll(':scope > li').length:0;}
+  function fill(){
+    var g=document.getElementById('ac-genocide'),u=document.getElementById('ac-un');if(!g||!u)return;
+    g.textContent=n('archive-genocide');u.textContent=n('archive-un');
+  }
+  fill();
+  var a=document.getElementById('archive-genocide'),b=document.getElementById('archive-un');
+  if(window.MutationObserver){var mo=new MutationObserver(fill);[a,b].forEach(function(o){if(o)mo.observe(o,{childList:true});});}
+})();
