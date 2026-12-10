@@ -757,9 +757,21 @@
         var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span',w.locked?'lib-lock':'lib-lock open',w.locked?'\uD83D\uDD12 Locked':'Unlocked'));c.appendChild(top);
         if(!w.locked){var op=el('a','btn lib-open','Open this wargame');op.href='#'+w.id;c.appendChild(op);grid.appendChild(c);return;}
         var row=el('div','lib-row');
-        var i=el('input');i.type='text';i.placeholder='Session code';i.disabled=true;i.setAttribute('aria-label','Session code for '+w.title);row.appendChild(i);
-        var bt=el('button','btn','Unlock');bt.type='button';bt.disabled=true;row.appendChild(bt);c.appendChild(row);
-        c.appendChild(el('p','lib-note','Opens when your instructor releases the session code.'));
+        var i=el('input');i.type='text';i.placeholder='Session code';i.autocomplete='off';i.setAttribute('aria-label','Session code for '+w.title);row.appendChild(i);
+        var bt=el('button','btn','Unlock');bt.type='button';row.appendChild(bt);c.appendChild(row);
+        var um=el('p','lib-err');um.setAttribute('role','alert');c.appendChild(um);
+        function go(){
+          if(!i.value.trim()){um.textContent='Please enter a session code.';return;}
+          bt.disabled=true;um.textContent='';
+          api('/api/unlock',{method:'POST',body:JSON.stringify({id:w.id,code:i.value})}).then(function(r){
+            bt.disabled=false;
+            if(r._s===200&&r.ok){route();return;}
+            um.textContent=r.error||'Could not unlock right now. Please try again later.';
+          }).catch(function(){bt.disabled=false;um.textContent='Could not reach the service. Please try again later.';});
+        }
+        bt.addEventListener('click',go);
+        i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
+        c.appendChild(el('p','lib-note','Enter the session code your instructor gives you for this wargame.'));
         grid.appendChild(c);
       });
       body.appendChild(grid);

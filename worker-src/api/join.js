@@ -1,15 +1,6 @@
-import { json, sign, sameStr, cookieHeader, sameOrigin, normCode, SESSION_HOURS } from '../_lib.js';
+import { json, sign, sameStr, codeSets, cookieHeader, sameOrigin, normCode, SESSION_HOURS } from '../_lib.js';
 
-function accessSets(env) {
-  const out = [];
-  for (const k of Object.keys(env)) {
-    const m = /^ACCESS_CODES?(?:_(.+))?$/i.exec(k);
-    if (!m || typeof env[k] !== 'string') continue;
-    const codes = env[k].split(',').map(normCode).filter(Boolean);
-    if (codes.length) out.push({ role: (m[1] || 'general').toLowerCase(), codes });
-  }
-  return out;
-}
+const accessSets = (env) => codeSets(env, 'ACCESS_CODES?');
 
 const MAX_FAILS = 10; // wrong codes allowed per IP per 15 minutes
 
@@ -61,6 +52,7 @@ export async function onRequestPost({ request, env }) {
       last_joined: now,
       joins: (rec ? rec.joins : 0) + 1,
       role,
+      unlocked: rec && Array.isArray(rec.unlocked) ? rec.unlocked : [],
       master: master || (rec ? !!rec.master : false),
     }));
   }

@@ -68,6 +68,20 @@ export function sameOrigin(request) {
   const o = request.headers.get('Origin');
   return !o || o === new URL(request.url).origin;
 }
+// Collects comma-separated codes from env variables named <base> or <base>_<GROUP>.
+// e.g. base 'SESSION_CODE_MARO' reads SESSION_CODE_MARO, SESSION_CODE_MARO_STUDENTS, SESSION_CODE_MARO_PUBLIC.
+export function codeSets(env, base) {
+  const re = new RegExp('^' + base + '(?:_(.+))?$', 'i');
+  const out = [];
+  for (const k of Object.keys(env)) {
+    const m = re.exec(k);
+    if (!m || typeof env[k] !== 'string') continue;
+    const codes = env[k].split(',').map(normCode).filter(Boolean);
+    if (codes.length) out.push({ role: (m[1] || 'general').toLowerCase(), codes });
+  }
+  return out;
+}
+export const sessionBase = (id) => 'SESSION_CODE_' + id.toUpperCase().replace(/-/g, '_');
 export const normCode = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
 
 // The wargames shown (locked) in the student library. Add new ones here.

@@ -3,6 +3,7 @@ import * as join from './api/join.js';
 import * as me from './api/me.js';
 import * as library from './api/library.js';
 import * as logout from './api/logout.js';
+import * as unlock from './api/unlock.js';
 import { json } from './_lib.js';
 
 const routes = {
@@ -10,6 +11,7 @@ const routes = {
   '/api/me': { GET: me.onRequestGet },
   '/api/library': { GET: library.onRequestGet },
   '/api/logout': { POST: logout.onRequestPost },
+  '/api/unlock': { POST: unlock.onRequestPost },
 };
 
 export default {
