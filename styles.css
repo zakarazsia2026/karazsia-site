@@ -353,8 +353,8 @@ body.lb-open{overflow:hidden}
 .play-copy{container-type:inline-size}
 .play-copy h3{font:700 clamp(1.8rem,10.5cqw,3.4rem)/1.08 var(--serif);margin:0 0 12px;color:var(--text)}
 .play-radar{margin:24px 0 0;width:100%}
-.rd-svg{display:block;width:100%;height:auto;overflow:visible}
-.rd-sweep{transform-box:view-box;transform-origin:240px 150px;transform:rotate(-30deg);animation:rd-spin 6.0s linear infinite;will-change:transform,opacity}
+.rd-svg{display:block;width:100%;height:auto;overflow:hidden}
+.rd-sweep{transform-box:view-box;transform-origin:240px 222px;transform:rotate(-30deg);animation:rd-spin 6.0s linear infinite;will-change:transform,opacity}
 .rd-blip{animation:rd-ping 6.0s linear infinite}
 .rd-blip circle{transform-box:fill-box;transform-origin:center}
 .rd-core{animation:rd-core 6.0s linear infinite;animation-delay:inherit}
