@@ -749,7 +749,10 @@
         welcome.textContent='Please sign in to see the wargame library.';
         var p=el('p','muted','Use your email and name on the ');var a=el('a','','Wargames page');a.href='#wargames';p.appendChild(a);p.appendChild(document.createTextNode('.'));body.appendChild(p);return;
       }
-      welcome.textContent='Welcome, '+d.name+'. '+(d.wargames.some(function(w){return !w.locked;})?'All wargames are unlocked for you.':'Each wargame unlocks with its own access code from your instructor.');
+      var allOpen=d.wargames.length&&d.wargames.every(function(w){return !w.locked;});
+      welcome.textContent='Welcome, '+d.name+'. '+(allOpen?'All wargames are unlocked for you.':'Each wargame unlocks with its own access code. ');
+      var tpl=document.getElementById('lib-contact-tpl');
+      if(!allOpen&&tpl)welcome.appendChild(tpl.content.cloneNode(true));
       out.hidden=false;
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
