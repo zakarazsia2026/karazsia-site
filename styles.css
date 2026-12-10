@@ -863,3 +863,4 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .lib-contact{margin:4px 0 22px;font-size:1.1rem;line-height:1.5;color:var(--muted)}
 .lib-contact a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 #lib-welcome a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#v-student-library .page-head .sub{max-width:none}
