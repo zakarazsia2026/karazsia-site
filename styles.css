@@ -857,3 +857,6 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 #v-news .ac-lab{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 1.1rem/1.25 var(--serif);color:var(--text)}
 #v-news .ac-lab small{font:500 .78rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:620px){#v-news .arch-count{grid-template-columns:1fr}#v-news .ac-item + .ac-item{border-left:0;border-top:1px solid var(--line)}#v-news .ac-item{padding:18px 20px}}
+
+.play-form .play-contact{margin:14px 0 0;font-size:1.05rem;line-height:1.45;color:var(--muted);text-align:center}
+.play-form .play-contact a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
