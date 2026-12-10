@@ -1,6 +1,0 @@
-worker-src
-wrangler.jsonc
-.assetsignore
-README.md
-.dev.vars
-node_modules
