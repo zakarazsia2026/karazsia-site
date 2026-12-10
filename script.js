@@ -774,6 +774,10 @@
         c.appendChild(el('p','lib-note','Enter the access code your instructor gives you for this wargame.'));
         grid.appendChild(c);
       });
+      var cs=el('div','lib-card lib-soon');
+      var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cs.appendChild(ct);
+      cs.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
+      grid.appendChild(cs);
       body.appendChild(grid);
     }).catch(function(){welcome.textContent='The student library is unavailable right now. Please try again later.';});
   }
