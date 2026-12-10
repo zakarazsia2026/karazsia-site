@@ -792,3 +792,6 @@
   api('/api/me').then(function(d){if(d._s===200&&d.ok)showSigned(d.name);}).catch(function(){});
   route();
 })();
+
+/* Wargame count on the Wargames tab radar (updates itself from the library list) */
+(function(){var t=document.getElementById('wg-count');if(!t||!window.fetch)return;fetch('/api/wargames-count',{headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&typeof d.count==='number')t.textContent=String(d.count)}).catch(function(){});})();

@@ -4,7 +4,7 @@ import * as me from './api/me.js';
 import * as library from './api/library.js';
 import * as logout from './api/logout.js';
 import * as unlock from './api/unlock.js';
-import { json } from './_lib.js';
+import { json, WARGAMES } from './_lib.js';
 
 const routes = {
   '/api/join': { POST: join.onRequestPost },
@@ -12,6 +12,7 @@ const routes = {
   '/api/library': { GET: library.onRequestGet },
   '/api/logout': { POST: logout.onRequestPost },
   '/api/unlock': { POST: unlock.onRequestPost },
+  '/api/wargames-count': { GET: () => json({ count: WARGAMES.length }) },
 };
 
 export default {
