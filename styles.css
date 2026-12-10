@@ -353,7 +353,16 @@ body.lb-open{overflow:hidden}
 .play-copy{container-type:inline-size}
 .play-copy h3{font:700 clamp(1.8rem,10.5cqw,3.4rem)/1.08 var(--serif);margin:0 0 12px;color:var(--text)}
 .play-radar{margin:24px 0 0;width:100%}
-.play-radar svg{display:block;width:100%;height:auto}
+.rr-screen{position:relative;border:1.5px solid #1f5a3f;border-radius:12px;background:#04100b;overflow:hidden;box-shadow:inset 0 0 40px rgba(107,225,154,.12)}
+.rr-screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 1px,transparent 1px,transparent 3px);pointer-events:none}
+.rr-screen svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 5px rgba(107,225,154,.55))}
+.rr-tl,.rr-tr{position:absolute;top:8px;z-index:2;font:600 11px/1 'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:#6be19a}
+.rr-tl{left:14px}.rr-tr{right:14px}
+.rr-sweep{transform-box:view-box;transform-origin:240px 150px;transform:rotate(-30deg);animation:rr-spin 6.0s linear infinite}
+.rr-blip{animation:rr-ping 6.0s linear infinite}
+@keyframes rr-spin{from{transform:rotate(0deg)}to{transform:rotate(-180deg)}}
+@keyframes rr-ping{0%{opacity:1}40%{opacity:.28}100%{opacity:.28}}
+@media (prefers-reduced-motion:reduce){.rr-sweep,.rr-blip{animation:none}.rr-blip{opacity:1}}
 .play-copy p{color:var(--muted);font-size:1.3rem;line-height:1.5;max-width:560px}
 .play-form{display:flex;flex-direction:column;gap:8px}
 .play-form label{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
