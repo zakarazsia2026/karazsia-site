@@ -274,7 +274,7 @@
     var stampArt=function(){
       var n=ctry.length||1,cols=['#ff6b73','#7fd1ff','#f2b84b'],rots=[-8,5,-4,6],o='';
       ctry.forEach(function(c,i){
-        var x=Math.round(320*(i+.5)/n),y=i%2?60:56,col=cols[i%3],home=(c==='United States'),a=home?'USA':c.toUpperCase(),sub='';
+        var x=Math.round(320*(i+.5)/n),y=i%2?56:52,col=cols[i%3],home=(c==='United States'),a=home?'USA':c.toUpperCase(),sub='';
         if(home)sub='HOME';else{cities.forEach(function(t){var p=t.split(',');if(!sub&&(p[p.length-1]||'').trim()===c)sub=p[0].trim().toUpperCase();});}
         o+='<g transform="rotate('+rots[i%4]+' '+x+' '+y+')" fill="none" stroke="'+col+'" opacity=".92"><circle cx="'+x+'" cy="'+y+'" r="31" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="26" stroke-width="1"/><text x="'+x+'" y="'+(y-4)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="'+(a.length>8?6.5:8.5)+'" fill="'+col+'" stroke="none" letter-spacing="1">'+a+'</text><text x="'+x+'" y="'+(y+9)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="'+col+'" stroke="none" letter-spacing="1.2">'+sub+'</text></g>';
       });
