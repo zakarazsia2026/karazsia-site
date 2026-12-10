@@ -704,7 +704,7 @@
   var tl=document.createElement('div');tl.className='pm-tiles';
   tl.innerHTML='<div class="ft-tile"><span class="ft-l mono">Total funds managed</span><b>'+fm(tA+tG+tL+tP)+'</b><small>All sources, 2021\u2013present</small></div>'+
     '<div class="ft-tile"><span class="ft-l mono">Initial University Allocation</span><b>'+fm(tA)+'</b><small>'+fm(19105)+' per year</small></div>'+
-    '<div class="ft-tile"><span class="ft-l mono">Internal Grants</span><b>'+fm(tG)+'</b><small>State funds above the initial allocation</small></div>'+
+    '<div class="ft-tile"><span class="ft-l mono">Internal Grants</span><b>'+fm(tG)+'</b><small>Proposals I submitted for grants and supplemental funds each year, and competitively awarded</small></div>'+
     '<div class="ft-tile"><span class="ft-l mono">Private Foundation Funds Spent</span><b>'+fm(tP)+'</b><small>Excludes management of reserve funds</small></div>'+
     '<div class="ft-tile"><span class="ft-l mono">Learning Lab Renovation</span><b>'+fm(tL)+'</b><small>End-of-year funds, Phases 1 and 2</small></div>';
   host.appendChild(tl);
