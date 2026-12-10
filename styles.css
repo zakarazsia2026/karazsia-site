@@ -836,3 +836,11 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .rd-label{position:absolute;left:0;top:0;z-index:3;white-space:nowrap;padding:.38em .8em;border-radius:999px;background:rgba(4,16,11,.9);border:1px solid #2f8a5f;color:#d6ffe8;font:700 clamp(6.6px,2.35cqw,12px)/1 'Inter',system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9);box-shadow:0 0 14px rgba(107,225,154,.35);pointer-events:none;will-change:transform,opacity;animation:rd-label 8s linear infinite;animation-delay:var(--d)}
 @keyframes rd-label{0%{opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9)}2.3%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}15%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}22.5%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}100%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.rd-label{animation:none;opacity:0}}
+
+/* Upcoming wargame row (below "More Coming Soon") */
+.war-upcoming{counter-reset:wg 5;margin-top:8px}
+.war-row .tile.static:hover{transform:none;border-color:var(--line);box-shadow:none}
+.soon-thumb{display:flex;align-items:center;justify-content:center;cursor:default;background:radial-gradient(120% 120% at 50% 0%,#17356a 0%,#0b1f3f 62%,#081733 100%);color:var(--text);font:600 clamp(1.5rem,3vw,2.2rem)/1.2 var(--serif);text-align:center;letter-spacing:-.005em}
+.soon-thumb:hover{border-color:var(--line);transform:none;box-shadow:none}
+.soon-thumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 36px)}
+.soon-thumb span{position:relative}
