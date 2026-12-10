@@ -20,9 +20,11 @@ export async function onRequestPost({ request, env }) {
   if (!wargame) return json({ error: 'Unknown wargame.' }, 400);
   if (!code || code.length > 64) return json({ error: 'Please enter a session code.' }, 400);
 
-  const sets = codeSets(env, sessionBase(wargame.id));
-  if (!sets.length) return json({ error: 'This wargame has no session code yet. Check with your instructor.' }, 503);
-  let ok = false;
+  // Master code: exact match, unlocks every wargame for this person.
+  const master = !!env.MASTER_CODE && (await sameStr(String(body.code || '').trim(), String(env.MASTER_CODE).trim()));
+  const sets = master ? [] : codeSets(env, sessionBase(wargame.id));
+  if (!master && !sets.length) return json({ error: 'This wargame has no session code yet. Check with your instructor.' }, 503);
+  let ok = master;
   for (const set of sets) for (const c of set.codes) if (await sameStr(code, c)) ok = true;
   if (!ok) {
     await env.STUDENTS.put(rlKey, String(fails + 1), { expirationTtl: 900 });
@@ -34,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   try { rec = JSON.parse((await env.STUDENTS.get(key)) || 'null'); } catch (e) {}
   rec = rec || { email: s.e, name: s.n, joins: 1 };
   const list = Array.isArray(rec.unlocked) ? rec.unlocked : [];
-  if (!list.includes(wargame.id)) list.push(wargame.id);
+  for (const w of master ? WARGAMES : [wargame]) if (!list.includes(w.id)) list.push(w.id);
   rec.unlocked = list;
   await env.STUDENTS.put(key, JSON.stringify(rec));
   return json({ ok: true, id: wargame.id });
