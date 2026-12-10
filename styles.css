@@ -795,9 +795,9 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 /* Student sign-in and locked library */
 .play-msg{min-height:1.2em;margin:8px 0 0;color:#ff6b73;font-size:.95rem}
 .play-msg:empty{min-height:0;margin:0}
-.play-signed{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.play-signed{margin:10px 0 0;color:var(--muted);font-size:1.2rem;line-height:1.4}
 .play-signed a{color:var(--accent-t)}
-.lib-out{background:none;border:0;padding:0;color:var(--accent-t);font:inherit;text-decoration:underline;cursor:pointer}
+.lib-out{background:none;border:0;padding:0;color:var(--accent-t);font:inherit;font-size:1.2rem;text-decoration:underline;cursor:pointer}
 .lib-foot{margin:26px 0 0;text-align:center}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:8px}
 .lib-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
