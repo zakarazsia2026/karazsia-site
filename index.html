@@ -613,7 +613,7 @@
     <div class="play-panel sp" id="student-login">
       <div class="play-copy">
         <h3>Play the Wargames</h3>
-        <p>Enter your email, name, and access code to enter the wargame library. Once you access the wargame library, enter your session code to play a particular wargame.</p>
+        <p>Enter your email and name to enter the wargame library. Once you access the wargame library, enter your access code to play a particular wargame.</p>
       <div class="play-radar" id="play-radar" role="img" aria-label="Animated radar graphic">
         <div class="rd-wrap">
           <svg class="rd-base" viewBox="0 0 480 228" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M175.5 222 A64.5 64.5 0 0 1 304.5 222" fill="none" stroke="#1f5a3f" stroke-width="1.4"/><path d="M121.7 222 A118.3 118.3 0 0 1 358.2 222" fill="none" stroke="#1f5a3f" stroke-width="1.4"/><path d="M68.0 222 A172.0 172.0 0 0 1 412.0 222" fill="none" stroke="#1f5a3f" stroke-width="1.4"/><path d="M25.0 222 A215.0 215.0 0 0 1 455.0 222" fill="none" stroke="#1f5a3f" stroke-width="1.4"/><line x1="25" y1="222" x2="455" y2="222" stroke="#1f5a3f" stroke-width="1.4"/><line x1="240" y1="222" x2="426.2" y2="114.5" stroke="#1f5a3f" stroke-width="1"/><line x1="240" y1="222" x2="347.5" y2="35.8" stroke="#1f5a3f" stroke-width="1"/><line x1="240" y1="222" x2="240.0" y2="7.0" stroke="#1f5a3f" stroke-width="1"/><line x1="240" y1="222" x2="132.5" y2="35.8" stroke="#1f5a3f" stroke-width="1"/><line x1="240" y1="222" x2="53.8" y2="114.5" stroke="#1f5a3f" stroke-width="1"/></svg>
@@ -626,11 +626,9 @@
         </div>
       </div>
       </div>
-      <form class="play-form" id="student-form" aria-label="Sign in to the student wargame library" novalidate>
+      <form class="play-form" id="student-form" aria-label="Sign in to the wargame library" novalidate>
         <label for="pl-email">Email</label>
         <input id="pl-email" name="email" type="email" placeholder="name@email.com" autocomplete="email" required>
-        <label for="pl-code">Access code</label>
-        <input id="pl-code" name="code" type="text" placeholder="Enter the code from your instructor" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
         <label for="pl-name">Your name</label>
         <input id="pl-name" name="name" type="text" placeholder="First and last name" autocomplete="name" required>
         <button type="submit" class="btn">Join</button>

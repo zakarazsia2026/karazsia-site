@@ -723,7 +723,7 @@
 (function(){[].slice.call(document.querySelectorAll('.yrs[data-since]')).forEach(function(el){var n=new Date().getFullYear()-parseInt(el.getAttribute('data-since'),10);if(n>=0)el.textContent=n+(n===1?' year':' years');});})();
 
 
-/* Student sign-in: email + access code + name, then a locked wargame library. Talks to the /api functions (Cloudflare Pages Functions). */
+/* Student sign-in: email + name, then a locked wargame library. Talks to the /api functions (Cloudflare Pages Functions). */
 (function(){
   var form=document.getElementById('student-form');if(!form)return;
   var msg=document.getElementById('pl-msg'),signed=document.getElementById('pl-signed'),btn=form.querySelector('button[type=submit]'),
@@ -747,9 +747,9 @@
     api('/api/library').then(function(d){
       if(d._s!==200||!d.ok){
         welcome.textContent='Please sign in to see the wargame library.';
-        var p=el('p','muted','Use your email, access code and name on the ');var a=el('a','','Wargames page');a.href='#wargames';p.appendChild(a);p.appendChild(document.createTextNode('.'));body.appendChild(p);return;
+        var p=el('p','muted','Use your email and name on the ');var a=el('a','','Wargames page');a.href='#wargames';p.appendChild(a);p.appendChild(document.createTextNode('.'));body.appendChild(p);return;
       }
-      welcome.textContent='Welcome, '+d.name+'. '+(d.wargames.some(function(w){return !w.locked;})?'All wargames are unlocked for you.':'Each wargame unlocks with its own session code from your instructor.');
+      welcome.textContent='Welcome, '+d.name+'. '+(d.wargames.some(function(w){return !w.locked;})?'All wargames are unlocked for you.':'Each wargame unlocks with its own access code from your instructor.');
       out.hidden=false;
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
@@ -757,11 +757,11 @@
         var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span',w.locked?'lib-lock':'lib-lock open',w.locked?'\uD83D\uDD12 Locked':'Unlocked'));c.appendChild(top);
         if(!w.locked){var op=el('a','btn lib-open','Open this wargame');op.href='#'+w.id;c.appendChild(op);grid.appendChild(c);return;}
         var row=el('div','lib-row');
-        var i=el('input');i.type='text';i.placeholder='Session code';i.autocomplete='off';i.setAttribute('aria-label','Session code for '+w.title);row.appendChild(i);
+        var i=el('input');i.type='text';i.placeholder='Access code';i.autocomplete='off';i.setAttribute('aria-label','Access code for '+w.title);row.appendChild(i);
         var bt=el('button','btn','Unlock');bt.type='button';row.appendChild(bt);c.appendChild(row);
         var um=el('p','lib-err');um.setAttribute('role','alert');c.appendChild(um);
         function go(){
-          if(!i.value.trim()){um.textContent='Please enter a session code.';return;}
+          if(!i.value.trim()){um.textContent='Please enter an access code.';return;}
           bt.disabled=true;um.textContent='';
           api('/api/unlock',{method:'POST',body:JSON.stringify({id:w.id,code:i.value})}).then(function(r){
             bt.disabled=false;
@@ -771,7 +771,7 @@
         }
         bt.addEventListener('click',go);
         i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
-        c.appendChild(el('p','lib-note','Enter the session code your instructor gives you for this wargame.'));
+        c.appendChild(el('p','lib-note','Enter the access code your instructor gives you for this wargame.'));
         grid.appendChild(c);
       });
       body.appendChild(grid);
@@ -781,7 +781,7 @@
     e.preventDefault();msg.textContent='';
     var f=new FormData(form);
     btn.disabled=true;btn.textContent='Joining\u2026';
-    api('/api/join',{method:'POST',body:JSON.stringify({email:f.get('email'),code:f.get('code'),name:f.get('name')})}).then(function(d){
+    api('/api/join',{method:'POST',body:JSON.stringify({email:f.get('email'),name:f.get('name')})}).then(function(d){
       btn.disabled=false;btn.textContent='Join';
       if(d._s===200&&d.ok){form.reset();location.hash='#student-library';return;}
       msg.textContent=d.error||'Sign-in is unavailable right now. Please try again later.';
