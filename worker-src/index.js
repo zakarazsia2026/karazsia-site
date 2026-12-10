@@ -17,6 +17,10 @@ const routes = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/_diag') {
+      const k = Object.keys(env);
+      return json({ keys: k.length, sessionSecret: !!env.SESSION_SECRET, masterCode: !!env.MASTER_CODE, kv: !!env.STUDENTS, names: k.filter((n) => n !== 'ASSETS' && n !== 'STUDENTS').map((n) => n.replace(/_(PUBLIC|STUDENTS)(_\d+)?$/, '_*')) });
+    }
     if (url.pathname.startsWith('/api/')) {
       const route = routes[url.pathname.replace(/\/$/, '')];
       if (!route) return json({ error: 'Not found.' }, 404);
