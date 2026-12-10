@@ -52,8 +52,8 @@ export async function onRequestPost({ request, env }) {
       last_joined: now,
       joins: (rec ? rec.joins : 0) + 1,
       role,
-      unlocked: [], // every new sign-in starts with all wargames locked
-      master,
+      unlocked: rec && Array.isArray(rec.unlocked) ? rec.unlocked : [],
+      master: master || (rec ? !!rec.master : false),
     }));
   }
 
