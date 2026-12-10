@@ -350,7 +350,7 @@ body.lb-open{overflow:hidden}
 .pending-wrap{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:linear-gradient(135deg,#0d2548,#0b1f3f)}
 .play-panel{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,48px);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,3.5vw,44px);margin-bottom:28px}
 .play-tag{color:var(--accent-t)}
-.play-copy h3{font:700 clamp(1.8rem,3.2vw,2.6rem)/1.1 var(--serif);margin:8px 0 12px;color:var(--text)}
+.play-copy h3{font:700 clamp(1.8rem,3.2vw,2.6rem)/1.1 var(--serif);margin:0 0 12px;color:var(--text)}
 .play-copy p{color:var(--muted);font-size:1.08rem;max-width:520px}
 .play-form{display:flex;flex-direction:column;gap:8px}
 .play-form label{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -794,6 +794,7 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 
 /* Student sign-in and locked library */
 .play-msg{min-height:1.2em;margin:8px 0 0;color:#ff6b73;font-size:.95rem}
+.play-msg:empty{min-height:0;margin:0}
 .play-signed{margin:6px 0 0;color:var(--muted);font-size:.95rem}
 .play-signed a{color:var(--accent-t)}
 .lib-out{background:none;border:0;padding:0;color:var(--accent-t);font:inherit;text-decoration:underline;cursor:pointer}
