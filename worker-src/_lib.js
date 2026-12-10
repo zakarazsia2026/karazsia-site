@@ -92,3 +92,25 @@ export const WARGAMES = [
   { id: 'counterinsurgency', title: 'Counterinsurgency Operations: Operation Iraqi Freedom' },
   { id: 'countdown', title: 'Countdown: 18 Minutes' },
 ];
+
+// ---- Private activity log (read only through /api/admin/export with the ADMIN_TOKEN secret) ----
+// Each event is one KV key "ev:<ISO time>:<rand>" whose small JSON lives in the key's metadata, so the export can read
+// hundreds of events with a few list calls. No IP address and no typed codes are stored.
+export function clientInfo(request) {
+  const ua = request.headers.get('User-Agent') || '';
+  const cf = request.cf || {};
+  const os = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  const device = /iPad|Tablet/.test(ua) ? 'tablet' : /Mobi|iPhone|Android/.test(ua) ? 'mobile' : 'desktop';
+  return { c: cf.country || '', r: cf.region || '', d: device, b: browser, o: os };
+}
+export async function logEvent(env, request, type, fields) {
+  if (!env.STUDENTS) return;
+  const t = new Date().toISOString();
+  const meta = { t, type, ...clientInfo(request), ...fields };
+  if (meta.n) meta.n = String(meta.n).slice(0, 80);
+  if (meta.e) meta.e = String(meta.e).slice(0, 254);
+  try {
+    await env.STUDENTS.put('ev:' + t + ':' + Math.random().toString(36).slice(2, 6), '1', { metadata: meta });
+  } catch (e) {}
+}

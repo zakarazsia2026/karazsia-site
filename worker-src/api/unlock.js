@@ -1,4 +1,4 @@
-import { json, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, WARGAMES } from '../_lib.js';
+import { json, logEvent, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, WARGAMES } from '../_lib.js';
 
 const MAX_FAILS = 10; // wrong access codes allowed per IP per 15 minutes
 
@@ -32,6 +32,7 @@ export async function onRequestPost({ request, env }) {
   for (const set of fullSets) for (const c of set.codes) if (await sameStr(code, c)) { ok = true; full = true; }
   if (!ok) {
     await env.STUDENTS.put(rlKey, String(fails + 1), { expirationTtl: 900 });
+    await logEvent(env, request, 'unlock_fail', { e: s.e, n: s.n, w: wargame.id });
     return json({ error: 'That access code is not valid for this wargame.' }, 401);
   }
 
@@ -43,6 +44,7 @@ export async function onRequestPost({ request, env }) {
   for (const w of full ? WARGAMES : [wargame]) if (!list.includes(w.id)) list.push(w.id);
   rec.unlocked = list;
   await env.STUDENTS.put(key, JSON.stringify(rec));
+  await logEvent(env, request, 'unlock', { e: s.e, n: s.n, w: wargame.id, all: full ? 1 : 0 });
   return json({ ok: true, id: wargame.id });
 }
 export const onRequest = () => json({ error: 'Method not allowed.' }, 405);

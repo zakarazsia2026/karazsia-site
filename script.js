@@ -733,7 +733,7 @@
     return fetch(path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(d){d._s=r.status;return d;});});
   }
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
-  function signOut(){return api('/api/logout',{method:'POST'}).then(function(){signed.hidden=true;if(location.hash==='#student-library')location.hash='#wargames';else route();});}
+  function signOut(){return api('/api/logout',{method:'POST'}).then(function(){isIn=false;signed.hidden=true;if(location.hash==='#student-library')location.hash='#wargames';else route();});}
   function showSigned(name){
     signed.hidden=false;signed.textContent='';
     signed.appendChild(document.createTextNode('Signed in as '+name+'. '));
@@ -783,13 +783,20 @@
     btn.disabled=true;btn.textContent='Joining\u2026';
     api('/api/join',{method:'POST',body:JSON.stringify({email:f.get('email'),name:f.get('name')})}).then(function(d){
       btn.disabled=false;btn.textContent='Join';
-      if(d._s===200&&d.ok){form.reset();location.hash='#student-library';return;}
+      if(d._s===200&&d.ok){isIn=true;form.reset();location.hash='#student-library';return;}
       msg.textContent=d.error||'Sign-in is unavailable right now. Please try again later.';
     }).catch(function(){btn.disabled=false;btn.textContent='Join';msg.textContent='Could not reach the sign-in service. Please try again later.';});
   });
   out.addEventListener('click',signOut);
-  window.addEventListener('hashchange',route);
-  api('/api/me').then(function(d){if(d._s===200&&d.ok)showSigned(d.name);}).catch(function(){});
+  var isIn=false,lastV={};
+  function visit(){
+    var h=(location.hash||'').slice(1);
+    if(!isIn||!h||!document.querySelector('.menu .panel a.wg[href="#'+h+'"]'))return;
+    var n=Date.now();if(lastV[h]&&n-lastV[h]<30000)return;lastV[h]=n;
+    api('/api/visit',{method:'POST',body:JSON.stringify({id:h})}).catch(function(){});
+  }
+  window.addEventListener('hashchange',function(){route();visit();});
+  api('/api/me').then(function(d){if(d._s===200&&d.ok){isIn=true;showSigned(d.name);visit();}}).catch(function(){});
   route();
 })();
 

@@ -1,4 +1,4 @@
-import { json, sign, cookieHeader, sameOrigin, SESSION_HOURS } from '../_lib.js';
+import { json, sign, cookieHeader, sameOrigin, logEvent, SESSION_HOURS } from '../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.SESSION_SECRET) return json({ error: 'Joining is not open yet.' }, 503);
@@ -32,6 +32,7 @@ export async function onRequestPost({ request, env }) {
     }));
   }
 
+  await logEvent(env, request, 'signin', { e: email, n: name });
   const token = await sign({ e: email, n: name, m: false, r: role, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
   return json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
 }
