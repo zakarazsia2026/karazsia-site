@@ -711,9 +711,9 @@
   host.appendChild(fig);
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
-    var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>';
-    cats.forEach(function(c){var v=r[c.k];if(v){h+='<span><i style="background:'+c.c+'"></i>'+c.n+'</span>';}});
-    tip.innerHTML=h;
+    var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>',t=0;
+    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';}});
+    h+='<span class="fc-tt">Total: '+fm(t)+'</span>';tip.innerHTML=h;
     var q=wrap.getBoundingClientRect();tip.style.left=(e.clientX-q.left)+'px';tip.style.top=(e.clientY-q.top)+'px';tip.style.opacity=1;}
   wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
 })();
