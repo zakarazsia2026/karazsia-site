@@ -683,6 +683,7 @@
 (function(){
   var host=document.getElementById('mun-budget-chart'),tb=document.getElementById('mun-budget-table');if(!host||!tb)return;
   var rows=[].slice.call(tb.querySelectorAll('tbody tr')).map(function(tr){return {y:tr.getAttribute('data-y'),b:parseFloat(tr.getAttribute('data-state'))||0,a:19105,g:Math.round(((parseFloat(tr.getAttribute('data-state'))||0)-19105)*100)/100,r:parseFloat(tr.getAttribute('data-lab'))||0,p:parseFloat(tr.getAttribute('data-priv'))||0};});
+  rows=rows.filter(function(r){return r.y!=='2026\u201327';});
   if(!rows.length)return;
   rows.reverse();
   var cats=[{n:'Initial University Allocation',c:'#4a76b4',k:'a'},{n:'Competitive Internal Grants & Funding',c:'#a58bd9',k:'g'},{n:'Private Foundation Funds Spent',c:'#5fb89a',k:'p'},{n:'Model UN Learning Lab Renovation (end-of-year funds)',c:'#f2c14e',k:'r'}];
@@ -725,8 +726,7 @@
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
     var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>',t=0;
-    var SUB={'2026\u201327':{g:[['College of Humanities & Social Sciences',9000],['Department of Political Science',2500],['Marguerite Langdale Pizer Chair',2000],['Mary Virginia Terry Center for Experiential Learning',1500]],p:[['Student Fees',14400],['Model UN Foundation',730],['Student Fundraising',452.62]]}}[r.y]||{};
-    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';(SUB[c.k]||[]).forEach(function(q){h+='<span style="padding-left:16px;font-size:.85em;opacity:.9">'+q[0].replace(/&/g,'&amp;')+': '+fm(q[1])+'</span>';});}});
+    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';}});
     h+='<span class="fc-tt">Total: '+fm(t)+'</span>';tip.innerHTML=h;
     var q=wrap.getBoundingClientRect();tip.style.left=(e.clientX-q.left)+'px';tip.style.top=(e.clientY-q.top)+'px';tip.style.opacity=1;}
   wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
