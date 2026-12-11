@@ -711,7 +711,7 @@
   host.appendChild(fig);
   /* 2026-27 funding by source: donut with whole-number percentages (amounts only set the slice sizes and are not shown) */
   (function(){
-    var D=[['Initial University Allocation',19105,'#4a78b5'],['Model UN Foundation',15130,'#5fb89a'],['College of Humanities & Social Sciences',9000,'#a78bda'],['Department of Political Science',2500,'#f2c14e'],['Marguerite Langdale Pizer Chair',2000,'#e8895a'],['Mary Virginia Terry Center for Experiential Learning',1500,'#5bb8d4'],['Student Fundraising',452.62,'#d98bb5']];
+    var D=[['Initial University Allocation',19105,'#4a78b5'],['Student Fees',14400,'#5fb89a'],['College of Humanities & Social Sciences',9000,'#a78bda'],['Department of Political Science',2500,'#f2c14e'],['Marguerite Langdale Pizer Chair',2000,'#e8895a'],['Mary Virginia Terry Center for Experiential Learning',1500,'#5bb8d4'],['Model UN Foundation',730,'#b7c76a'],['Student Fundraising',452.62,'#d98bb5']];
     var T=D.reduce(function(a,d){return a+d[1];},0),a0=-Math.PI/2,R=112,w=38,r2=R-w,c=115,p='';
     D.forEach(function(d){var f=d[1]/T,b=a0+f*2*Math.PI,lg=f>.5?1:0;
       function X(q,t){return (c+q*Math.cos(t)).toFixed(2);}function Y(q,t){return (c+q*Math.sin(t)).toFixed(2);}
