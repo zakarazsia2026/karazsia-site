@@ -889,7 +889,8 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 @media(max-width:640px){.fd-title h3{font-size:1.35rem}.fd-title .fd-kick i{flex-basis:28px}}
 
 .fd-sup{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.fd-sh{text-align:center;margin:0 0 14px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t)}
+.fd-sh{text-align:center;margin:0 0 16px;font:700 1.4rem/1.2 var(--serif);letter-spacing:normal;text-transform:none;color:#fff}
+@media(max-width:640px){.fd-sh{font-size:1.15rem}}
 .fd-st{display:flex}
 .fd-st div{flex:1;text-align:center;padding:0 10px;border-left:1px solid var(--line)}
 .fd-st div:first-child{border-left:0}
