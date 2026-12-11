@@ -837,3 +837,28 @@
   var a=document.getElementById('archive-genocide'),b=document.getElementById('archive-un');
   if(window.MutationObserver){var mo=new MutationObserver(fill);[a,b].forEach(function(o){if(o)mo.observe(o,{childList:true});});}
 })();
+
+
+/* Radar watchdog: if the radar's animations are ever missing or paused (tab restore, power saver, a stray override), restart them so the radar is always moving */
+(function(){
+  var wrap=document.getElementById('play-radar');if(!wrap||!wrap.querySelectorAll||!document.getAnimations)return;
+  var SEL='.rd-sweep,.rd-b,.rd-core,.rd-ring,.rd-halo,.rd-label';
+  function check(){
+    if(document.hidden)return;
+    var els=wrap.querySelectorAll(SEL),dead=false,i;
+    for(i=0;i<els.length;i++){
+      var a=els[i].getAnimations?els[i].getAnimations():[];
+      if(!a.length){dead=true;break;}
+      if(a[0].playState==='paused'){a[0].play();}
+    }
+    if(dead){
+      /* restart: re-apply the stylesheet animations by toggling the class that re-triggers them */
+      wrap.classList.remove('rd-live');void wrap.offsetWidth;wrap.classList.add('rd-live');
+    }
+  }
+  wrap.classList.add('rd-live');
+  setInterval(check,4000);
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',check);
+  window.addEventListener('hashchange',function(){setTimeout(check,300);});
+})();
