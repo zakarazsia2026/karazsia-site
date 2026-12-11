@@ -865,3 +865,5 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 #lib-welcome a{color:var(--accent-t);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 #v-student-library .page-head .sub{max-width:none}
 .partner .partner-note{margin-top:8px;color:var(--accent-t);font:600 .8rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+
+.thanks-card.sf li .sf-r{display:block;font-style:normal;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t);margin-bottom:.45em}
