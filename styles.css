@@ -874,9 +874,9 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .fund-donut .fd-svg{width:310px;height:310px;flex:none}
 .fund-donut .fd-s{fill:var(--muted);font-size:12px}
 .fund-donut .fd-m{fill:var(--text);font:700 18px var(--serif)}
-.fund-donut .fd-leg{list-style:none;margin:0;padding:0;flex:1;max-width:560px}
-.fund-donut .fd-leg li{display:grid;grid-template-columns:12px 1fr 56px;align-items:center;column-gap:12px;padding:7px 0;font-size:.95rem;color:var(--text)}
+.fund-donut .fd-leg{list-style:none;margin:0;padding:0;flex:none}
+.fund-donut .fd-leg li{display:grid;grid-template-columns:12px 372px 52px;align-items:center;column-gap:12px;padding:7px 0;font-size:.95rem;color:var(--text)}
 .fund-donut .fd-leg i{width:12px;height:12px;border-radius:3px}
 .fund-donut .fd-leg li span{text-align:left}
 .fund-donut .fd-leg b{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.fund-donut .fd-row{flex-direction:column;align-items:stretch;gap:14px;justify-content:flex-start}.fund-donut .fd-svg{align-self:center;width:240px;height:240px}.fund-donut .fd-leg li{font-size:.88rem}}
+@media(max-width:640px){.fund-donut .fd-row{flex-direction:column;align-items:stretch;gap:14px;justify-content:flex-start}.fund-donut .fd-leg{flex:1}.fund-donut .fd-leg li{grid-template-columns:12px 1fr 52px}.fund-donut .fd-svg{align-self:center;width:240px;height:240px}.fund-donut .fd-leg li{font-size:.88rem}}
