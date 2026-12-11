@@ -370,7 +370,6 @@ body.lb-open{overflow:hidden}
 @keyframes rd-core{0%{transform:translate(-50%,-50%) scale(1.7)}9%{transform:translate(-50%,-50%) scale(1.25)}30%,100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes rd-halo{0%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}26%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 @keyframes rd-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(1)}30%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
-/* Radar is a slow, decorative loop, so it keeps moving even when the device asks for reduced motion */
 .play-copy p{color:var(--muted);font-size:1.3rem;line-height:1.5;max-width:560px}
 .play-form{display:flex;flex-direction:column;gap:8px}
 .play-form label{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -835,7 +834,15 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 /* Preview: contact names pop up as the beam crosses each dot, then fade */
 .rd-label{position:absolute;left:0;top:0;z-index:3;white-space:nowrap;padding:.38em .8em;border-radius:999px;background:rgba(4,16,11,.9);border:1px solid #2f8a5f;color:#d6ffe8;font:700 clamp(6.6px,2.35cqw,12px)/1 'Inter',system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9);box-shadow:0 0 14px rgba(107,225,154,.35);pointer-events:none;will-change:transform,opacity;animation:rd-label 8s linear infinite;animation-delay:var(--d)}
 @keyframes rd-label{0%{opacity:0;transform:translate(var(--lx,-50%),-150%) scale(.9)}2.3%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}15%{opacity:1;transform:translate(var(--lx,-50%),-195%) scale(1)}22.5%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}100%{opacity:0;transform:translate(var(--lx,-50%),-210%) scale(1)}}
-@media (prefers-reduced-motion:reduce){.rd-label{animation:none;opacity:0}}
+/* The radar is a slow, decorative loop, so it keeps moving even when the device asks for reduced motion (overrides the site-wide reduce rule) */
+@media (prefers-reduced-motion:reduce){
+.play-radar .rd-sweep{animation:rd-spin 8s linear infinite!important}
+.play-radar .rd-b{animation:rd-ping 8s linear infinite!important;animation-delay:var(--d)!important}
+.play-radar .rd-core{animation:rd-core 8s linear infinite!important;animation-delay:var(--d)!important}
+.play-radar .rd-ring{animation:rd-ring 8s linear infinite!important;animation-delay:var(--d)!important}
+.play-radar .rd-halo{animation:rd-halo 8s linear infinite!important;animation-delay:var(--d)!important}
+.play-radar .rd-label{animation:rd-label 8s linear infinite!important;animation-delay:var(--d)!important}
+}
 
 /* Upcoming wargame row (below "More Coming Soon") */
 .war-row .tile.static:hover{transform:none;border-color:var(--line);box-shadow:none}
