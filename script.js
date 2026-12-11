@@ -719,7 +719,8 @@
     var svg='<svg class="fd-svg" viewBox="0 0 230 230" role="img" aria-label="Donut chart of 2026–27 Model UN funding by source, as percentages">'+p+'<text x="115" y="106" text-anchor="middle" class="fd-s">2026–27</text><text x="115" y="130" text-anchor="middle" class="fd-m">Funding</text><text x="115" y="148" text-anchor="middle" class="fd-s">by source</text></svg>';
     var lg='<ul class="fd-leg">'+D.map(function(d){return '<li><i style="background:'+d[2]+'"></i><span>'+d[0].replace(/&/g,'&amp;')+'</span><b>'+Math.round(d[1]/T*100)+'%</b></li>';}).join('')+'</ul>';
     var fd=document.createElement('figure');fd.className='fund-chart fund-donut';fd.innerHTML='<div class="fd-row">'+svg+lg+'</div>';
-    host.appendChild(fd);
+    var tt=document.createElement('div');tt.className='fd-title';tt.innerHTML='<div class="fd-kick mono"><i></i>Current academic year<i></i></div><h3>Where the 2026\u201327 funding comes from</h3>';
+    host.appendChild(tt);host.appendChild(fd);
   })();
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
