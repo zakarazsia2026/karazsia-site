@@ -370,7 +370,7 @@ body.lb-open{overflow:hidden}
 @keyframes rd-core{0%{transform:translate(-50%,-50%) scale(1.7)}9%{transform:translate(-50%,-50%) scale(1.25)}30%,100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes rd-halo{0%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}26%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 @keyframes rd-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(1)}30%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
-@media (prefers-reduced-motion:reduce){.rd-sweep,.rd-b,.rd-core,.rd-halo,.rd-ring{animation:none}.rd-ring{opacity:.4}}
+/* Radar is a slow, decorative loop, so it keeps moving even when the device asks for reduced motion */
 .play-copy p{color:var(--muted);font-size:1.3rem;line-height:1.5;max-width:560px}
 .play-form{display:flex;flex-direction:column;gap:8px}
 .play-form label{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
