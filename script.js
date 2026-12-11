@@ -709,6 +709,18 @@
     '<div class="ft-tile"><span class="ft-l mono">Learning Lab Renovation</span><b>'+fm(tL)+'</b><small>End-of-year funds,<br>Phases 1 and 2</small></div>';
   host.appendChild(tl);
   host.appendChild(fig);
+  /* 2026-27 funding by source: donut with whole-number percentages (amounts only set the slice sizes and are not shown) */
+  (function(){
+    var D=[['Initial University Allocation',19105,'#4a78b5'],['Model UN Foundation',15130,'#5fb89a'],['College of Humanities & Social Sciences',9000,'#a78bda'],['Department of Political Science',2500,'#f2c14e'],['Marguerite Langdale Pizer Chair',2000,'#e8895a'],['Mary Virginia Terry Center for Experiential Learning',1500,'#5bb8d4'],['Student Fundraising',452.62,'#d98bb5']];
+    var T=D.reduce(function(a,d){return a+d[1];},0),a0=-Math.PI/2,R=112,w=38,r2=R-w,c=115,p='';
+    D.forEach(function(d){var f=d[1]/T,b=a0+f*2*Math.PI,lg=f>.5?1:0;
+      function X(q,t){return (c+q*Math.cos(t)).toFixed(2);}function Y(q,t){return (c+q*Math.sin(t)).toFixed(2);}
+      p+='<path d="M'+X(R,a0)+' '+Y(R,a0)+'A'+R+' '+R+' 0 '+lg+' 1 '+X(R,b)+' '+Y(R,b)+'L'+X(r2,b)+' '+Y(r2,b)+'A'+r2+' '+r2+' 0 '+lg+' 0 '+X(r2,a0)+' '+Y(r2,a0)+'Z" fill="'+d[2]+'" stroke="#12294f" stroke-width="2"/>';a0=b;});
+    var svg='<svg class="fd-svg" viewBox="0 0 230 230" role="img" aria-label="Donut chart of 2026–27 Model UN funding by source, as percentages">'+p+'<text x="115" y="106" text-anchor="middle" class="fd-s">2026–27</text><text x="115" y="130" text-anchor="middle" class="fd-m">Funding</text><text x="115" y="148" text-anchor="middle" class="fd-s">by source</text></svg>';
+    var lg='<ul class="fd-leg">'+D.map(function(d){return '<li><i style="background:'+d[2]+'"></i><span>'+d[0].replace(/&/g,'&amp;')+'</span><b>'+Math.round(d[1]/T*100)+'%</b></li>';}).join('')+'</ul>';
+    var fd=document.createElement('figure');fd.className='fund-chart fund-donut';fd.innerHTML='<div class="fd-row">'+svg+lg+'</div>';
+    host.appendChild(fd);
+  })();
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
     var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>',t=0;
