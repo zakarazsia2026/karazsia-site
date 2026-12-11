@@ -725,8 +725,7 @@
   var tip=fig.querySelector('.fc-tip'),wrap=fig.querySelector('.fc-wrap');
   function show(e){var b=e.target.closest&&e.target.closest('.fc-bar');if(!b){tip.style.opacity=0;return;}
     var r=rows[+b.getAttribute('data-i')],h='<b>'+r.y+'</b>',t=0;
-    var SUB={'2026\u201327':{g:[['College of Humanities & Social Sciences',9000],['Department of Political Science',2500],['Marguerite Langdale Pizer Chair',2000],['Mary Virginia Terry Center for Experiential Learning',1500]],p:[['Student Fees',14400],['Model UN Foundation',730],['Student Fundraising',452.62]]}}[r.y]||{};
-    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';(SUB[c.k]||[]).forEach(function(q){h+='<span style="padding-left:16px;font-size:.85em;opacity:.9">'+q[0].replace(/&/g,'&amp;')+': '+fm(q[1])+'</span>';});}});
+    cats.forEach(function(c){var v=r[c.k];if(v){t+=v;h+='<span><i style="background:'+c.c+'"></i>'+c.n+': '+fm(v)+'</span>';}});
     h+='<span class="fc-tt">Total: '+fm(t)+'</span>';tip.innerHTML=h;
     var q=wrap.getBoundingClientRect();tip.style.left=(e.clientX-q.left)+'px';tip.style.top=(e.clientY-q.top)+'px';tip.style.opacity=1;}
   wrap.addEventListener('mousemove',show);wrap.addEventListener('click',show);wrap.addEventListener('mouseleave',function(){tip.style.opacity=0;});
