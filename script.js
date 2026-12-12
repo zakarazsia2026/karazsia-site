@@ -630,7 +630,7 @@
     ['Institutional grants and fellowships',fmt(ins.t),ins.c+' awarded'],
     ['Cash awards',fmt(aw.t),aw.c+' with a cash prize'],
     ['Model UN program management',fmt(pm.t),'State and private funds managed<br>2021\u2013present'],
-    ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'All of the above']
+    ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'']
   ];
   box.innerHTML=tiles.map(function(t,i){return '<div class="ft-tile'+(i===tiles.length-1?' ft-total':'')+'"><span class="ft-l mono">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>';}).join('')+
     '<p class="ft-note mono">Calculated automatically from the lists below and from Model UN program management. Excludes the declined 2018 grant; includes approximate amounts for the 2024 MIT Summer Wargaming Institute and the 2015 APSA Africa Workshop.</p>';
