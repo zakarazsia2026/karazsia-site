@@ -913,3 +913,5 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .fund-tracker .ft-total b{font-size:3.4rem;line-height:1.1}
 .fund-tracker .ft-total b::after{content:"";display:block;width:90px;height:2px;margin:10px auto 8px;background:linear-gradient(90deg,transparent,#7fd1ff,transparent)}
 @media(max-width:640px){.fund-tracker .ft-total b{font-size:2.6rem}}
+/* Grants tab: Total tile sits above the row of category tiles */
+.fund-tracker .ft-total{order:-1}
