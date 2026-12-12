@@ -862,3 +862,40 @@
   window.addEventListener('pageshow',check);
   window.addEventListener('hashchange',function(){setTimeout(check,300);});
 })();
+
+/* Wargames overview wall: turn each .war-row tile into a card with "Show more", and equalize card heights per row */
+(function(){
+  var list=document.querySelector('.war-list');if(!list)return;
+  [].forEach.call(list.querySelectorAll('.war-row'),function(row){
+    var a=row.querySelector('.tile');if(!a||a.classList.contains('wg-card'))return;
+    var d=document.createElement('div');d.className='tile wg-card'+(a.classList.contains('static')?' static':'');
+    var href=a.tagName==='A'?a.getAttribute('href'):'';
+    var h=a.querySelector('h3'),b=a.querySelector('b'),body=document.createElement('div');body.className='wg-body';
+    [].slice.call(a.children).forEach(function(c){if(c!==h&&c!==b)body.appendChild(c);});
+    var ctl=document.createElement('div');ctl.className='wg-ctl';
+    var btn=document.createElement('button');btn.type='button';btn.className='wg-more';btn.textContent='Show more';btn.setAttribute('aria-expanded','false');
+    ctl.appendChild(btn);
+    if(href){var v=document.createElement('a');v.className='wg-view';v.href=href;v.innerHTML='View wargame &rarr;';ctl.appendChild(v);}
+    d.appendChild(h);d.appendChild(body);d.appendChild(ctl);
+    row.replaceChild(d,a);
+    btn.addEventListener('click',function(){
+      var o=d.classList.toggle('open');btn.textContent=o?'Show less':'Show more';btn.setAttribute('aria-expanded',o?'true':'false');
+      list.classList.toggle('has-open',!!list.querySelector('.tile.open'));
+    });
+  });
+  function fit(){
+    var cards=[].slice.call(list.querySelectorAll('.wg-card'));if(!cards.length)return;
+    cards.forEach(function(c){c.style.removeProperty('--lc');});
+    if(!cards[0].offsetHeight)return;
+    var cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    if(cols<2)return;
+    for(var i=0;i<cards.length;i+=cols){
+      var row=cards.slice(i,i+cols),L=row.map(function(c){var h=c.querySelector('h3'),lh=parseFloat(getComputedStyle(h).lineHeight)||24;return Math.max(1,Math.round(h.getBoundingClientRect().height/lh));}),m=Math.max.apply(null,L);
+      row.forEach(function(c,j){c.style.setProperty('--lc',4+m-L[j]);});
+    }
+  }
+  var t;function later(){clearTimeout(t);t=setTimeout(fit,60);}
+  window.addEventListener('resize',later);window.addEventListener('hashchange',later);window.addEventListener('load',later);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+  fit();
+})();

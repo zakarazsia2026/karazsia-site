@@ -917,3 +917,32 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .fund-tracker .ft-total{order:-1}
 .fund-tracker .ft-total small:empty{display:none}
 .fund-tracker .ft-total b::after{margin-bottom:0}
+
+/* Wargames overview: three-across video wall with "Show more" (cards are built from the .war-row markup by script.js) */
+.war-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;align-items:stretch}
+.war-list.has-open{align-items:start}
+.war-list .war-row{display:flex;flex-direction:column;gap:0}
+.war-list .war-row .war-thumb,.war-list .war-row .soon-thumb{order:-1;margin-bottom:12px}
+.war-list .war-row .tile{display:flex;flex-direction:column;justify-content:flex-start;flex:1;background:none;border:0;box-shadow:none;border-radius:0;padding:0;overflow:visible;transform:none}
+.war-list .war-row .tile:hover{transform:none;box-shadow:none;border:0}
+.war-list .war-row .tile::before{position:static;display:block;margin:0 0 6px;padding:0;background:none;box-shadow:none;border-radius:0;color:var(--accent-t);font:600 .74rem/1.2 var(--mono);letter-spacing:.14em}
+.war-list .war-row .tile h3{font:700 1.2rem/1.25 var(--serif);margin:0 0 8px;color:var(--text)}
+.war-list .war-row .tile .wg-body p{color:var(--muted);font-size:.93rem;line-height:1.5;margin:0 0 10px}
+.war-list .war-row .tile .wg-body p:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lc,4);overflow:hidden}
+.war-list .war-row .tile .wg-body p~p,.war-list .war-row .tile .wg-body .tags{display:none}
+.war-list .war-row .tile.open .wg-body p:first-child{display:block;-webkit-line-clamp:unset;overflow:visible}
+.war-list .war-row .tile.open .wg-body p~p{display:inline-block}
+.war-list .war-row .tile.open .wg-body .tags{display:flex}
+.war-list .war-row .tile .wg-ctl{margin-top:auto;padding-top:4px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.wg-more{background:none;border:0;padding:0;color:var(--text);font:600 .85rem var(--sans);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.wg-more::after{content:"\2228";color:var(--accent-t)}
+.tile.open .wg-more::after{content:"\2227"}
+.wg-more:focus-visible,.wg-view:focus-visible{outline:2px solid var(--accent-t);outline-offset:3px}
+.wg-view{color:var(--accent-t);font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.wg-view:hover{text-decoration:underline}
+@media(max-width:1000px){.war-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.war-list{grid-template-columns:1fr}.war-list .war-row .tile{padding:0}}
+.war-list .war-row .soon-thumb{font-size:clamp(1.2rem,2.2vw,1.7rem)}
+.war-list.sp{margin-top:0}
+.war-list .war-row .tile .wg-body p.wg-note{margin:2px 0 12px;padding:5px 12px;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;color:var(--accent-t)}
+.war-list .war-row .tile .wg-body .tags{margin:0 0 14px;gap:8px}
