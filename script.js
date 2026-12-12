@@ -626,8 +626,8 @@
   var aw={t:aw1.t+aw2.t,c:aw1.c+aw2.c};
   var grand=ext.t+ins.t+aw.t+pm.t;
   var tiles=[
-    ['External grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
-    ['Institutional grants and fellowships',fmt(ins.t),ins.c+' awarded'],
+    ['External research grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
+    ['Institutional research grants and fellowships',fmt(ins.t),ins.c+' awarded'],
     ['Cash awards',fmt(aw.t),aw.c+' with a cash prize'],
     ['Model UN program management',fmt(pm.t),'State and private funds managed<br>2021\u2013present'],
     ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'']
