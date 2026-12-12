@@ -946,3 +946,4 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .war-list.sp{margin-top:0}
 .war-list .war-row .tile .wg-body p.wg-note{margin:2px 0 12px;padding:5px 12px;font:600 .72rem/1.2 var(--mono);letter-spacing:.08em;color:var(--accent-t)}
 .war-list .war-row .tile .wg-body .tags{margin:0 0 14px;gap:8px}
+.fund-donut .fd-foot{margin:14px 0 0;font-size:.88rem;line-height:1.45;color:var(--muted);font-style:normal}
