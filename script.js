@@ -626,8 +626,8 @@
   var aw={t:aw1.t+aw2.t,c:aw1.c+aw2.c};
   var grand=ext.t+ins.t+aw.t+pm.t;
   var tiles=[
-    ['External research grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
-    ['Institutional research grants and fellowships',fmt(ins.t),ins.c+' awarded'],
+    ['External grants and fellowships',(ext.approx?'\u2248 ':'')+fmt(ext.t),ext.c+' awarded'],
+    ['Institutional grants and fellowships',fmt(ins.t),ins.c+' awarded'],
     ['Cash awards',fmt(aw.t),aw.c+' with a cash prize'],
     ['Model UN program management',fmt(pm.t),'State and private funds managed<br>2021\u2013present'],
     ['Total',(ext.approx?'\u2248 ':'')+fmt(grand),'']
@@ -648,8 +648,8 @@
     var m=tx.match(/\$[\d,]+(?:\.\d+)?/g);if(!m)return;
     m.forEach(function(x){o[ym[0]]=(o[ym[0]]||0)+parseFloat(x.replace(/[$,]/g,''));});});return o;}
   var cats=[
-    {n:'External research grants and fellowships',c:'#ff6b73',d:byYear(listAfter(/^External grants/i))},
-    {n:'Institutional research grants and fellowships',c:'#b3203a',d:byYear(listAfter(/^Institutional grants/i))},
+    {n:'External grants and fellowships',c:'#ff6b73',d:byYear(listAfter(/^External grants/i))},
+    {n:'Institutional grants and fellowships',c:'#b3203a',d:byYear(listAfter(/^Institutional grants/i))},
     {n:'Cash awards',c:'#f2c14e',d:(function(){var a=byYear(listAfter(/^External awards/i)),b=byYear(listAfter(/^Institutional awards/i)),o={};[a,b].forEach(function(m){for(var k in m)o[k]=(o[k]||0)+m[k];});return o;})()},
     {n:'Model UN program management',c:'#4a76b4',d:byYear(listAfter(/^Program Management$/i))}];
   var all=[];cats.forEach(function(c){for(var k in c.d)all.push(+k);});
