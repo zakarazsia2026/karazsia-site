@@ -337,7 +337,7 @@ body.lb-open{overflow:hidden}
 .vm-title{color:#fff;font:500 .95rem var(--sans);text-align:center}
 .vm-close{position:absolute;top:14px;right:18px;width:42px;height:42px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
 .vm-close:hover{background:var(--accent);border-color:var(--accent)}
-.war-list + .soon-wrap{margin:84px 0 24px}
+.war-list + .soon-wrap{margin:68px 0 24px}
 /* Auto-numbering for wargames: add a .war-row (page) / a.wg (dropdown) and it numbers itself */
 .war-list,.dd .panel{counter-reset:wg}
 .war-row{counter-increment:wg}
