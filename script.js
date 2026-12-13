@@ -1036,3 +1036,15 @@
   }
   ready(function(){setup('sec-news-genocide');setup('sec-news-un');});
 })();
+
+/* Sources & Organizations: jump buttons scroll to a section without changing the page hash */
+(function(){
+  function go(e){
+    var b=e.target.closest&&e.target.closest('.src-jump button');if(!b)return;
+    var t=document.getElementById(b.dataset.target);if(!t)return;
+    var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+    t.setAttribute('tabindex','-1');try{t.focus({preventScroll:true});}catch(x){}
+  }
+  document.addEventListener('click',go);
+})();
