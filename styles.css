@@ -950,3 +950,8 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .lib-card .tags{margin:20px 0 0;gap:6px}
 .lib-card .tags li{font-size:.74rem;padding:4px 10px;color:var(--text)}
 .lib-card .tags + .lib-note{margin-top:16px}
+#v-news .arch-tagbox{margin:-6px 0 28px}
+#v-news .arch-tagcap{margin:0 0 10px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t)}
+#v-news .arch-tags{margin-top:0;gap:8px}
+#v-news .arch-tags li{font-size:.84rem;padding:6px 12px;color:var(--text)}
+#v-news .arch-tags li b{margin-left:6px;color:var(--accent-t);font-weight:600}

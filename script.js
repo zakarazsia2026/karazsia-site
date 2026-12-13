@@ -912,3 +912,34 @@
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
   fit();
 })();
+
+/* Archive topic tags: summarize everything listed in the archive; recomputed whenever the archive changes */
+(function(){
+  var RULES=[
+    ['Gaza & West Bank',/\b(Gaza|West Bank)\b/i],['Sudan & El Fasher',/\b(Sudan|El Fasher|El Obeid|Darfur)\b/i],['Ukraine & Russia',/\b(Ukrain\w*|Russia\w*)\b/i],
+    ['Myanmar & Rohingya',/\b(Myanmar|Rohingya)\b/i],['Yemen',/\bYemen\b/i],['Syria',/\bSyria\w*\b/i],['Lebanon',/\bLebanon\b/i],['Afghanistan',/\bAfghanistan\b/i],['Central African Republic',/\bCentral African Republic\b/i],
+    ['Genocide',/\bgenocid\w*\b/i],['War crimes',/\bwar crimes?\b/i],['Crimes against humanity',/\bcrimes against humanity\b/i],
+    ['International Criminal Court',/\bICC\b/],['International Court of Justice',/\bICJ\b/],['Special tribunals',/\b(Specialist Chambers|tribunal)\b/i],
+    ['UN Security Council',/\bSecurity Council\b/i],['General Assembly',/\bGeneral Assembly\b/i],['Secretary-General',/\b(Secretary-General|Guterres)\b/i],
+    ['UN human rights',/\b(T(ü|u|&uuml;)rk|rights chief|human rights|rights group|OHCHR)\b/i],['Humanitarian aid & hunger',/\b(hunger|WFP|World Food Programme|relief chief|emergency aid|displacement)\b/i],
+    ['Nuclear weapons',/\bnuclear\b/i],['AI & technology',/\b(AI|drones?|digital)\b/],['Human trafficking',/\btrafficking\b/i],['Violence against women',/\bwomen\b/i],
+    ['Elections',/\belections?\b/i],['Peace talks',/\b(peace talks|peace and stability|key to peace|ceasefire)\b/i],['UN reform',/\breform\b/i],['Accountability & justice',/\b(accountability|convict\w*|sentenced|inquiry|fact-finding|commission)\b/i]
+  ];
+  function build(){
+    var box=document.getElementById('arch-tagbox'),ul=document.getElementById('arch-tags');if(!box||!ul)return;
+    var items=document.querySelectorAll('#archive-genocide > li,#archive-un > li'),counts=[];
+    RULES.forEach(function(r,i){counts[i]=0;});
+    [].forEach.call(items,function(li){
+      var h=li.querySelector('h4'),v=li.querySelector('.venue'),t=(h?h.textContent:'')+' '+(v?v.textContent:'');
+      RULES.forEach(function(r,i){if(r[1].test(t))counts[i]++;});
+    });
+    var out=[];RULES.forEach(function(r,i){if(counts[i])out.push({n:r[0],c:counts[i],i:i});});
+    out.sort(function(a,b){return b.c-a.c||a.i-b.i;});
+    ul.textContent='';
+    out=out.slice(0,16);
+    out.forEach(function(o){var li=document.createElement('li');li.appendChild(document.createTextNode(o.n+' '));var b=document.createElement('b');b.textContent=o.c;li.appendChild(b);ul.appendChild(li);});
+    box.hidden=!out.length;
+  }
+  build();
+  if(window.MutationObserver){var mo=new MutationObserver(build);['archive-genocide','archive-un'].forEach(function(id){var o=document.getElementById(id);if(o)mo.observe(o,{childList:true});});}
+})();
