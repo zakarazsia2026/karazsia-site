@@ -1048,3 +1048,34 @@
   }
   document.addEventListener('click',go);
 })();
+
+/* News tabs: live story counts (stories on the tab, published today, in the archive) */
+(function(){
+  var MAX=29,MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  function etToday(){
+    var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),o={};
+    p.forEach(function(x){o[x.type]=+x.value;});return o;
+  }
+  function lis(ol){return ol?[].slice.call(ol.children).filter(function(n){return n.tagName==='LI';}):[];}
+  function make(headId,archId,archLabel){
+    var head=document.getElementById(headId),arch=document.getElementById(archId);if(!head)return;
+    var ol=head.nextElementSibling;while(ol&&ol.tagName!=='OL')ol=ol.nextElementSibling;if(!ol)return;
+    var box=document.createElement('div');box.className='ns-stats';
+    function card(){var d=document.createElement('div');d.className='ns-card';var b=document.createElement('b'),s=document.createElement('span'),e=document.createElement('em');d.appendChild(b);d.appendChild(s);d.appendChild(e);box.appendChild(d);return {b:b,s:s,e:e};}
+    var c1=card(),c2=card(),c3=card();
+    c1.s.textContent='Stories on this tab';c1.e.textContent='Maximum '+MAX;
+    c2.s.textContent='Published today';
+    c3.s.textContent='In the archive';c3.e.textContent=archLabel;
+    head.parentNode.insertBefore(box,head.nextSibling);
+    function render(){
+      var l=lis(ol),t=etToday(),n=0;
+      l.forEach(function(li){var y=li.querySelector('.year'),m=y&&/^([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})/.exec(y.textContent.trim());if(m&&MON[m[1]]===t.month-1&&+m[2]===t.day&&+m[3]===t.year)n++;});
+      c1.b.textContent=l.length;c2.b.textContent=n;c3.b.textContent=lis(arch).length;
+      c2.e.textContent=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
+    }
+    render();
+    if(window.MutationObserver){var mo=new MutationObserver(render);mo.observe(ol,{childList:true});if(arch)mo.observe(arch,{childList:true});}
+  }
+  function ready(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);}
+  ready(function(){make('sec-news-genocide','archive-genocide','Genocide &amp; Mass Atrocities stories'.replace('&amp;','&'));make('sec-news-un','archive-un','United Nations stories');});
+})();
