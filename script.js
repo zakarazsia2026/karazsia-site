@@ -943,8 +943,11 @@
     function show(){
       panel.textContent='';
       [].forEach.call(ul.children,function(li){var b=li.firstChild;b.setAttribute('aria-pressed',String(+b.dataset.i===sel));li.classList.toggle('on',+b.dataset.i===sel);});
+      var cols=document.querySelector('#v-news .arch-cols');if(cols)cols.hidden=(sel!==null);
       if(sel===null){panel.hidden=true;return;}
-      var h=document.createElement('p');h.className='atp-head mono';h.textContent=RULES[sel][0]+' · '+hits[sel].length+(hits[sel].length===1?' story':' stories');panel.appendChild(h);
+      var hd=document.createElement('div');hd.className='atp-bar';
+      var h=document.createElement('p');h.className='atp-head mono';h.textContent=RULES[sel][0]+' · '+hits[sel].length+(hits[sel].length===1?' story':' stories');hd.appendChild(h);
+      var x=document.createElement('button');x.type='button';x.className='atp-clear';x.textContent='\u2715 Clear filter \u00b7 show all stories';x.addEventListener('click',function(){sel=null;show();});hd.appendChild(x);panel.appendChild(hd);
       var ol=document.createElement('ol');ol.className='atp-list';
       hits[sel].forEach(function(src){
         var li=document.createElement('li'),y=src.querySelector('.year'),t=src.querySelector('h4'),a=src.querySelector('.links-row a'),p=src.querySelector('.news-tag');

@@ -972,3 +972,9 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 #v-news .atp-list a{font-size:.88rem;color:var(--accent-t);text-decoration:none}
 #v-news .atp-list a:hover{text-decoration:underline}
 @media(max-width:640px){#v-news .atp-list li{grid-template-columns:1fr;gap:4px}}
+#v-news .arch-cols[hidden]{display:none}
+#v-news .atp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
+#v-news .atp-bar .atp-head{margin:0}
+#v-news .atp-clear{all:unset;box-sizing:border-box;cursor:pointer;font-size:.82rem;color:var(--text);padding:6px 14px;border:1px solid var(--accent-t);border-radius:999px}
+#v-news .atp-clear:hover{background:var(--accent-t);color:#0b2040}
+#v-news .atp-clear:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
