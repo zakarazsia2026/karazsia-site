@@ -971,3 +971,64 @@
   build();
   if(window.MutationObserver){var mo=new MutationObserver(build);['archive-genocide','archive-un'].forEach(function(id){var o=document.getElementById(id);if(o)mo.observe(o,{childList:true});});}
 })();
+
+/* News topic filters: every live story is sorted into topics by its text; chips filter each tab's list */
+(function(){
+  var TOPICS=[
+    ['courts','International courts & tribunals',/\b(ICC|ICJ|IRMCT|International Criminal Court|International Court of Justice|tribunals?|Specialist Chambers|arrest warrants?|special court|war crimes court|court rules?|ruled)\b/i],
+    ['conflicts','Conflict updates',/\b(Sudan|El Fasher|Darfur|Gaza|West Bank|Israel\w*|Ukrain\w*|Russia\w*|Myanmar|Rohingya|Yemen|Syria\w*|Lebanon|Congo|DRC|Ethiopia|Tigray|South Sudan|Sahel|Haiti|Afghanistan|Libya|Somalia|Mali|Sudanese)\b/i],
+    ['peacekeeping','Peacekeeping & political missions',/\b(peacekeep\w*|UNIFIL|MONUSCO|UNMISS|MINUSCA|UNDOF|political mission|blue helmets?|UN mission)\b/i],
+    ['sanctions','Sanctions & arms control',/\b(sanctions?|arms embargo|arms control|disarmament|nuclear|non-proliferation|nonproliferation|export controls?|weapons ban|treaty ban|missiles?)\b/i],
+    ['humanitarian','Humanitarian crises',/\b(famine|hunger|humanitarian|WFP|World Food Programme|relief|aid (access|convoys?|workers?)|food insecurity|OCHA|cholera|starvation)\b/i],
+    ['refugees','Refugees, migration & statelessness',/\b(refugees?|migrants?|migration|stateless\w*|asylum|UNHCR|IOM|displaced|displacement)\b/i],
+    ['civilians','Civilian protection & sexual violence in conflict',/\b(civilians?|sexual violence|rape|children in armed conflict|attacks on (hospitals?|schools?)|MSF|aid workers?)\b/i],
+    ['accountability','Accountability & transitional justice',/\b(accountability|transitional justice|truth commission|universal jurisdiction|convict\w*|sentenced|verdicts?|reparations?|impunity|fact-finding|commission of inquiry|inquiry|trial)\b/i],
+    ['reform','UN reform & institutions',/\b(UN reform|reform|UN80|budget|liquidity|funding cuts?|restructur\w*|Security Council reform|veto)\b/i],
+    ['votes','Security Council & Assembly votes',/\b(Security Council|General Assembly|resolution|vote[sd]?|vetoed?|abstain\w*|adopts?|adopted|mandate renewal)\b/i],
+    ['sdgs','Development & SDGs',/\b(SDGs?|Sustainable Development|development|poverty|2030 Agenda|UNDP|financing for development)\b/i],
+    ['climate','Climate & environment',/\b(climate|COP\d*|emissions|environment\w*|biodiversity|warming|disasters?|drought|floods?)\b/i],
+    ['health','Global health',/\b(WHO|World Health Organization|pandemic|health|disease|vaccin\w*|outbreak|epidemic|Ebola|mpox|measles)\b/i],
+    ['wps','Women, peace & security',/\b(women|girls|gender|UN Women|women, peace|female)\b/i],
+    ['tech','Technology governance',/\b(AI|artificial intelligence|autonomous weapons?|lethal autonomous|drones?|cyber\w*|digital|online|data governance)\b/],
+    ['rights','Human rights bodies',/\b(Human Rights Council|OHCHR|rapporteurs?|treaty bod\w*|rights chief|T(ü|u|&uuml;)rk|human rights (office|chief|council|committee|experts?))\b/i],
+    ['sgelect','Secretary-General selection',/\b(next Secretary-General|selection of (the )?Secretary-General|Secretary-General (race|election|selection|candidates?)|succeed Guterres|successor to Guterres|straw poll|candidates? for (UN )?Secretary-General|Guterres&rsquo;s? successor|Guterres.s successor)\b/i],
+    ['security','International security & diplomacy',/\b(NATO|African Union|European Union|EU\b|ASEAN|OSCE|Arab League|summit|diplomat\w*|treaty|peace (deal|talks|plan|agreement)|ceasefire|security alliance)\b/i],
+    ['terror','Terrorism & counterterrorism',/\b(terror\w*|extremis\w*|ISIS|Islamic State|al-Qaida|al-Qaeda|Taliban|Boko Haram|counter-?terror\w*|militants?|radicali\w*)\b/i],
+    ['resources','Research & professional resources',/\b(new book|journal|study finds|report finds|research|scholar\w*|university|conference|call for (papers|proposals)|handbook|think tank|academic)\b/i]
+  ];
+  function ready(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);}
+  function textOf(li){var h=li.querySelector('h4'),v=li.querySelector('.venue');return (h?h.textContent:'')+' '+(v?v.textContent:'');}
+  function setup(headId){
+    var head=document.getElementById(headId);if(!head)return;
+    var ol=head.nextElementSibling;while(ol&&ol.tagName!=='OL')ol=ol.nextElementSibling;if(!ol)return;
+    var box=document.createElement('div');box.className='nt-box';
+    var cap=document.createElement('p');cap.className='nt-cap mono';cap.textContent='Filter by topic';
+    var ul=document.createElement('ul');ul.className='tags nt-tags';
+    var bar=document.createElement('div');bar.className='nt-bar';bar.hidden=true;
+    var note=document.createElement('p');note.className='nt-empty';note.hidden=true;
+    box.appendChild(cap);box.appendChild(ul);box.appendChild(bar);box.appendChild(note);
+    ol.parentNode.insertBefore(box,ol);
+    var sel=null;
+    function render(){
+      var lis=[].slice.call(ol.children).filter(function(n){return n.tagName==='LI';}),hits=TOPICS.map(function(){return [];});
+      lis.forEach(function(li){var t=textOf(li);TOPICS.forEach(function(tp,i){if(tp[2].test(t))hits[i].push(li);});});
+      ul.textContent='';
+      TOPICS.forEach(function(tp,i){
+        var li=document.createElement('li'),b=document.createElement('button');b.type='button';
+        b.setAttribute('aria-pressed',String(sel===i));if(!hits[i].length)li.className='zero';if(sel===i)li.className+=' on';
+        b.appendChild(document.createTextNode(tp[1]+' '));var n=document.createElement('b');n.textContent=hits[i].length;b.appendChild(n);
+        b.addEventListener('click',function(){sel=(sel===i)?null:i;render();});
+        li.appendChild(b);ul.appendChild(li);
+      });
+      lis.forEach(function(li){li.hidden=(sel!==null&&hits[sel].indexOf(li)<0);});
+      bar.textContent='';note.hidden=true;
+      if(sel===null){bar.hidden=true;return;}
+      var p=document.createElement('span');p.className='nt-count mono';p.textContent=TOPICS[sel][1]+' · '+hits[sel].length+(hits[sel].length===1?' story':' stories');bar.appendChild(p);
+      var x=document.createElement('button');x.type='button';x.className='nt-clear';x.textContent='✕ Clear filter · show all stories';x.addEventListener('click',function(){sel=null;render();});bar.appendChild(x);bar.hidden=false;
+      if(!hits[sel].length){note.textContent='No stories on this topic yet. New ones are added automatically as they are published.';note.hidden=false;}
+    }
+    render();
+    if(window.MutationObserver)new MutationObserver(function(){render();}).observe(ol,{childList:true});
+  }
+  ready(function(){setup('sec-news-genocide');setup('sec-news-un');});
+})();
