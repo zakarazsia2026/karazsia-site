@@ -1079,3 +1079,24 @@
   function ready(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);}
   ready(function(){make('sec-news-genocide','archive-genocide','Genocide &amp; Mass Atrocities stories'.replace('&amp;','&'));make('sec-news-un','archive-un','United Nations stories');});
 })();
+
+/* Archived Stories tab: site-wide story counts (live + archive), self-updating */
+(function(){
+  function ol(headId){var h=document.getElementById(headId);if(!h)return null;var o=h.nextElementSibling;while(o&&o.tagName!=='OL')o=o.nextElementSibling;return o;}
+  function n(o){return o?[].slice.call(o.children).filter(function(x){return x.tagName==='LI';}).length:0;}
+  function run(){
+    var lg=ol('sec-news-genocide'),lu=ol('sec-news-un'),ag=document.getElementById('archive-genocide'),au=document.getElementById('archive-un');
+    var t=document.getElementById('as-total');if(!t)return;
+    function render(){
+      var a=n(lg),b=n(lu),c=n(ag),d=n(au);
+      t.textContent=a+b+c+d;
+      document.getElementById('as-live').textContent=a+b;
+      document.getElementById('as-live-d').textContent='Genocide '+a+' · United Nations '+b;
+      document.getElementById('as-arch').textContent=c+d;
+      document.getElementById('as-arch-d').textContent='Genocide '+c+' · United Nations '+d;
+    }
+    render();
+    if(window.MutationObserver){var mo=new MutationObserver(render);[lg,lu,ag,au].forEach(function(o){if(o)mo.observe(o,{childList:true});});}
+  }
+  if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
+})();
