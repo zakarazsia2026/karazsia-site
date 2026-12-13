@@ -769,10 +769,22 @@
       var tpl=document.getElementById('lib-contact-tpl');
       if(!allOpen&&tpl)welcome.appendChild(tpl.content.cloneNode(true));
       out.hidden=false;
+      function tagsFor(id,title){
+        var rows=document.querySelectorAll('#v-wargames .war-row'),src=null;
+        [].forEach.call(rows,function(r){
+          var v=r.querySelector('.wg-view'),h=r.querySelector('h3');
+          if((id&&v&&v.getAttribute('href')==='#'+id)||(!id&&h&&h.textContent.trim()===title))src=r.querySelector('.tags');
+        });
+        if(!src||!src.children.length)return null;
+        var ul=el('ul','tags');
+        [].forEach.call(src.children,function(li){ul.appendChild(el('li','',li.textContent));});
+        return ul;
+      }
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
         var c=el('div','lib-card'+(w.locked?' locked':''));
         var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span',w.locked?'lib-lock':'lib-lock open',w.locked?'\uD83D\uDD12 Locked':'Unlocked'));c.appendChild(top);
+        var tgs=tagsFor(w.id,w.title);if(tgs)c.appendChild(tgs);
         if(!w.locked){var op=el('a','btn lib-open','Open this wargame');op.href='#'+w.id;c.appendChild(op);grid.appendChild(c);return;}
         var row=el('div','lib-row');
         var i=el('input');i.type='text';i.placeholder='Access code';i.autocomplete='off';i.setAttribute('aria-label','Access code for '+w.title);row.appendChild(i);
@@ -794,6 +806,7 @@
       });
       var cs=el('div','lib-card lib-soon');
       var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cs.appendChild(ct);
+      var tgc=tagsFor('','The College Readiness Assessment');if(tgc)cs.appendChild(tgc);
       cs.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
       grid.appendChild(cs);
       body.appendChild(grid);
