@@ -1018,3 +1018,9 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 #v-news .src-jump button:hover{border-color:var(--accent);background:rgba(255,255,255,.06)}
 #v-news .src-jump button:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
 #v-news .src-sec{scroll-margin-top:110px;outline:none}
+
+/* Sources legend/card symbols (option J + magnifier) */
+#v-news .src-key i.sy,#v-news .src-key i.sn,#v-news .src-card b i.sy,#v-news .src-card b i.sn{background:none;border:0;width:auto;height:auto;border-radius:0;display:inline-flex;align-items:center;margin-right:0}
+#v-news .src-key i svg{width:15px;height:15px;margin-right:7px}
+#v-news .src-card b i svg{width:16px;height:16px;display:block}
+#v-news .src-key span{display:inline-flex;align-items:center}
