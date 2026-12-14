@@ -1100,3 +1100,47 @@
   }
   if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
 })();
+
+/* Awards & Honors: list view with a toggle (By year / By award level), built from #award-list so adding an <li> there updates everything */
+(function(){
+  var src=document.getElementById('award-list');if(!src)return;
+  var LAB={'1':'Outstanding Delegation Awards (1st place)','2':'Distinguished Delegation Awards (2nd place)','3':'Honorable Mention Delegation Awards (3rd place)','pp':'Position Paper Awards','od':'Outstanding Delegate Awards'};
+  var SHORT={'1':'1st','2':'2nd','3':'3rd','pp':'Paper','od':'Delegate'};
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function parse(){
+    var out=[];[].slice.call(src.children).forEach(function(li){
+      if(li.tagName!=='LI')return;var yEl=li.querySelector('.mono');if(!yEl)return;
+      var y=yEl.textContent.trim(),t=li.textContent.replace(y,'').trim(),note='',i=t.indexOf('. This');
+      if(i>0){note=t.slice(i+2);t=t.slice(0,i);}
+      var m=/^(.*?),\s*(NMUN-[A-Za-z]+|FMUN),\s*representing\s*(.*)$/.exec(t);if(!m)return;
+      var aw=m[1],tier='pp';
+      if(/Outstanding Delegation/.test(aw))tier='1';else if(/Distinguished/.test(aw))tier='2';else if(/Honorable/.test(aw))tier='3';else if(/Outstanding Delegates/.test(aw))tier='od';
+      var c=m[3].replace(/^the /,'The ');
+      out.push({y:y,aw:aw,conf:m[2],ctry:c,tier:tier,note:note});
+    });return out;
+  }
+  function bd(t){return '<span class="aw-bd aw-t'+t+'">'+SHORT[t]+'</span>';}
+  function byYear(d){
+    var yrs=[];d.forEach(function(x){if(yrs.indexOf(x.y)<0)yrs.push(x.y);});
+    return yrs.map(function(y){var it=d.filter(function(x){return x.y===y;});
+      return '<section class="aw-year"><div class="aw-yh"><b>'+esc(y)+'</b><span>'+it.length+' award'+(it.length>1?'s':'')+'</span></div><div class="aw-rows">'+
+        it.map(function(x){return '<div class="aw-row">'+bd(x.tier)+'<div class="aw-main">'+esc(x.aw)+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><div class="aw-meta">'+esc(x.conf)+' &middot; '+esc(x.ctry)+'</div></div>';}).join('')+'</div></section>';
+    }).join('');
+  }
+  function byLevel(d){
+    return ['1','2','3','pp','od'].map(function(t){var it=d.filter(function(x){return x.tier===t;});if(!it.length)return '';
+      return '<section class="aw-lvl"><div class="aw-lh"><div>'+bd(t)+'<b>'+LAB[t]+'</b></div><span>'+it.length+'</span></div><div class="aw-rows">'+
+        it.map(function(x){var paper=(t==='pp'||t==='od');
+          return '<div class="aw-row aw-row2"><b>'+esc(x.y)+'</b><span class="aw-meta">'+esc(x.conf)+'</span><span class="aw-main">'+(paper?esc(x.aw.replace(' Award',''))+' &middot; ':'')+esc(x.ctry)+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</span></div>';}).join('')+'</div></section>';
+    }).join('');
+  }
+  var wrap=document.createElement('div');wrap.className='aw-wrap';
+  wrap.innerHTML='<div class="aw-toggle" role="group" aria-label="Group awards by"><span class="aw-tl mono">Group by</span><button type="button" data-v="year" aria-pressed="true">Year</button><button type="button" data-v="level" aria-pressed="false">Award level</button></div><div class="aw-view" id="aw-view" aria-live="polite"></div>';
+  src.parentNode.insertBefore(wrap,src);src.classList.add('aw-src');
+  var view=wrap.querySelector('#aw-view'),mode='year';
+  function render(){var d=parse();view.innerHTML=mode==='year'?byYear(d):byLevel(d);
+    [].forEach.call(wrap.querySelectorAll('.aw-toggle button'),function(b){b.setAttribute('aria-pressed',b.dataset.v===mode?'true':'false');});}
+  wrap.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.aw-toggle button');if(!b)return;mode=b.dataset.v;render();});
+  render();
+  if(window.MutationObserver)new MutationObserver(render).observe(src,{childList:true});
+})();
