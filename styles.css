@@ -1097,3 +1097,11 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .wg-tabs button.active{color:#fff;border-bottom-color:var(--accent)}
 .wg-pane[hidden]{display:none}
 @media(max-width:700px){.wg-tabs button{padding:12px 12px 13px;font-size:.74rem}}
+
+.wg-doc{display:flex;gap:28px;align-items:center;margin:0 0 28px;padding:20px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.wg-doc-cover{flex:none;width:150px;border-radius:8px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.wg-doc-cover img{display:block;width:100%;height:auto}
+.wg-doc-body h3{margin:0 0 6px}
+.wg-doc-body .btn{margin:6px 10px 0 0;display:inline-block}
+.wg-pdf{display:block;width:100%;height:85vh;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff}
+@media(max-width:700px){.wg-doc{flex-direction:column;align-items:flex-start}.wg-pdf{height:70vh}}
