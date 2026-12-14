@@ -1090,3 +1090,10 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .aw-row2 .aw-meta{white-space:nowrap}
 @media(max-width:700px){.aw-row2{grid-template-columns:52px 1fr}}
 @media(min-width:1240px){.aw-row2 .aw-main small{font-size:16px}.aw-row2 .aw-main{white-space:nowrap}}
+
+/* Wargame page tabs (Briefing Video | Information) */
+.wg-tabs button{font:inherit;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:14px 18px 15px;cursor:pointer;transition:color .2s,border-color .2s}
+.wg-tabs button:hover{color:#fff}
+.wg-tabs button.active{color:#fff;border-bottom-color:var(--accent)}
+.wg-pane[hidden]{display:none}
+@media(max-width:700px){.wg-tabs button{padding:12px 12px 13px;font-size:.74rem}}

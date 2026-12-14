@@ -1144,3 +1144,12 @@
   render();
   if(window.MutationObserver)new MutationObserver(render).observe(src,{childList:true});
 })();
+
+(function(){
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.wg-tabs button');if(!b)return;
+    var box=b.closest('.page'),k=b.getAttribute('data-wgtab');
+    [].forEach.call(box.querySelectorAll('.wg-tabs button'),function(x){var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false');});
+    [].forEach.call(box.querySelectorAll('.wg-pane'),function(p){var on=p.getAttribute('data-wgpane')===k;p.hidden=!on;if(!on){var v=p.querySelector('video');if(v)v.pause();}});
+  });
+})();
