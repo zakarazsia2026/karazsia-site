@@ -1085,3 +1085,4 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .aw-lh .aw-t3,.aw-lh .aw-tod{color:#fff}
 .aw-lh .aw-tpp{color:var(--text)}
 .aw-row .aw-meta{font-size:17px;color:var(--text)}
+.aw-main small{font-size:17px}
