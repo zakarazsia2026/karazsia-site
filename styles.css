@@ -1080,3 +1080,7 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .aw-row>.aw-bd{min-width:70px;text-align:center}
 .aw-row2 .aw-main small{display:inline;margin:0 0 0 8px}
 .aw-row2 .aw-main small::before{content:"\2014\00a0"}
+.aw-lh .aw-t1{color:var(--accent-ink)}
+.aw-lh .aw-t2{color:var(--bg)}
+.aw-lh .aw-t3,.aw-lh .aw-tod{color:#fff}
+.aw-lh .aw-tpp{color:var(--text)}
