@@ -1086,3 +1086,7 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .aw-lh .aw-tpp{color:var(--text)}
 .aw-row .aw-meta{font-size:17px;color:var(--text)}
 .aw-main small{font-size:17px}
+.aw-row2{grid-template-columns:48px 132px 1fr;gap:10px}
+.aw-row2 .aw-meta{white-space:nowrap}
+@media(min-width:1240px){.aw-row2 .aw-main{white-space:nowrap}}
+@media(max-width:700px){.aw-row2{grid-template-columns:52px 1fr}}
