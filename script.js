@@ -1064,12 +1064,12 @@
     function card(){var d=document.createElement('div');d.className='ns-card';var b=document.createElement('b'),s=document.createElement('span'),e=document.createElement('em');d.appendChild(b);d.appendChild(s);d.appendChild(e);box.appendChild(d);return {b:b,s:s,e:e};}
     var c1=card(),c2=card(),c3=card();
     c1.s.textContent='Stories on this tab';c1.e.textContent='Maximum '+MAX;
-    c2.s.textContent='Published today';
+    c2.s.textContent='Added today';
     c3.s.textContent='In the archive';c3.e.textContent=archLabel;
     head.parentNode.insertBefore(box,head.nextSibling);
     function render(){
-      var l=lis(ol),t=etToday(),n=0;
-      l.forEach(function(li){var y=li.querySelector('.year'),m=y&&/^([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})/.exec(y.textContent.trim());if(m&&MON[m[1]]===t.month-1&&+m[2]===t.day&&+m[3]===t.year)n++;});
+      var l=lis(ol),t=etToday(),n=0,key=t.year+'-'+(t.month<10?'0':'')+t.month+'-'+(t.day<10?'0':'')+t.day;
+      l.concat(lis(arch)).forEach(function(li){if(li.getAttribute('data-added')===key)n++;});
       c1.b.textContent=l.length;c2.b.textContent=n;c3.b.textContent=lis(arch).length;
       c2.e.textContent=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
     }
