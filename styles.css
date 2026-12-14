@@ -1078,3 +1078,5 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
   .aw-row2 .aw-main{grid-column:1 / -1}
 }
 .aw-row>.aw-bd{min-width:70px;text-align:center}
+.aw-row2 .aw-main small{display:inline;margin:0 0 0 8px}
+.aw-row2 .aw-main small::before{content:"\2014\00a0"}
