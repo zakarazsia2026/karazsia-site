@@ -1131,7 +1131,7 @@
     return ['1','2','3','pp','od'].map(function(t){var it=d.filter(function(x){return x.tier===t;});if(!it.length)return '';
       return '<section class="aw-lvl"><div class="aw-lh"><div>'+bd(t)+'<b>'+LAB[t]+'</b></div><span>'+it.length+'</span></div><div class="aw-rows">'+
         it.map(function(x){var paper=(t==='pp'||t==='od');
-          return '<div class="aw-row aw-row2"><b>'+esc(x.y)+'</b><span class="aw-meta">'+esc(x.conf)+'</span><span class="aw-main">'+(paper?esc(x.aw.replace(' Award',''))+' &middot; ':'')+esc(x.ctry)+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</span></div>';}).join('')+'</div></section>';
+          return '<div class="aw-row aw-row2"><b>'+esc(x.y)+'</b><span class="aw-meta">'+esc(x.conf)+'</span><span class="aw-main">'+(paper?esc(x.aw.replace(' Award',''))+' &middot; ':'')+esc(x.ctry==='The UK'?'United Kingdom':x.ctry)+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</span></div>';}).join('')+'</div></section>';
     }).join('');
   }
   var wrap=document.createElement('div');wrap.className='aw-wrap';
