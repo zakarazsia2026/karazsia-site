@@ -1105,3 +1105,13 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .wg-doc-body .btn{margin:6px 10px 0 0;display:inline-block}
 .wg-pdf{display:block;width:100%;height:85vh;min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media(max-width:700px){.wg-doc{flex-direction:column;align-items:flex-start}.wg-pdf{height:70vh}}
+
+.wg-grp{margin:34px 0 14px;font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.wg-grp:first-child{margin-top:6px}
+.wg-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wg-docs .wg-doc{margin:0;gap:20px;padding:16px}
+.wg-docs .wg-doc-cover{width:116px}
+.wg-doc-body h4{font-family:var(--serif,Georgia,serif);font-size:1.15rem;line-height:1.2;margin:0 0 4px;color:#fff}
+.wg-doc-desc{font-size:.9rem;line-height:1.45;color:var(--muted);margin:6px 0 4px}
+.wg-docs .btn{padding:8px 14px;font-size:.85rem}
+@media(max-width:900px){.wg-docs{grid-template-columns:1fr}}
