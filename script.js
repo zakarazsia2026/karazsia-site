@@ -800,7 +800,7 @@
         }
         return a;
       }
-      var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials \u00b7 Two-player \u00b7 Single-player'};
+      var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials\nTwo-player \u00b7 Single-player'};
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
         if(!w.locked){
