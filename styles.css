@@ -1129,3 +1129,15 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .doc-card .muted{margin:0;font-size:.82rem}
 .doc-card p:last-child{margin:8px 0 0}
 .doc-card .btn{padding:6px 14px;font-size:.82rem;display:inline-block;margin:0 6px 0 0}
+
+.doc-unlock{margin:0 0 20px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+.doc-unlock h4{margin:0 0 4px;font-size:1.1rem;color:#fff}
+.doc-unlock .muted{margin:0 0 12px}
+.doc-unlock input{font:inherit;padding:9px 12px;min-width:240px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff}
+.doc-unlock .btn{padding:9px 18px}
+.du-err{color:#ff8a98;margin:10px 0 0;min-height:1.2em;font-size:.9rem}
+.du-open{display:none}.du-open p{margin:0}
+.doc-unlock.is-open .du-locked{display:none}.doc-unlock.is-open .du-open{display:block}
+.du-link{font:inherit;background:none;border:0;padding:0;color:#e5576b;text-decoration:underline;cursor:pointer}
+.doc-lock{margin:2px 0 0;font-size:.78rem;color:#e5576b}
+.doc-lock .lk-off{display:none}.doc-card.unl .doc-lock .lk-on{display:none}.doc-card.unl .doc-lock .lk-off{display:inline;color:#6fcf97}

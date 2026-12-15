@@ -1155,3 +1155,35 @@
 })();
 
 (function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.doc-chip');if(!b)return;var f=b.getAttribute('data-docf'),root=b.closest('.wg-pane');root.querySelectorAll('.doc-chip').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});root.querySelectorAll('.doc-card').forEach(function(c){c.hidden=!(f==='all'||(' '+c.getAttribute('data-cat')+' ').indexOf(' '+f+' ')>-1)})})})();
+
+(function(){
+  var unlocked=false;
+  var panel=function(){return document.getElementById('instr-panel')};
+  function sync(){
+    var p=panel();if(!p)return;
+    p.classList.toggle('is-open',unlocked);
+    document.querySelectorAll('.doc-card[data-lock]').forEach(function(c){c.classList.toggle('unl',unlocked)});
+    var chip=document.querySelector('.doc-chip.on');
+    var onI=chip&&chip.getAttribute('data-docf')==='i';
+    p.hidden=!(onI||p.getAttribute('data-force')==='1')||(unlocked&&!onI);
+  }
+  function showPanel(){var p=panel();if(!p)return;p.setAttribute('data-force','1');sync();p.scrollIntoView({behavior:'smooth',block:'center'});var i=document.getElementById('instr-code');if(i&&!unlocked)setTimeout(function(){i.focus()},250)}
+  fetch('/api/instructor',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){unlocked=!!d.ok;sync()}).catch(function(){});
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest&&t.closest('.doc-chip')){var p=panel();if(p)p.removeAttribute('data-force');setTimeout(sync,0);return}
+    var a=t.closest&&t.closest('.doc-card[data-lock] a');
+    if(a&&!unlocked){e.preventDefault();showPanel();return}
+    if(t.id==='instr-lock'){fetch('/api/instructor',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})}).then(function(){unlocked=false;sync()})}
+  });
+  document.addEventListener('submit',function(e){
+    if(e.target.id!=='instr-form')return;e.preventDefault();
+    var inp=document.getElementById('instr-code'),err=document.getElementById('instr-err'),v=inp.value.trim();
+    if(!v){err.textContent='Enter the instructor code.';return}
+    err.textContent='';
+    fetch('/api/instructor',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:v})})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+      .then(function(x){if(x.ok&&x.d.ok){unlocked=true;inp.value='';sync()}else{err.textContent=(x.d&&x.d.error)||'That code did not work.'}})
+      .catch(function(){err.textContent='Something went wrong. Try again.'});
+  });
+})();

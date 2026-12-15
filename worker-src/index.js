@@ -6,6 +6,7 @@ import * as logout from './api/logout.js';
 import * as unlock from './api/unlock.js';
 import * as visit from './api/visit.js';
 import * as admin from './api/admin.js';
+import * as instructor from './api/instructor.js';
 import { json, WARGAMES } from './_lib.js';
 
 const routes = {
@@ -15,6 +16,7 @@ const routes = {
   '/api/logout': { POST: logout.onRequestPost },
   '/api/unlock': { POST: unlock.onRequestPost },
   '/api/visit': { POST: visit.onRequestPost },
+  '/api/instructor': { GET: instructor.onRequestGet, POST: instructor.onRequestPost },
   '/api/admin/export': { GET: admin.onRequestGet },
   '/api/wargames-count': { GET: () => json({ count: WARGAMES.length }) },
 };
@@ -32,6 +34,17 @@ export default {
       } catch (e) {
         return json({ error: 'Something went wrong. Please try again.' }, 500);
       }
+    }
+    if (url.pathname.startsWith('/instructor-files/')) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+      if (!(await instructor.isInstructor(request, env))) {
+        return new Response('<!doctype html><meta charset="utf-8"><title>Instructor access</title><p style="font:16px system-ui;margin:3rem auto;max-width:34rem">These materials need the instructor code. <a href="/#taiwan-invasion">Go back to the Taiwan Invasion page</a> and choose "Instructors only" to enter it.</p>', { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set('Cache-Control', 'private, no-store');
+      out.headers.set('X-Robots-Tag', 'noindex');
+      return out;
     }
     return env.ASSETS.fetch(request);
   },
