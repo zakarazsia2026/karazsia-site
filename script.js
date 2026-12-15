@@ -1153,3 +1153,5 @@
     [].forEach.call(box.querySelectorAll('.wg-pane'),function(p){var on=p.getAttribute('data-wgpane')===k;p.hidden=!on;if(!on){var v=p.querySelector('video');if(v)v.pause();}});
   });
 })();
+
+(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.doc-chip');if(!b)return;var f=b.getAttribute('data-docf'),root=b.closest('.wg-pane');root.querySelectorAll('.doc-chip').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});root.querySelectorAll('.doc-card').forEach(function(c){c.hidden=!(f==='all'||(' '+c.getAttribute('data-cat')+' ').indexOf(' '+f+' ')>-1)})})})();

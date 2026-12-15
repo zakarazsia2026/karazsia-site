@@ -1115,3 +1115,17 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .wg-doc-desc{font-size:.9rem;line-height:1.45;color:var(--muted);margin:6px 0 4px}
 .wg-docs .btn{padding:8px 14px;font-size:.85rem}
 @media(max-width:900px){.wg-docs{grid-template-columns:1fr}}
+
+.doc-filter{margin:6px 0 22px}
+.doc-chip{font:inherit;font-size:.85rem;color:inherit;background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 16px;margin:0 8px 8px 0;cursor:pointer}
+.doc-chip:hover{border-color:rgba(255,255,255,.4)}
+.doc-chip.on{background:#c8202f;border-color:#c8202f;color:#fff}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.doc-card{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.doc-card[hidden]{display:none}
+.doc-cover{display:block;border-radius:6px;overflow:hidden;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.doc-cover img{display:block;width:100%;height:auto}
+.doc-card h4{margin:0;font-size:1.05rem;line-height:1.25;color:#fff}
+.doc-card .muted{margin:0;font-size:.82rem}
+.doc-card p:last-child{margin:8px 0 0}
+.doc-card .btn{padding:6px 14px;font-size:.82rem;display:inline-block;margin:0 6px 0 0}
