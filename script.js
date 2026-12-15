@@ -780,16 +780,36 @@
         [].forEach.call(src.children,function(li){ul.appendChild(el('li','',li.textContent));});
         return ul;
       }
+      function kwLine(id,title){var u=tagsFor(id,title);if(!u)return null;var t=[].map.call(u.children,function(li){return li.textContent}).join(' \u00b7 ');return el('p','lp-kw',t);}
+      function art(id,title,soon){
+        var a=el('div','lp-art'+(soon?' soon':''));
+        if(id==='taiwan-invasion')a.style.backgroundImage="url('assets/taiwan-maps-cover.jpg?v=5')",a.classList.add('has-img');
+        else a.appendChild(el('span','lp-mark',title.replace(/^(The|A)\s+/,'').charAt(0)));
+        return a;
+      }
+      var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials \u00b7 Two-player \u00b7 Single-player'};
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
-        var c=el('div','lib-card'+(w.locked?' locked':''));
-        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span',w.locked?'lib-lock':'lib-lock open',w.locked?'\uD83D\uDD12 Locked':'Unlocked'));c.appendChild(top);
-        var tgs=tagsFor(w.id,w.title);if(tgs)c.appendChild(tgs);
-        if(!w.locked){var op=el('a','btn lib-open','Open this wargame');op.href='#'+w.id;c.appendChild(op);grid.appendChild(c);return;}
+        if(!w.locked){
+          var c=el('a','lib-card lib-poster');c.href='#'+w.id;c.setAttribute('aria-label','Open '+w.title);
+          c.appendChild(art(w.id,w.title));
+          var bd=el('div','lp-body');
+          var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock open','Unlocked'));bd.appendChild(top);
+          var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
+          bd.appendChild(el('p','lp-tabs',TABS[w.id]||'Briefing video \u00b7 Briefing materials'));
+          bd.appendChild(el('span','lp-go','Open \u2192'));
+          c.appendChild(bd);grid.appendChild(c);return;
+        }
+        var c=el('div','lib-card lib-poster locked');
+        c.appendChild(art(w.id,w.title));
+        var bd=el('div','lp-body');
+        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock','\uD83D\uDD12 Locked'));bd.appendChild(top);
+        var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
+        c.appendChild(bd);
         var row=el('div','lib-row');
         var i=el('input');i.type='text';i.placeholder='Access code';i.autocomplete='off';i.setAttribute('aria-label','Access code for '+w.title);row.appendChild(i);
-        var bt=el('button','btn','Unlock');bt.type='button';row.appendChild(bt);c.appendChild(row);
-        var um=el('p','lib-err');um.setAttribute('role','alert');c.appendChild(um);
+        var bt=el('button','btn','Unlock');bt.type='button';row.appendChild(bt);bd.appendChild(row);
+        var um=el('p','lib-err');um.setAttribute('role','alert');bd.appendChild(um);
         function go(){
           if(!i.value.trim()){um.textContent='Please enter an access code.';return;}
           bt.disabled=true;um.textContent='';
@@ -801,14 +821,16 @@
         }
         bt.addEventListener('click',go);
         i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
-        c.appendChild(el('p','lib-note','Enter the access code your instructor gives you for this wargame.'));
+        bd.appendChild(el('p','lib-note','Enter the access code your instructor gives you for this wargame.'));
         grid.appendChild(c);
       });
-      var cs=el('div','lib-card lib-soon');
-      var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cs.appendChild(ct);
-      var tgc=tagsFor('','The College Readiness Assessment');if(tgc)cs.appendChild(tgc);
-      cs.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
-      grid.appendChild(cs);
+      var cs=el('div','lib-card lib-poster lib-soon');
+      cs.appendChild(art('','The College Readiness Assessment',true));
+      var cb=el('div','lp-body');
+      var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cb.appendChild(ct);
+      var kwc=kwLine('','The College Readiness Assessment');if(kwc)cb.appendChild(kwc);
+      cb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
+      cs.appendChild(cb);grid.appendChild(cs);
       body.appendChild(grid);
     }).catch(function(){welcome.textContent='The student library is unavailable right now. Please try again later.';});
   }

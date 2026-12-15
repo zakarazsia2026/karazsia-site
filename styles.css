@@ -1141,3 +1141,16 @@ a.fa-ph:hover,a.fa-ph:focus-visible{box-shadow:0 0 0 4px rgba(255,107,115,.25);t
 .du-link{font:inherit;background:none;border:0;padding:0;color:#e5576b;text-decoration:underline;cursor:pointer}
 .doc-lock{margin:2px 0 0;font-size:.78rem;color:#e5576b}
 .doc-lock .lk-off{display:none}.doc-card.unl .doc-lock .lk-on{display:none}.doc-card.unl .doc-lock .lk-off{display:inline;color:#6fcf97}
+
+/* Wargame library: poster cards */
+.lib-card.lib-poster{padding:0;overflow:hidden;display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-color:rgba(255,255,255,.35);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.lp-art{position:relative;height:128px;background:linear-gradient(135deg,#1b3a7a,#0a1f44);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.lp-art.has-img{background-size:cover;background-position:center top}
+.lp-art.soon{background:repeating-linear-gradient(45deg,#12295a 0 12px,#0f2350 12px 24px)}
+.lp-mark{font:700 4.5rem/1 var(--serif);color:rgba(255,255,255,.22)}
+.lp-body{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
+.lp-kw{margin:10px 0 0;font-size:.85rem;line-height:1.45;color:var(--muted)}
+.lp-tabs{margin:12px 0 0;font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-t)}
+.lp-go{margin-top:auto;padding-top:14px;font:600 .95rem var(--sans);color:#fff}
+.lib-poster .lib-row{margin-top:14px}
