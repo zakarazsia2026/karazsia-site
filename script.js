@@ -807,7 +807,7 @@
           var c=el('a','lib-card lib-poster');c.href='#'+w.id;c.setAttribute('aria-label','Open '+w.title);
           c.appendChild(art(w.id,w.title));
           var bd=el('div','lp-body');
-          var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock open','Unlocked'));bd.appendChild(top);
+          var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(w.id==='taiwan-invasion'?el('span','lib-lock open','Unlocked'):el('span','lib-lock lib-soon','Coming soon'));bd.appendChild(top);
           var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
           bd.appendChild(el('p','lp-tabs',TABS[w.id]||'Briefing video \u00b7 Briefing materials'));
           bd.appendChild(el('span','lp-go','Open \u2192'));
@@ -816,7 +816,7 @@
         var c=el('div','lib-card lib-poster locked');
         c.appendChild(art(w.id,w.title));
         var bd=el('div','lp-body');
-        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock','\uD83D\uDD12 Locked'));bd.appendChild(top);
+        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(w.id==='taiwan-invasion'?el('span','lib-lock','\uD83D\uDD12 Locked'):el('span','lib-lock lib-soon','Coming soon'));bd.appendChild(top);
         var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
         c.appendChild(bd);
         var row=el('div','lib-row');
