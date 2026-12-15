@@ -1157,4 +1157,4 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 
 .lp-mark.word{font:700 2.6rem/1 var(--serif);letter-spacing:.04em;color:rgba(255,255,255,.3);text-align:center}
 .lp-mark.icon{display:flex;color:rgba(255,255,255,.3)}
-.lp-mark.icon svg{display:block;height:96px;width:auto}
+.lp-mark.icon svg{display:block;height:96px;width:auto;max-width:90%}

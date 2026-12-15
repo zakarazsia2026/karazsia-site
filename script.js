@@ -786,8 +786,9 @@
         var a=el('div','lp-art'+(soon?' soon':''));
         if(id==='taiwan-invasion')a.style.backgroundImage="url('assets/taiwan-maps-cover.jpg?v=5')",a.classList.add('has-img');
         else{
-          var W={maro:'MARO',cyberwar:'ZERO DAY',counterinsurgency:'COIN'};
+          var W={maro:'MARO',cyberwar:'ZERO DAY'};
           var ICON={
+            counterinsurgency:'<svg viewBox="0 0 96 64" width="150" height="100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(48 32) rotate(0) scale(1.15)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g><g transform="translate(19 40) rotate(-14) scale(0.9)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g><g transform="translate(77 40) rotate(14) scale(0.9)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g></svg>',
             countdown:'<svg viewBox="0 0 48 120" width="40" height="100" aria-hidden="true"><path d="M24 2c4 9 7 20 7 34v58H17V36C17 22 20 11 24 2z" fill="currentColor"/><path d="M17 82L5 108v8l12-6zM31 82l12 26v8l-12-6z" fill="currentColor"/><rect x="17" y="40" width="14" height="4" fill="#0a1f44"/><rect x="17" y="50" width="14" height="4" fill="#0a1f44"/><path d="M20 96h8l-2 16h-4z" fill="currentColor" opacity=".6"/></svg>',
             college:'<svg viewBox="0 0 96 80" width="104" height="86" aria-hidden="true"><path d="M48 8L4 28l44 20 44-20z" fill="currentColor"/><path d="M22 42v18c0 7 12 14 26 14s26-7 26-14V42L48 54z" fill="currentColor" opacity=".8"/><path d="M86 31v26" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="86" cy="60" r="4" fill="currentColor"/></svg>'};
           var key=w2key(id,soon);
