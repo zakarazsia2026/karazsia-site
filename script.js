@@ -781,10 +781,20 @@
         return ul;
       }
       function kwLine(id,title){var u=tagsFor(id,title);if(!u)return null;var t=[].map.call(u.children,function(li){return li.textContent}).join(' \u00b7 ');return el('p','lp-kw',t);}
+      function w2key(id,soon){return soon?'college':id}
       function art(id,title,soon){
         var a=el('div','lp-art'+(soon?' soon':''));
         if(id==='taiwan-invasion')a.style.backgroundImage="url('assets/taiwan-maps-cover.jpg?v=5')",a.classList.add('has-img');
-        else a.appendChild(el('span','lp-mark',title.replace(/^(The|A)\s+/,'').charAt(0)));
+        else{
+          var W={maro:'MARO',cyberwar:'ZERO DAY',counterinsurgency:'COIN'};
+          var ICON={
+            countdown:'<svg viewBox="0 0 48 120" width="40" height="100" aria-hidden="true"><path d="M24 2c4 9 7 20 7 34v58H17V36C17 22 20 11 24 2z" fill="currentColor"/><path d="M17 82L5 108v8l12-6zM31 82l12 26v8l-12-6z" fill="currentColor"/><rect x="17" y="40" width="14" height="4" fill="#0a1f44"/><rect x="17" y="50" width="14" height="4" fill="#0a1f44"/><path d="M20 96h8l-2 16h-4z" fill="currentColor" opacity=".6"/></svg>',
+            college:'<svg viewBox="0 0 96 80" width="104" height="86" aria-hidden="true"><path d="M48 8L4 28l44 20 44-20z" fill="currentColor"/><path d="M22 42v18c0 7 12 14 26 14s26-7 26-14V42L48 54z" fill="currentColor" opacity=".8"/><path d="M86 31v26" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="86" cy="60" r="4" fill="currentColor"/></svg>'};
+          var key=w2key(id,soon);
+          if(W[id]){a.appendChild(el('span','lp-mark word',W[id]));}
+          else if(ICON[key]){var sp=el('span','lp-mark icon');sp.innerHTML=ICON[key];a.appendChild(sp);}
+          else a.appendChild(el('span','lp-mark',title.replace(/^(The|A)\\s+/,'').charAt(0)));
+        }
         return a;
       }
       var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials \u00b7 Two-player \u00b7 Single-player'};
