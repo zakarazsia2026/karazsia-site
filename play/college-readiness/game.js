@@ -13,7 +13,7 @@ function turnEvents(t){
   return [];
 }
 function evCard(e,fresh,n,tot){
-  return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
+  return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><div class="evtop"><i class="vlogo" aria-hidden="true"></i><span>Blazer event card</span></div><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
 }
 /* Each drawn event carries its own written response. Runs saved by the previous version kept one response per turn: move it onto the last draw. */
 function migrate(t){
@@ -195,10 +195,29 @@ function viewPlan(){
   h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
+var JP_PREV=0;
+function journey(r,i){
+  var n=paceOf(r).terms.length,to=Math.min(100,Math.round(i/(4*n)*100)),L=['Freshman','Sophomore','Junior','Senior','Blazer Forever!'];
+  var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="Journey: turn '+(i+1)+' of '+r.rounds.length+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
+  L.forEach(function(x,k){var pos=k*25;h+='<div class="jp-s'+(to>=pos?' on':'')+(k===4?' g':'')+'" style="left:'+pos+'%"></div><div class="jp-l'+(k===4?' g':'')+'" style="left:'+pos+'%">'+x+'</div>';});
+  return h+'<div class="jp-m" style="left:'+JP_PREV+'%"></div></div>';
+}
+function animJourney(){
+  var j=app.querySelector('.jp');if(!j)return;var to=+j.dataset.to,f=j.querySelector('.jp-f'),m=j.querySelector('.jp-m');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){f.style.transition=m.style.transition='none';}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.width=to+'%';m.style.left=to+'%';JP_PREV=to;});});
+}
+function impactStrip(d,e){
+  var col={Positive:'good',Negative:'bad',Mixed:'mixed',Neutral:'neu'}[e.type]||'neu',w={Positive:85,Negative:85,Mixed:55,Neutral:35}[e.type]||35;
+  var rc=d.reconsider||{},ks=['goal','strategy','tactics','tasks'].filter(function(k){return rc[k];});
+  var lab={Positive:'Good news for your plan',Negative:'A setback for your plan',Mixed:'Mixed news for your plan',Neutral:'A decision for your plan'}[e.type]||'Impact';
+  return '<div class="impact"><div class="imp-h">'+lab+'</div><div class="imp-bar"><i class="'+col+'" style="--w:'+w+'%"></i></div><div class="imp-chips">'+(ks.length?ks.map(function(k,x){return '<span style="animation-delay:'+(.9+x*.18)+'s">Reconsidered: '+k+'</span>';}).join(''):'<span style="animation-delay:.9s">Plan stays the course</span>')+'</div></div>';
+}
 function viewRound(){
   var r=S.run,i=r.round,t=r.rounds[i],h='';
   var ti=turnInfo(r,i);
-  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+'</p><h1>'+ti.label+'</h1>';
+  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+'</p><h1>'+ti.label+'</h1>'+journey(r,i);
   h+='<div class="card"><h2>1. State your plan for the '+ti.span+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.span+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
   migrate(t);
   var ds=t.draws||[],legacy=!ds.length&&t.roll1&&t.roll2,last=ds.length?ds[ds.length-1]:null;
@@ -216,6 +235,7 @@ function viewRound(){
       return c;
     }).join('');
     S.fresh=false;
+    if(lastDone&&last&&evOf(last))h+=impactStrip(last,evOf(last));
     if(lastDone){
       h+='<p class="muted" style="margin-top:16px">'+(left>0?'You may roll again to <b>add another event</b> to this turn. Nothing is replaced: your earlier events and responses stay, and you must respond to the new event before you can go on. The new event could be good, bad, or neutral. You can roll again '+left+' more time'+(left===1?'':'s')+' this turn.':'You have used all '+MAXRE+' re-rolls this turn.')+'</p><div class="row">'+(left>0?'<button class="btn ghost" data-act="reroll" type="button">Roll again to add an event ('+left+' of '+MAXRE+' left)</button>':'')+'</div>';
     }
@@ -541,6 +561,7 @@ function render(keep){
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
   app.innerHTML=h;
   window.scrollTo(0,keep?y0:0);
+  animJourney();
   sendH();if(!keep)tell({kzcr:'top'});
 }
 function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
@@ -578,7 +599,7 @@ function shuffleThen(after){
   var box=document.getElementById('drawarea');
   if(!box){after();return;}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.innerHTML='<div class="shuffle" aria-live="polite"><span class="sh-l">Drawing\u2026</span><b class="sh-c"></b></div>';
+  box.innerHTML='<div class="shuffle" aria-live="polite"><div class="cardback"><i class="vlogo big"></i></div><span class="sh-l">Drawing\u2026</span><b class="sh-c"></b></div>';
   var el=box.querySelector('.sh-c'),n=0;
   var tm=setInterval(function(){
     el.textContent=DECK[randInt(DECK.length)].name;n++;
