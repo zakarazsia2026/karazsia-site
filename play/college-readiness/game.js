@@ -43,7 +43,25 @@ var PACES={
  year:{name:'Every academic year',short:'Academic years',terms:[''],span:['year'],desc:'Each turn is one full academic year. Five turns, one for each year. This is the original pace of the paper wargame.'}
 };
 function paceOf(r){return PACES[(r&&r.pace)||'year']||PACES.year;}
-function turnInfo(r,i){var p=paceOf(r),n=p.terms.length,y=Math.floor(i/n),k=i%n;return {year:y,label:p.terms[k]?SHORT[y]+' \u2014 '+p.terms[k]:YEARS[y],span:p.span[k],term:k};}
+var SEMS=['Fall','Spring','Summer'];
+/* The term a turn covers, counted from the semester and year the student began. */
+function termAt(r,i){
+  var st=r&&r.start;if(!st||!st.sem||!st.year)return null;
+  var sem=st.sem,yr=+st.year,sum=(r.pace!=='semester'),n;
+  if(!sum&&sem==='Summer')sem='Fall';
+  var step=function(){if(sem==='Fall'){sem='Spring';yr++;}else if(sem==='Spring'){if(sum)sem='Summer';else sem='Fall';}else{sem='Fall';}};
+  if(r.pace==='year'){var y0=(st.sem==='Spring')?yr-1:yr;return {sem:'',year:y0+i,text:(y0+i)+'\u2013'+(y0+i+1)};}
+  for(n=0;n<i;n++)step();
+  return {sem:sem,year:yr,text:sem+' '+yr};
+}
+function turnInfo(r,i){
+  var p=paceOf(r),n=p.terms.length,y=Math.floor(i/n),k=i%n,t=termAt(r,i);
+  if(t){
+    if(r.pace==='year')return {year:y,label:t.text+' academic year ('+SHORT[y]+')',span:'year',term:k};
+    return {year:y,label:t.text+' ('+SHORT[y]+')',span:t.sem==='Summer'?'summer':'semester',term:k};
+  }
+  return {year:y,label:p.terms[k]?SHORT[y]+' \u2014 '+p.terms[k]:YEARS[y],span:p.span[k],term:k};
+}
 var LEVELS=[
  {k:'goals',n:'Goal',pl:'Goals',q:'What do I want to achieve?',t:'3–5 years',rows:2},
  {k:'strategies',n:'Strategy',pl:'Strategies',q:'How will I approach getting there, broadly speaking?',t:'1–2 years',rows:2},
@@ -162,9 +180,17 @@ function viewPace(){
   h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Back</button></div>';
   return h;
 }
+function startNote(r){
+  var st=r.start||{};
+  if(!st.year)return 'Choose the semester and year you started. Your turns will run from there.';
+  var t0=termAt(r,0),lab=turnInfo(r,0).label;
+  return 'Your first turn will be '+lab+'.'+((r.pace==='semester'&&st.sem==='Summer')?' Summers are skipped at this pace, so you begin with the fall that follows.':'');
+}
 function viewPlan(){
   var r=S.run;
   var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead"><b>Pace: '+esc(paceOf(r).name)+'.</b> Think of this as your plan for going into your freshman year of college. Fill in each level. Be specific at the lower levels: tasks are exact actions you could do in a few weeks.</p>'+sampleBox();
+  var st=r.start||{};
+  h+='<div class="card"><h2>When did you begin college?</h2><label class="f" for="stsem">Semester/Year Began <span class="hint">(Example: Fall 2020)</span></label><div class="row" style="gap:12px;align-items:center"><select id="stsem" data-start="sem" aria-label="Semester began">'+SEMS.map(function(x){return '<option'+((st.sem||'Fall')===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select id="styr" data-start="year" aria-label="Year began"><option value="">Year</option>'+(function(){var o='';for(var y=1950;y<=2050;y++)o+='<option'+(+st.year===y?' selected':'')+'>'+y+'</option>';return o;})()+'</select></div><p class="hint" id="stnote" style="margin-top:8px">'+startNote(r)+'</p></div>';
   h+='<div class="card">'+planEditor(r.plan)+'</div>';
   h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
@@ -235,7 +261,7 @@ function diffHtml(a,b){
   return out.length?'<p class="diff"><b>Plan changes:</b><br>'+out.join('<br>')+'</p>':'<p class="diff">No changes to the written plan this year.</p>';
 }
 function viewSummary(r,fromHistory){
-  var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'. Use the print button to save this summary as a PDF.</p>';
+  var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Use the print button to save this summary as a PDF.</p>';
   h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="print" type="button">Print or save as PDF</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
@@ -273,7 +299,7 @@ function render(keep){
 function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){
   var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
-  return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),originalPlan:null,rounds:rounds,hotwash:{}};
+  return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),start:{sem:'Fall',year:''},originalPlan:null,rounds:rounds,hotwash:{}};
 }
 function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||'';}
 
@@ -285,7 +311,15 @@ app.addEventListener('input',function(e){
   else if(t.dataset.hw){r.hotwash=r.hotwash||{};r.hotwash[t.dataset.hw]=t.value;queueSave();}
 });
 app.addEventListener('change',function(e){
-  var t=e.target,r=S.run;if(!r||!t.dataset.rc)return;
+  var t=e.target,r=S.run;
+  if(r&&t.dataset.start){
+    r.start=r.start||{sem:'Fall',year:''};r.start[t.dataset.start]=t.value;
+    var sm=document.getElementById('stsem');if(sm&&!r.start.sem)r.start.sem=sm.value;
+    var nt=document.getElementById('stnote');if(nt)nt.textContent=startNote(r);
+    var pb=app.querySelector('[data-act=planDone]');if(pb&&r.start.year)pb.textContent='Start \u2014 '+turnInfo(r,0).label;
+    setErr('');queueSave();return;
+  }
+  if(!r||!t.dataset.rc)return;
   var rt=respOf(r.rounds[r.round]);var rc=rt.reconsider=rt.reconsider||{};
   rc[t.dataset.rc]=t.checked;
   if(t.dataset.rc==='none'&&t.checked){['goal','strategy','tactics','tasks'].forEach(function(k){rc[k]=false;});}
@@ -322,6 +356,7 @@ app.addEventListener('click',function(e){
   else if(act==='resume'){S.view=viewForRun(S.run);render();}
   else if(act==='home'){flush().then(function(){S.view='home';render();});}
   else if(act==='planDone'){
+    if(!r.start||!r.start.sem||!r.start.year){setErr('Please choose the semester and year you began college.');return;}
     var cp=clean(r.plan);
     if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
     r.originalPlan=clonePlan(cp);r.rounds[0].planBefore=clonePlan(cp);
