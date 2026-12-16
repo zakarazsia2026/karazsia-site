@@ -2,45 +2,29 @@
 (function(){
 'use strict';
 var GAME='college-readiness';
-var CATS={1:'Academic',2:'Financial',3:'Health and Wellbeing',4:'Family and Personal',5:'Campus and Social',6:'Career and Opportunities'};
-var EV={
-11:['Fail or barely pass a required prerequisite course','Negative','You must retake the course next semester; every downstream task that assumed you’d finished it gets pushed back one round.'],
-12:['Your major is cut, frozen, or restructured','Negative','You must select a new major/concentration or petition for an exception; some earned credits may not transfer, costing you time.'],
-13:['You are placed on academic probation','Negative','You must reduce your course load and add a tutoring/advising tactic, slowing your degree timeline.'],
-14:['A required course is cancelled or fills up before you can register','Negative','You must substitute a different course or wait a semester, delaying at least one task.'],
-15:['You discover a genuine passion for a new field mid-semester','Mixed','You may add a minor or second major, but it requires extra credits/tasks and possibly an extra semester.'],
-16:['A professor invites you to join their research project','Positive','Add a research/publication tactic to your resume; gain an advantage on any future task involving faculty recommendations.'],
-21:['Tuition or fees increase unexpectedly','Negative','You must find additional income or aid. Add a tactic (job, loan, budgeting) or cut a discretionary one.'],
-22:['You lose a scholarship due to a GPA dip','Negative','You must replace that funding through work or loans, competing with time for other tactics.'],
-23:['You receive an unexpected scholarship or grant','Positive','Time you would have spent working is freed up — reinvest it into a tactic like research or an internship search.'],
-24:['A financial aid paperwork error delays your disbursement','Negative','You face a short-term cash crunch and must find bridge funds or delay a task (books, housing deposit).'],
-25:['Your family can no longer help with expenses','Negative','You must increase work hours, reducing time available for other tactics, including studying.'],
-26:['An unexpected expense hits (car repair, medical bill, etc.)','Negative','You must divert savings or pick up extra shifts, delaying a planned task.'],
-31:['You experience a mental health crisis','Negative','You must scale back your course load and add a self-care/counseling tactic; some tasks slip a semester.'],
-32:['You are sidelined by an injury or illness','Negative','You miss significant class time and must request extensions; reduce your task list for the round.'],
-33:['You are diagnosed with a chronic health condition','Mixed','You need accommodations and a restructured schedule, but once in place, your plan can stabilize going forward.'],
-34:['You burn out after overcommitting','Negative','You must cut at least one extracurricular or tactic to protect your GPA and wellbeing.'],
-35:['You successfully manage a health challenge and regain capacity','Positive','You can add back a tactic you previously had to drop.'],
-36:['A family member’s health crisis requires you to help care for them','Negative','You must reduce your hours on campus or shift to more remote/flexible tactics.'],
-41:['A family emergency requires you to travel unexpectedly','Negative','You miss a week or more of classes and must negotiate makeup work, delaying a task.'],
-42:['You go through a difficult breakup','Negative','Your focus and energy dip for a round — decide whether a tactic/task needs to pause.'],
-43:['You start a serious new relationship','Mixed','It’s a source of support, but it also competes for your time; decide which tactic/task gets less attention.'],
-44:['A roommate or housing conflict forces you to move','Negative','You lose time and money to the move, disrupting your routine for a round.'],
-45:['You become a caregiver for a sibling or parent','Negative','You must significantly reduce your course load or campus involvement.'],
-46:['Your family unexpectedly steps up to help you financially or emotionally','Positive','You gain back time or money you can reinvest in a tactic or task.'],
-51:['You are elected or selected for a leadership role in a student org','Mixed','Great for your resume, but it costs meaningful time. Decide what you give up to take it.'],
-52:['You have a serious conflict with a professor or advisor','Negative','You must find a new mentor or advisor, delaying any research- or recommendation-dependent tasks.'],
-53:['A campus disruption (weather closure, protest, safety incident) shuts things down','Negative','You lose class time and must adjust your task timeline.'],
-54:['You’re invited into a prestigious campus program (Honors, living-learning community, etc.)','Mixed','A great opportunity, but it adds requirements and a real time commitment.'],
-55:['A social media controversy or public conflict affects your campus reputation','Negative','You must spend time and energy managing the fallout, which may cost you an opportunity you were counting on.'],
-56:['You form a strong mentoring relationship with a faculty member','Positive','This unlocks a research or networking opportunity — add it as a new tactic and decide what to do.'],
-61:['An internship or job offer arrives earlier than planned','Mixed','A great opportunity, but it conflicts with your current course schedule — you must decide what to rearrange.'],
-62:['A lucrative job offer tempts you to leave school early','Mixed','You must weigh short-term gain against your long-term goal — does this change your goal, or adjust your timeline?'],
-63:['A networking event leads to an unexpected industry connection','Positive','Add a new tactic built around this relationship (informational interview, referral, mentorship).'],
-64:['You receive a competing offer/opportunity in a totally different field','Mixed','This may force you to reconsider not just your tactics, but your strategy or even your goal.'],
-65:['A promised internship or job offer falls through due to a hiring freeze','Negative','You lose the resume line you were counting on and must rework your career strategy or find an alternative opportunity.'],
-66:['A recession or major industry disruption reshapes the job market in your field','Negative','You must reconsider your strategy. Which tactics still work, and which are now dead ends?']
-};
+var DECK=window.KZCR_DECK||[];
+var MAXRE=3;
+var LEGACY={};
+DECK.forEach(function(c){c.events.forEach(function(e){if(e[3])LEGACY[e[3]]={cat:c.name,type:e[0],text:e[1],cons:e[2]};});});
+function evOf(d){var c=DECK.filter(function(x){return x.id===d.c;})[0];if(!c||!c.events[d.i])return null;var e=c.events[d.i];return {cat:c.name,type:e[0],text:e[1],cons:e[2]};}
+function turnEvents(t){
+  if(t.draws&&t.draws.length)return t.draws.map(evOf).filter(Boolean);
+  if(t.roll1&&t.roll2){var l=LEGACY[''+t.roll1+t.roll2];return l?[l]:[];}
+  return [];
+}
+function evCard(e,fresh,n,tot){
+  return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
+}
+function turnAccepted(t){return !!(t.accepted||(!(t.draws&&t.draws.length)&&t.roll1&&t.roll2));}
+function randInt(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
+function seenKeys(r){var m={};r.rounds.forEach(function(t){(t.draws||[]).forEach(function(d){m[d.c+'-'+d.i]=1;});});return m;}
+/* One random category, then one random event inside it. Events already drawn earlier in this game are skipped. */
+function drawEvent(r){
+  var seen=seenKeys(r),cat=DECK[randInt(DECK.length)],pool=[],i;
+  cat.events.forEach(function(e,k){if(!seen[cat.id+'-'+k])pool.push(k);});
+  if(!pool.length)for(i=0;i<cat.events.length;i++)pool.push(i);
+  return {c:cat.id,i:pool[randInt(pool.length)]};
+}
 var YEARS=['Freshman Year','Sophomore Year','Junior Year','Senior Year','Senior Year #2'];
 var SHORT=['Freshman','Sophomore','Junior','Senior','Senior #2'];
 var PACES={
@@ -76,7 +60,6 @@ function emptyPlan(){var p={};LEVELS.forEach(function(l){p[l.k]=[];for(var i=0;i
 function clean(plan){var p={};LEVELS.forEach(function(l){p[l.k]=(plan[l.k]||[]).map(function(x){return String(x).trim();}).filter(Boolean);});return p;}
 function clonePlan(plan){return JSON.parse(JSON.stringify(plan));}
 function fmtDate(iso){try{return new Date(iso).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});}catch(e){return '';}}
-function roll(){var a=new Uint32Array(1),lim=4294967292;do{crypto.getRandomValues(a);}while(a[0]>=lim);return (a[0]%6)+1;}
 
 /* ---------- storage (account in production; this browser only in the preview) ---------- */
 var Store={
@@ -176,28 +159,30 @@ function viewPlan(){
   h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
-function die(v,cls){
-  var pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
-  var c='';for(var i=0;i<9;i++)c+='<i class="'+(pips.indexOf(i)>-1?'p':'')+'"></i>';
-  return '<div class="die'+(v?'':' empty')+(cls?' '+cls:'')+'" aria-hidden="true">'+(v?c:'')+'</div>';
-}
 function viewRound(){
   var r=S.run,i=r.round,t=r.rounds[i],h='';
   var ti=turnInfo(r,i);
   h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+'</p><h1>'+ti.label+'</h1>';
   h+='<div class="card"><h2>1. State your plan for the '+ti.span+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.span+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
-  var rolled1=t.roll1,rolled2=t.roll2;
-  h+='<div class="card"><h2>2. Roll the dice</h2><p class="muted">Roll the first die for the category, then the second for the specific event. Your rolls are saved the moment you make them.</p><div class="dice"><div class="dieBox"><div class="lab">Roll 1: Category</div><div id="d1">'+die(rolled1)+'</div><button class="btn" id="b1" data-act="roll1" type="button"'+(rolled1?' disabled':'')+'>'+(rolled1?esc(CATS[rolled1]):'Roll the die')+'</button></div><div class="dieBox"><div class="lab">Roll 2: Event</div><div id="d2">'+die(rolled2)+'</div><button class="btn" id="b2" data-act="roll2" type="button"'+((!rolled1||rolled2)?' disabled':'')+'>'+(rolled2?'Event '+rolled2:'Roll the die')+'</button></div>'+((rolled1&&rolled2)?'<div class="dieBox"><div class="lab">Event code</div><div class="code">'+rolled1+rolled2+'</div></div>':'')+'</div>';
-  if(rolled1&&rolled2){
-    var e=EV[rolled1*10+rolled2];
-    h+='<div class="ev '+e[1]+'"><span class="badge '+e[1]+'">'+e[1]+'</span><p class="muted" style="margin:8px 0 0">'+esc(CATS[rolled1])+'</p><h3>'+esc(e[0])+'</h3><p class="cons"><b>Consequence:</b> '+esc(e[2])+'</p></div>';
+  var evs=turnEvents(t),cur=evs.length>0,acc=turnAccepted(t),used=Math.max(0,(t.draws||[]).length-1),left=MAXRE-used;
+  h+='<div class="card"><h2>2. Draw your event'+(evs.length>1?'s':'')+'</h2><div id="drawarea">';
+  if(!cur){
+    h+='<p class="muted">The game picks a category at random, then an event inside it. It could be good news, bad news, or something neutral that calls for a decision. Your draw is saved the moment you make it.</p><div class="row"><button class="btn" data-act="draw" type="button">Draw an event</button></div>';
+  } else {
+    h+=evs.map(function(e,k){return evCard(e,S.fresh&&k===evs.length-1,k+1,evs.length);}).join('');
+    S.fresh=false;
+    if(!acc){
+      h+='<p class="muted" style="margin-top:16px">You may roll again to <b>add another event</b> to this turn. Nothing is replaced: every event you draw stays, and you will respond to all of them together. A new event could be good, bad, or neutral. You can roll again up to '+MAXRE+' times per turn.</p><div class="row"><button class="btn" data-act="accept" type="button">Done drawing: respond to '+(evs.length>1?'these '+evs.length+' events':'this event')+'</button><button class="btn ghost" data-act="reroll" type="button"'+(left<=0?' disabled':'')+'>Roll again to add an event ('+left+' of '+MAXRE+' left)</button></div>'+(left<=0?'<p class="hint" style="margin-top:8px">You have used all '+MAXRE+' re-rolls this turn.</p>':'');
+    } else if(used>0){
+      h+='<p class="hint" style="margin-top:12px">You rolled again '+used+' time'+(used===1?'':'s')+' this turn, so you are responding to '+evs.length+' events.</p>';
+    }
   }
-  h+='</div>';
-  if(rolled1&&rolled2){
+  h+='</div></div>';
+  if(cur&&acc){
     var rc=t.reconsider||{};
     h+='<div class="card"><h2>3. Turn sheet</h2>';
-    h+='<label class="f" for="imp">Will this event affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(t.impact||'')+'</textarea>';
-    h+='<label class="f">This event forces me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rc[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
+    h+='<label class="f" for="imp">Will '+(evs.length>1?'these events':'this event')+' affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(t.impact||'')+'</textarea>';
+    h+='<label class="f">'+(evs.length>1?'These events force':'This event forces')+' me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rc[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
     h+='<label class="f" for="chg">Write down what you are adjusting or changing because of the event.</label><textarea id="chg" data-f="change" maxlength="1500">'+esc(t.change||'')+'</textarea></div>';
     h+='<div class="card"><h2>4. Update your plan</h2><p class="muted">Make the changes you just described in your goals, strategy, tactics, and tasks. Leave things alone if nothing needs to change.</p>'+planEditor(r.plan)+'</div>';
     h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+(i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash')+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
@@ -229,10 +214,9 @@ function viewSummary(r,fromHistory){
   h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="print" type="button">Print or save as PDF</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
-    if(!t||!t.roll1||!t.roll2)return '';
-    var e=EV[t.roll1*10+t.roll2];
+    var es=t?turnEvents(t):[];if(!es.length)return '';
     var rc=t.reconsider||{},list=[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None']].filter(function(c){return rc[c[0]];}).map(function(c){return c[1];});
-    return '<div class="sumRound"><h3>'+turnInfo(r,i).label+' <span class="badge '+e[1]+'">'+e[1]+'</span></h3><p><b>Event '+t.roll1+t.roll2+' ('+esc(CATS[t.roll1])+'):</b> '+esc(e[0])+'</p>'+(t.yearPlan?'<p class="ans"><b style="color:var(--text)">Plan for the turn:</b> '+esc(t.yearPlan)+'</p>':'')+'<p class="ans"><b style="color:var(--text)">Effect on goal or timeline:</b> '+esc(t.impact||'—')+'</p><p class="ans"><b style="color:var(--text)">Reconsidered:</b> '+esc(list.join(', ')||'—')+'</p><p class="ans"><b style="color:var(--text)">Adjustments:</b> '+esc(t.change||'—')+'</p>'+diffHtml(t.planBefore||{},t.planAfter||{})+'</div>';
+    return '<div class="sumRound"><h3>'+turnInfo(r,i).label+' '+es.map(function(e){return '<span class="badge '+e.type+'">'+e.type+'</span>';}).join(' ')+'</h3>'+es.map(function(e){return '<p><b>Event ('+esc(e.cat)+'):</b> '+esc(e.text)+'</p>';}).join('')+(es.length>1?'<p class="ans"><b style="color:var(--text)">Rolled again '+(es.length-1)+' time'+(es.length===2?'':'s')+' (events added to the turn).</b></p>':'')+(t.yearPlan?'<p class="ans"><b style="color:var(--text)">Plan for the turn:</b> '+esc(t.yearPlan)+'</p>':'')+'<p class="ans"><b style="color:var(--text)">Effect on goal or timeline:</b> '+esc(t.impact||'—')+'</p><p class="ans"><b style="color:var(--text)">Reconsidered:</b> '+esc(list.join(', ')||'—')+'</p><p class="ans"><b style="color:var(--text)">Adjustments:</b> '+esc(t.change||'—')+'</p>'+diffHtml(t.planBefore||{},t.planAfter||{})+'</div>';
   }).join('')+'</div>';
   h+='<div class="card"><h2>Hotwash and reflection</h2>'+HOT.map(function(q,n){var a=(r.hotwash||{})[q[0]];return '<div class="sumRound"><h3 style="font-size:1.02rem">'+(n+1)+'. '+esc(q[1])+'</h3><p class="ans">'+esc(a||'—')+'</p></div>';}).join('')+'</div>';
   return h;
@@ -258,8 +242,8 @@ function render(keep){
 }
 function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){
-  var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',roll1:0,roll2:0,impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
-  return {id:uid(),v:2,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),originalPlan:null,rounds:rounds,hotwash:{}};
+  var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],accepted:false,impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
+  return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),originalPlan:null,rounds:rounds,hotwash:{}};
 }
 function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||'';}
 
@@ -279,15 +263,16 @@ app.addEventListener('change',function(e){
   [].forEach.call(app.querySelectorAll('[data-rc]'),function(c){c.checked=!!rc[c.dataset.rc];});
   queueSave();
 });
-function rollDie(slot,btn,after){
-  var box=document.getElementById(slot);btn.disabled=true;
+function shuffleThen(after){
+  var box=document.getElementById('drawarea');
+  if(!box){after();return;}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var final=roll(),n=0;
-  box.innerHTML=die(final,'rolling');
+  box.innerHTML='<div class="shuffle" aria-live="polite"><span class="sh-l">Drawing\u2026</span><b class="sh-c"></b></div>';
+  var el=box.querySelector('.sh-c'),n=0;
   var tm=setInterval(function(){
-    n++;box.innerHTML=die(1+Math.floor(Math.random()*6),'rolling');
-    if(n>=(reduce?1:6)){clearInterval(tm);box.innerHTML=die(final);after(final);}
-  },110);
+    el.textContent=DECK[randInt(DECK.length)].name;n++;
+    if(n>=(reduce?1:9)){clearInterval(tm);after();}
+  },100);
 }
 app.addEventListener('click',function(e){
   var t=e.target.closest('[data-act],[data-add],[data-rm]');if(!t)return;
@@ -314,11 +299,20 @@ app.addEventListener('click',function(e){
     r.stage='round';r.round=0;
     queueSave();flush().then(function(){S.view='round';render();});
   }
-  else if(act==='roll1'){
-    rollDie('d1',t,function(v){r.rounds[r.round].roll1=v;queueSave();flush().then(function(){render(true);});});
+  else if(act==='draw'||act==='reroll'){
+    var tn=r.rounds[r.round];tn.draws=tn.draws||[];
+    if(tn.accepted)return;
+    if(act==='draw'&&tn.draws.length)return;
+    if(act==='reroll'&&(!tn.draws.length||tn.draws.length-1>=MAXRE))return;
+    tn.draws.push(drawEvent(r));
+    queueSave();flush();
+    S.fresh=true;
+    shuffleThen(function(){render(true);});
   }
-  else if(act==='roll2'){
-    rollDie('d2',t,function(v){r.rounds[r.round].roll2=v;queueSave();flush().then(function(){render(true);});});
+  else if(act==='accept'){
+    var ta=r.rounds[r.round];
+    if(!ta.draws||!ta.draws.length)return;
+    ta.accepted=true;queueSave();flush().then(function(){render(true);});
   }
   else if(act==='finishYear'){
     var tr=r.rounds[r.round],rc=tr.reconsider||{};
