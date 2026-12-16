@@ -801,7 +801,7 @@
         }
         return a;
       }
-      var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials\nTwo-player \u00b7 Single-player'};
+      var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials\nTwo-player \u00b7 Single-player','college-readiness':'Briefing video \u00b7 Briefing materials\nSingle-player'};
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
         if(w.id!=='taiwan-invasion'&&w.id!=='college-readiness'){
@@ -814,7 +814,7 @@
           sc.appendChild(sb);grid.appendChild(sc);return;
         }
         if(!w.locked){
-          var c=el('a','lib-card lib-poster');c.href=w.id==='college-readiness'?'play/college-readiness/':'#'+w.id;c.setAttribute('aria-label','Open '+w.title);
+          var c=el('a','lib-card lib-poster');c.href='#'+w.id;c.setAttribute('aria-label','Open '+w.title);
           c.appendChild(art(w.id,w.title));
           var bd=el('div','lp-body');
           var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock open','Unlocked'));bd.appendChild(top);
@@ -1231,5 +1231,18 @@
       .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
       .then(function(x){if(x.ok&&x.d.ok){unlocked=true;inp.value='';sync()}else{err.textContent=(x.d&&x.d.error)||'That code did not work.'}})
       .catch(function(){err.textContent='Something went wrong. Try again.'});
+  });
+})();
+
+/* College Readiness page: load the game into the Single-Player tab the first time it is opened, and size the frame to the game */
+(function(){
+  var f=document.getElementById('cr-frame'),b=document.querySelector('#v-college-readiness [data-wgtab="single"]');
+  if(!f||!b)return;
+  function load(){if(!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));}
+  b.addEventListener('click',load);
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.kzcr)return;
+    if(e.data.kzcr==='h'&&typeof e.data.h==='number')f.style.height=Math.max(520,Math.ceil(e.data.h))+'px';
+    else if(e.data.kzcr==='top'){var r=f.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.6)window.scrollTo({top:window.scrollY+r.top-90,behavior:'smooth'});}
   });
 })();

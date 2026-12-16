@@ -138,7 +138,7 @@ function levelsTable(){
 function viewHome(){
   var cur=S.run,h='';
   h+='<p class="kicker">Wargames and Strategy</p><h1>The College Readiness Wargame</h1>';
-  h+='<p class="lead">A single-player simulation of a four-year college experience. You build a plan, then chance, life circumstances, and broader headwinds test it, one year at a time.</p>';
+  h+='<p class="lead">A single-player simulation of a four-year college experience. You build a plan, then chance, life circumstances, and broader headwinds test it, one turn at a time.</p>';
   if(cur){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
@@ -241,6 +241,11 @@ function viewSummary(r,fromHistory){
   return h;
 }
 
+var EMBED=window.self!==window.top;
+if(EMBED)document.documentElement.classList.add('embed');
+function tell(m){if(EMBED)try{parent.postMessage(m,location.origin);}catch(e){}}
+function sendH(){tell({kzcr:'h',h:document.documentElement.scrollHeight});}
+if(EMBED&&window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
 function render(keep){
   var y0=window.scrollY,h='';
   if(!PROD)h='<div class="demo">Preview mode: your progress is saved only in this browser. On the live site it saves to your account.</div>';
@@ -252,6 +257,7 @@ function render(keep){
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
   app.innerHTML=h;
   window.scrollTo(0,keep?y0:0);
+  sendH();if(!keep)tell({kzcr:'top'});
 }
 function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){

@@ -107,3 +107,9 @@ details.sample ul{margin:10px 0 4px 20px}
 .pace .pl{color:var(--accent-t);text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:600}
 .pace .pd{color:var(--muted);font-size:.95rem}
 .pace .pt{margin-top:auto;font-weight:600;font-size:.9rem}
+
+html.embed body{border-top:0;min-height:0}
+html.embed .bar{position:static;padding:10px 20px}
+html.embed .bar .back{display:none}
+html.embed .who{margin-left:0}
+html.embed main{padding:26px 20px 50px}
