@@ -113,3 +113,5 @@ html.embed .bar{position:static;padding:10px 20px}
 html.embed .bar .back{display:none}
 html.embed .who{margin-left:0}
 html.embed main{padding:26px 20px 50px}
+
+html.embed,html.embed body{overflow:hidden}

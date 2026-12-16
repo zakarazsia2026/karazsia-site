@@ -244,8 +244,8 @@ function viewSummary(r,fromHistory){
 var EMBED=window.self!==window.top;
 if(EMBED)document.documentElement.classList.add('embed');
 function tell(m){if(EMBED)try{parent.postMessage(m,location.origin);}catch(e){}}
-function sendH(){tell({kzcr:'h',h:document.documentElement.scrollHeight});}
-if(EMBED&&window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
+function sendH(){tell({kzcr:'h',h:Math.ceil(document.body.getBoundingClientRect().height)+4});}
+if(EMBED){if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);window.addEventListener('load',sendH);window.addEventListener('resize',sendH);setInterval(sendH,1500);}
 function render(keep){
   var y0=window.scrollY,h='';
   if(!PROD)h='<div class="demo">Preview mode: your progress is saved only in this browser. On the live site it saves to your account.</div>';

@@ -1242,7 +1242,7 @@
   b.addEventListener('click',load);
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.kzcr)return;
-    if(e.data.kzcr==='h'&&typeof e.data.h==='number')f.style.height=Math.max(520,Math.ceil(e.data.h))+'px';
+    if(e.data.kzcr==='h'&&typeof e.data.h==='number')f.style.height=Math.max(300,Math.ceil(e.data.h))+'px';
     else if(e.data.kzcr==='top'){var r=f.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.6)window.scrollTo({top:window.scrollY+r.top-90,behavior:'smooth'});}
   });
 })();
