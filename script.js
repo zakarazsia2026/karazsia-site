@@ -738,6 +738,21 @@
 (function(){[].slice.call(document.querySelectorAll('.yrs[data-since]')).forEach(function(el){var n=new Date().getFullYear()-parseInt(el.getAttribute('data-since'),10);if(n>=0)el.textContent=n+(n===1?' year':' years');});})();
 
 
+
+/* Wargame library explorer: panes are borrowed from each wargame page while the library is open; hand them back when it closes */
+window.__lxMoved=[];
+window.__lxRestore=function(){
+  (window.__lxMoved||[]).forEach(function(m,i){
+    var p=m.p;m.parent.appendChild(p);
+    var k=p.getAttribute('data-wgpane');p.hidden=(k!=='video');
+    var v=p.querySelector('video');if(v&&k!=='video')v.pause();
+    var e=p.querySelector('.lx-empty');if(e)e.remove();
+  });
+  (window.__lxMoved||[]).forEach(function(m){var b=m.parent.querySelector('.wg-tabs button[data-wgtab="video"]');if(b){[].forEach.call(m.parent.querySelectorAll('.wg-tabs button'),function(x){var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false');});}});
+  window.__lxMoved=[];
+};
+window.addEventListener('hashchange',function(){if(location.hash!=='#student-library')window.__lxRestore();});
+
 /* Student sign-in: email + name, then a locked wargame library. Talks to the /api functions (Cloudflare Pages Functions). */
 (function(){
   var form=document.getElementById('student-form');if(!form)return;
@@ -758,6 +773,7 @@
   }
   function route(){
     if(location.hash!=='#student-library')return;
+    window.__lxRestore();
     out.hidden=true;body.textContent='';welcome.textContent='Loading your library\u2026';
     api('/api/library').then(function(d){
       if(d._s!==200||!d.ok){
@@ -844,7 +860,55 @@
       var kwc=kwLine('','The College Readiness Assessment');if(kwc)cb.appendChild(kwc);
       cb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
       cs.appendChild(cb);grid.appendChild(cs);
-      body.appendChild(grid);
+      /* Explorer layout: numbered list on the left, tabs nested under the selected wargame, content on the right */
+      var LX_TABS=[['video','Briefing Video'],['info','Briefing Materials'],['two','Two-Player Game'],['single','Single-Player Game']];
+      var items=d.wargames.map(function(w,i){return {id:w.id,title:w.title,locked:!!w.locked,soon:w.id!=='taiwan-invasion',card:grid.children[i],tabs:w.id==='taiwan-invasion'?4:2};});
+      items.push({id:'',title:'The College Readiness Assessment',locked:false,soon:true,card:cs,tabs:0,college:true});
+      var sel=window.__lxSel&&items.filter(function(x){return x.id===window.__lxSel;})[0];
+      if(!sel)sel=items.filter(function(x){return !x.locked&&!x.college;})[0]||items[0];
+      window.__lxSel=null;
+      var tab='video';
+      var ex=el('div','lx'),lnav=el('nav','lx-nav');lnav.setAttribute('aria-label','Wargames');var lpanel=el('div','lx-panel');
+      ex.appendChild(lnav);ex.appendChild(lpanel);body.appendChild(ex);
+      function paneEls(it){var v=it.id&&document.getElementById('v-'+it.id);return v?[].slice.call(v.querySelectorAll('.wg-pane')):[];}
+      function render(){
+        window.__lxRestore();
+        lnav.textContent='';lpanel.textContent='';
+        items.forEach(function(it,i){
+          var on=it===sel;
+          var a=el('button','lx-item'+(on?' on':''));a.type='button';a.setAttribute('aria-current',on?'true':'false');
+          a.appendChild(el('span','lx-num',String(i+1)));
+          var tx=el('span','lx-title',it.title);
+          if(it.locked)tx.appendChild(el('span','lx-pill','🔒 Locked'));else if(it.soon)tx.appendChild(el('span','lx-pill','Coming soon'));
+          a.appendChild(tx);
+          a.addEventListener('click',function(){sel=it;tab='video';render();});
+          lnav.appendChild(a);
+          if(on&&!it.locked&&it.tabs){
+            var sub=el('div','lx-sub');
+            LX_TABS.slice(0,it.tabs).forEach(function(t){
+              var b=el('button','lx-tab'+(t[0]===tab?' on':''),t[1]);b.type='button';
+              b.addEventListener('click',function(){tab=t[0];render();});sub.appendChild(b);
+            });
+            lnav.appendChild(sub);
+          }
+        });
+        if(sel.locked){lpanel.appendChild(sel.card);return;}
+        if(sel.college){lpanel.appendChild(el('h2','lx-h',sel.title));lpanel.appendChild(el('p','lx-note','This wargame will be added to your library when it is ready.'));return;}
+        var label=LX_TABS.filter(function(t){return t[0]===tab;})[0][1];
+        lpanel.appendChild(el('h2','lx-h',label));lpanel.appendChild(el('p','lx-sub-t',sel.title));
+        var ps=paneEls(sel),shown=null;
+        window.__lxMoved=ps.map(function(p){return {p:p,parent:p.parentNode};});
+        ps.forEach(function(p){
+          var on=p.getAttribute('data-wgpane')===tab;p.hidden=!on;
+          if(on)shown=p;
+          var v=p.querySelector('video');if(v&&!on)v.pause();
+          lpanel.appendChild(p);
+        });
+        if(shown&&!shown.children.length&&!shown.textContent.trim()){
+          if(!shown.querySelector('.lx-empty'))shown.appendChild(el('p','lx-empty lx-note','This section will be added when the wargame is ready.'));
+        }
+      }
+      render();
     }).catch(function(){welcome.textContent='The student library is unavailable right now. Please try again later.';});
   }
   form.addEventListener('submit',function(e){
