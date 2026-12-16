@@ -15,6 +15,16 @@ function turnEvents(t){
 function evCard(e,fresh,n,tot){
   return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
 }
+/* Each drawn event carries its own written response. Runs saved by the previous version kept one response per turn: move it onto the last draw. */
+function migrate(t){
+  if(t&&t.draws&&t.draws.length&&t.accepted&&!t.migrated){
+    var d=t.draws[t.draws.length-1];
+    if(t.impact||t.change){d.impact=t.impact;d.change=t.change;d.reconsider=t.reconsider||{};d.planBefore=t.planBefore;d.planAfter=t.planAfter;d.done=!!t.planAfter||true;}
+    t.migrated=true;
+  }
+  return t;
+}
+function respOf(t){return (t.draws&&t.draws.length)?t.draws[t.draws.length-1]:t;}
 function turnAccepted(t){return !!(t.accepted||(!(t.draws&&t.draws.length)&&t.roll1&&t.roll2));}
 function randInt(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
 function seenKeys(r){var m={};r.rounds.forEach(function(t){(t.draws||[]).forEach(function(d){m[d.c+'-'+d.i]=1;});});return m;}
@@ -164,31 +174,46 @@ function viewRound(){
   var ti=turnInfo(r,i);
   h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+'</p><h1>'+ti.label+'</h1>';
   h+='<div class="card"><h2>1. State your plan for the '+ti.span+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.span+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
-  var evs=turnEvents(t),cur=evs.length>0,acc=turnAccepted(t),used=Math.max(0,(t.draws||[]).length-1),left=MAXRE-used;
-  h+='<div class="card"><h2>2. Draw your event'+(evs.length>1?'s':'')+'</h2><div id="drawarea">';
-  if(!cur){
-    h+='<p class="muted">The game picks a category at random, then an event inside it. It could be good news, bad news, or something neutral that calls for a decision. Your draw is saved the moment you make it.</p><div class="row"><button class="btn" data-act="draw" type="button">Draw an event</button></div>';
+  migrate(t);
+  var ds=t.draws||[],legacy=!ds.length&&t.roll1&&t.roll2,last=ds.length?ds[ds.length-1]:null;
+  var lastDone=legacy||(last&&last.done),used=Math.max(0,ds.length-1),left=MAXRE-used;
+  h+='<div class="card"><h2>2. Your event'+(ds.length>1?'s':'')+'</h2><div id="drawarea">';
+  if(!ds.length&&!legacy){
+    h+='<p class="muted">The game picks a category at random, then an event inside it. It could be good news, bad news, or something neutral that calls for a decision. You must respond to each event, in writing, before you can draw another. Your draw is saved the moment you make it.</p><div class="row"><button class="btn" data-act="draw" type="button">Draw an event</button></div>';
+  } else if(legacy){
+    h+=evCard(turnEvents(t)[0],false,1,1);
   } else {
-    h+=evs.map(function(e,k){return evCard(e,S.fresh&&k===evs.length-1,k+1,evs.length);}).join('');
+    h+=ds.map(function(d,k){
+      var e=evOf(d);if(!e)return '';
+      var c=evCard(e,S.fresh&&k===ds.length-1,k+1,ds.length);
+      if(d.done&&k<ds.length-1)c+='<p class="ans done">Responded to. '+esc(d.impact||'')+'</p>';
+      return c;
+    }).join('');
     S.fresh=false;
-    if(!acc){
-      h+='<p class="muted" style="margin-top:16px">You may roll again to <b>add another event</b> to this turn. Nothing is replaced: every event you draw stays, and you will respond to all of them together. A new event could be good, bad, or neutral. You can roll again up to '+MAXRE+' times per turn.</p><div class="row"><button class="btn" data-act="accept" type="button">Done drawing: respond to '+(evs.length>1?'these '+evs.length+' events':'this event')+'</button><button class="btn ghost" data-act="reroll" type="button"'+(left<=0?' disabled':'')+'>Roll again to add an event ('+left+' of '+MAXRE+' left)</button></div>'+(left<=0?'<p class="hint" style="margin-top:8px">You have used all '+MAXRE+' re-rolls this turn.</p>':'');
-    } else if(used>0){
-      h+='<p class="hint" style="margin-top:12px">You rolled again '+used+' time'+(used===1?'':'s')+' this turn, so you are responding to '+evs.length+' events.</p>';
+    if(lastDone){
+      h+='<p class="muted" style="margin-top:16px">'+(left>0?'You may roll again to <b>add another event</b> to this turn. Nothing is replaced: your earlier events and responses stay, and you must respond to the new event before you can go on. The new event could be good, bad, or neutral. You can roll again '+left+' more time'+(left===1?'':'s')+' this turn.':'You have used all '+MAXRE+' re-rolls this turn.')+'</p><div class="row">'+(left>0?'<button class="btn ghost" data-act="reroll" type="button">Roll again to add an event ('+left+' of '+MAXRE+' left)</button>':'')+'</div>';
     }
   }
   h+='</div></div>';
-  if(cur&&acc){
-    var rc=t.reconsider||{};
-    h+='<div class="card"><h2>3. Turn sheet</h2>';
-    h+='<label class="f" for="imp">Will '+(evs.length>1?'these events':'this event')+' affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(t.impact||'')+'</textarea>';
-    h+='<label class="f">'+(evs.length>1?'These events force':'This event forces')+' me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rc[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
-    h+='<label class="f" for="chg">Write down what you are adjusting or changing because of the event.</label><textarea id="chg" data-f="change" maxlength="1500">'+esc(t.change||'')+'</textarea></div>';
+  if(!lastDone&&last){
+    var rc=last.reconsider||{};
+    h+='<div class="card"><h2>3. Respond to this event</h2>';
+    h+='<label class="f" for="imp">Will this event affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(last.impact||'')+'</textarea>';
+    h+='<label class="f">This event forces me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rc[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
+    h+='<label class="f" for="chg">Write down what you are adjusting or changing because of the event.</label><textarea id="chg" data-f="change" maxlength="1500">'+esc(last.change||'')+'</textarea></div>';
     h+='<div class="card"><h2>4. Update your plan</h2><p class="muted">Make the changes you just described in your goals, strategy, tactics, and tasks. Leave things alone if nothing needs to change.</p>'+planEditor(r.plan)+'</div>';
+    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="submitEvent" type="button">Submit my response</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  } else if(lastDone&&!legacy){
+    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+(i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash')+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
+  } else if(legacy){
+    var rl=t.reconsider||{};
+    h+='<div class="card"><h2>3. Turn sheet</h2><label class="f" for="imp">Will this event affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(t.impact||'')+'</textarea>';
+    h+='<label class="f">This event forces me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rl[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
+    h+='<label class="f" for="chg">Write down what you are adjusting or changing because of the event.</label><textarea id="chg" data-f="change" maxlength="1500">'+esc(t.change||'')+'</textarea></div>';
+    h+='<div class="card"><h2>4. Update your plan</h2>'+planEditor(r.plan)+'</div>';
     h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+(i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash')+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
-  } else {
-    h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
   }
+  if(!ds.length&&!legacy)h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
   return h;
 }
 function viewHotwash(){
@@ -214,9 +239,14 @@ function viewSummary(r,fromHistory){
   h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="print" type="button">Print or save as PDF</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
-    var es=t?turnEvents(t):[];if(!es.length)return '';
-    var rc=t.reconsider||{},list=[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None']].filter(function(c){return rc[c[0]];}).map(function(c){return c[1];});
-    return '<div class="sumRound"><h3>'+turnInfo(r,i).label+' '+es.map(function(e){return '<span class="badge '+e.type+'">'+e.type+'</span>';}).join(' ')+'</h3>'+es.map(function(e){return '<p><b>Event ('+esc(e.cat)+'):</b> '+esc(e.text)+'</p>';}).join('')+(es.length>1?'<p class="ans"><b style="color:var(--text)">Rolled again '+(es.length-1)+' time'+(es.length===2?'':'s')+' (events added to the turn).</b></p>':'')+(t.yearPlan?'<p class="ans"><b style="color:var(--text)">Plan for the turn:</b> '+esc(t.yearPlan)+'</p>':'')+'<p class="ans"><b style="color:var(--text)">Effect on goal or timeline:</b> '+esc(t.impact||'—')+'</p><p class="ans"><b style="color:var(--text)">Reconsidered:</b> '+esc(list.join(', ')||'—')+'</p><p class="ans"><b style="color:var(--text)">Adjustments:</b> '+esc(t.change||'—')+'</p>'+diffHtml(t.planBefore||{},t.planAfter||{})+'</div>';
+    if(!t)return '';migrate(t);
+    var parts=(t.draws&&t.draws.length)?t.draws.map(function(d){return {e:evOf(d),x:d};}):((t.roll1&&t.roll2)?[{e:turnEvents(t)[0],x:t}]:[]);
+    parts=parts.filter(function(p){return p.e;});if(!parts.length)return '';
+    var tx=function(k,l){return '<p class="ans"><b style="color:var(--text)">'+l+'</b> '+esc(k)+'</p>';};
+    return '<div class="sumRound"><h3>'+turnInfo(r,i).label+'</h3>'+(t.yearPlan?tx(t.yearPlan,'Plan for the turn:'):'')+parts.map(function(p,n){
+      var x=p.x,rc=x.reconsider||{},list=[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None']].filter(function(c){return rc[c[0]];}).map(function(c){return c[1];});
+      return '<div style="margin-top:14px;padding-left:12px;border-left:3px solid var(--line)"><p><span class="badge '+p.e.type+'">'+p.e.type+'</span> '+(parts.length>1?'<b>Event '+(n+1)+' of '+parts.length+(n>0?' (added by rolling again)':'')+' ':'<b>')+'('+esc(p.e.cat)+'):</b> '+esc(p.e.text)+'</p>'+tx(x.impact||'—','Effect on goal or timeline:')+tx(list.join(', ')||'—','Reconsidered:')+tx(x.change||'—','Adjustments:')+diffHtml(x.planBefore||{},x.planAfter||{})+'</div>';
+    }).join('')+'</div>';
   }).join('')+'</div>';
   h+='<div class="card"><h2>Hotwash and reflection</h2>'+HOT.map(function(q,n){var a=(r.hotwash||{})[q[0]];return '<div class="sumRound"><h3 style="font-size:1.02rem">'+(n+1)+'. '+esc(q[1])+'</h3><p class="ans">'+esc(a||'—')+'</p></div>';}).join('')+'</div>';
   return h;
@@ -242,7 +272,7 @@ function render(keep){
 }
 function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){
-  var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],accepted:false,impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
+  var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
   return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),originalPlan:null,rounds:rounds,hotwash:{}};
 }
 function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||'';}
@@ -251,12 +281,12 @@ function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||''
 app.addEventListener('input',function(e){
   var t=e.target,r=S.run;if(!r)return;
   if(t.dataset.plan){r.plan[t.dataset.plan][+t.dataset.i]=t.value;queueSave();}
-  else if(t.dataset.f){r.rounds[r.round][t.dataset.f]=t.value;queueSave();}
+  else if(t.dataset.f){var tt=r.rounds[r.round];(t.dataset.f==='yearPlan'?tt:respOf(tt))[t.dataset.f]=t.value;queueSave();}
   else if(t.dataset.hw){r.hotwash=r.hotwash||{};r.hotwash[t.dataset.hw]=t.value;queueSave();}
 });
 app.addEventListener('change',function(e){
   var t=e.target,r=S.run;if(!r||!t.dataset.rc)return;
-  var rc=r.rounds[r.round].reconsider=r.rounds[r.round].reconsider||{};
+  var rt=respOf(r.rounds[r.round]);var rc=rt.reconsider=rt.reconsider||{};
   rc[t.dataset.rc]=t.checked;
   if(t.dataset.rc==='none'&&t.checked){['goal','strategy','tactics','tasks'].forEach(function(k){rc[k]=false;});}
   else if(t.checked){rc.none=false;}
@@ -301,23 +331,28 @@ app.addEventListener('click',function(e){
   }
   else if(act==='draw'||act==='reroll'){
     var tn=r.rounds[r.round];tn.draws=tn.draws||[];
-    if(tn.accepted)return;
     if(act==='draw'&&tn.draws.length)return;
-    if(act==='reroll'&&(!tn.draws.length||tn.draws.length-1>=MAXRE))return;
-    tn.draws.push(drawEvent(r));
+    if(act==='reroll'&&(!tn.draws.length||tn.draws.length-1>=MAXRE||!tn.draws[tn.draws.length-1].done))return;
+    var nd=drawEvent(r);nd.planBefore=clean(r.plan);nd.reconsider={};nd.impact='';nd.change='';nd.done=false;tn.draws.push(nd);
     queueSave();flush();
     S.fresh=true;
     shuffleThen(function(){render(true);});
   }
-  else if(act==='accept'){
-    var ta=r.rounds[r.round];
-    if(!ta.draws||!ta.draws.length)return;
-    ta.accepted=true;queueSave();flush().then(function(){render(true);});
+  else if(act==='submitEvent'){
+    var tq=r.rounds[r.round],dq=respOf(tq),rq=dq.reconsider||{};
+    var anyq=rq.goal||rq.strategy||rq.tactics||rq.tasks||rq.none;
+    if(!String(dq.impact||'').trim()||!String(dq.change||'').trim()||!anyq){setErr('Please respond to the event: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}
+    var aq=clean(r.plan);
+    if(!aq.goals.length||!aq.strategies.length||!aq.tactics.length||!aq.tasks.length){setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
+    dq.planAfter=aq;dq.done=true;
+    r.plan=clonePlan(aq);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
+    queueSave();flush().then(function(){render(true);});
   }
   else if(act==='finishYear'){
-    var tr=r.rounds[r.round],rc=tr.reconsider||{};
-    var any=rc.goal||rc.strategy||rc.tactics||rc.tasks||rc.none;
-    if(!String(tr.impact||'').trim()||!String(tr.change||'').trim()||!any){setErr('Please answer the turn sheet: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}
+    var tr=r.rounds[r.round];migrate(tr);
+    if(tr.draws&&tr.draws.length){if(!respOf(tr).done){setErr('Please submit your response to the event first.');return;}}
+    else{var rc=tr.reconsider||{};var any=rc.goal||rc.strategy||rc.tactics||rc.tasks||rc.none;
+    if(!String(tr.impact||'').trim()||!String(tr.change||'').trim()||!any){setErr('Please answer the turn sheet: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}}
     var after=clean(r.plan);
     if(!after.goals.length||!after.strategies.length||!after.tactics.length||!after.tasks.length){setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
     tr.planAfter=after;
