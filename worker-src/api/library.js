@@ -1,4 +1,4 @@
-import { json, requireStudent, WARGAMES } from '../_lib.js';
+import { json, requireStudent, accCookieIds, WARGAMES } from '../_lib.js';
 
 // Only signed-in students get the library. A wargame is unlocked for a student who entered its
 // access code (/api/unlock) or who signed in with the master code.
@@ -12,6 +12,7 @@ export async function onRequestGet({ request, env }) {
       if (rec && Array.isArray(rec.unlocked)) unlocked = rec.unlocked;
     } catch (e) {}
   }
+  for (const id of await accCookieIds(request, env, s.e)) if (!unlocked.includes(id)) unlocked.push(id);
   return json({
     ok: true,
     name: s.n,

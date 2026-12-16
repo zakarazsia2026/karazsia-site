@@ -53,7 +53,7 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       const gameId = url.pathname.split('/')[2] || '';
       const s = await requireStudent(request, env);
-      if (!WARGAMES.some((w) => w.id === gameId) || !(await hasAccess(env, s, gameId))) {
+      if (!WARGAMES.some((w) => w.id === gameId) || !(await hasAccess(env, s, gameId, request))) {
         return new Response(null, { status: 302, headers: { Location: '/#student-library', 'Cache-Control': 'no-store' } });
       }
       const res = await env.ASSETS.fetch(request);

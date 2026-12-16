@@ -1,4 +1,4 @@
-import { json, logEvent, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, WARGAMES } from '../_lib.js';
+import { json, logEvent, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, accCookieIds, accCookieHeader, WARGAMES } from '../_lib.js';
 
 const MAX_FAILS = 10; // wrong access codes allowed per IP per 15 minutes
 
@@ -45,6 +45,9 @@ export async function onRequestPost({ request, env }) {
   rec.unlocked = list;
   await env.STUDENTS.put(key, JSON.stringify(rec));
   await logEvent(env, request, 'unlock', { e: s.e, n: s.n, w: wargame.id, all: full ? 1 : 0 });
-  return json({ ok: true, id: wargame.id });
+  // Also hand the browser a short-lived signed pass, so the wargame opens right away even before KV catches up everywhere.
+  const ids = new Set(await accCookieIds(request, env, s.e));
+  for (const w of full ? WARGAMES : [wargame]) ids.add(w.id);
+  return json({ ok: true, id: wargame.id }, 200, { 'Set-Cookie': await accCookieHeader(env, s.e, [...ids]) });
 }
 export const onRequest = () => json({ error: 'Method not allowed.' }, 405);

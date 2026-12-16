@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   if (!s) return json({ ok: false, error: 'Please sign in first.' }, 401);
   const id = new URL(request.url).searchParams.get('id') || '';
   if (!GAMES.includes(id)) return json({ ok: false, error: 'Unknown game.' }, 404);
-  if (!(await hasAccess(env, s, id))) return json({ ok: false, error: 'This wargame is locked.' }, 403);
+  if (!(await hasAccess(env, s, id, request))) return json({ ok: false, error: 'This wargame is locked.' }, 403);
   if (!env.STUDENTS) return json({ ok: false, error: 'Saving is not available yet.' }, 503);
   const rec = await read(env, id, s.e);
   return json({ ok: true, name: s.n, current: rec.current, history: rec.history });
@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'Bad request.' }, 400); }
   const id = String(body.id || '');
   if (!GAMES.includes(id)) return json({ ok: false, error: 'Unknown game.' }, 404);
-  if (!(await hasAccess(env, s, id))) return json({ ok: false, error: 'This wargame is locked.' }, 403);
+  if (!(await hasAccess(env, s, id, request))) return json({ ok: false, error: 'This wargame is locked.' }, 403);
   if (!env.STUDENTS) return json({ ok: false, error: 'Saving is not available yet.' }, 503);
 
   const rec = await read(env, id, s.e);

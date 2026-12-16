@@ -116,10 +116,23 @@ export async function logEvent(env, request, type, fields) {
   } catch (e) {}
 }
 
+// Short-lived signed cookie that carries wargames a student has just unlocked, so access works the instant the code is
+// accepted (the roster in KV can take up to a minute to show the change at every Cloudflare location).
+export const ACC_COOKIE = 'kz_acc';
+export const ACC_MINUTES = 15;
+export async function accCookieIds(request, env, email) {
+  const p = await verify(getCookie(request, ACC_COOKIE), env.SESSION_SECRET);
+  return p && p.e === email && Array.isArray(p.u) ? p.u : [];
+}
+export async function accCookieHeader(env, email, ids) {
+  const token = await sign({ e: email, u: ids, exp: Date.now() + ACC_MINUTES * 60 * 1000 }, env.SESSION_SECRET);
+  return `${ACC_COOKIE}=${token}; Path=/; Max-Age=${ACC_MINUTES * 60}; HttpOnly; Secure; SameSite=Lax`;
+}
 // True when the signed-in student may use a wargame: signed in with the master code, or entered that wargame's access code.
-export async function hasAccess(env, s, id) {
+export async function hasAccess(env, s, id, request) {
   if (!s) return false;
   if (s.m) return true;
+  if (request && (await accCookieIds(request, env, s.e)).includes(id)) return true;
   if (!env.STUDENTS) return false;
   try {
     const rec = JSON.parse((await env.STUDENTS.get('student:' + s.e)) || 'null');
