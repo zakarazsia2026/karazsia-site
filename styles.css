@@ -1197,3 +1197,15 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 .vskip{display:flex;gap:10px;max-width:1100px;margin:10px 0 0}
 .vskip button{padding:9px 18px;border-radius:999px;background:var(--card,#101c33);border:1px solid var(--line);color:var(--text);font:600 .9rem var(--sans);cursor:pointer}
 .vskip button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* College Readiness instructions: 15 x 2 x 4 = Graduation banner */
+.cr-formula{margin-top:22px;background:var(--bg,#0b1f3f);background:#0b1f3f;border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:14px;padding:24px 26px 20px}
+.cr-formula .cf-eq{margin:0 0 18px;text-align:center;font-family:var(--serif);font-weight:700;font-size:clamp(1.7rem,4.6vw,2.7rem);line-height:1.1;color:#fff;letter-spacing:-.01em}
+.cr-formula .cf-path{list-style:none;margin:0;padding:0;display:flex;align-items:flex-start}
+.cr-formula .cf-path li{flex:1;text-align:center}.cr-formula .cf-path li.grad{flex:1.25}
+.cr-formula .cf-path i{display:block;height:10px;background:#24467d}
+.cr-formula .cf-path li:nth-child(1) i{border-radius:5px 0 0 5px}.cr-formula .cf-path li:nth-child(2) i{background:#3b62a8}.cr-formula .cf-path li:nth-child(3) i{background:#6b8fd1}.cr-formula .cf-path li:nth-child(4) i{background:#a9c0ea}
+.cr-formula .cf-path li.grad i{background:var(--accent);border-radius:0 5px 5px 0}
+.cr-formula .cf-path span{display:block;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.cr-formula .cf-path li.grad span{color:var(--accent-t);font-weight:600}
+@media (max-width:520px){.cr-formula{padding:18px 14px 16px}.cr-formula .cf-path span{font-size:.62rem;padding:0 1px}}
