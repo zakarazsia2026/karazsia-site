@@ -803,6 +803,15 @@
       var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials\nTwo-player \u00b7 Single-player'};
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
+        if(w.id!=='taiwan-invasion'){
+          var sc=el('div','lib-card lib-poster lib-soon');
+          var sa=art(w.id,w.title);sa.classList.add('soon');sc.appendChild(sa);
+          var sb=el('div','lp-body');
+          var st=el('div','lib-top');st.appendChild(el('h3','',w.title));st.appendChild(el('span','lib-lock lib-soon','Coming soon'));sb.appendChild(st);
+          var sk=kwLine(w.id,w.title);if(sk)sb.appendChild(sk);
+          sb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
+          sc.appendChild(sb);grid.appendChild(sc);return;
+        }
         if(!w.locked){
           var c=el('a','lib-card lib-poster');c.href='#'+w.id;c.setAttribute('aria-label','Open '+w.title);
           c.appendChild(art(w.id,w.title));
