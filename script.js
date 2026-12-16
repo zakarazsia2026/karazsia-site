@@ -1268,3 +1268,14 @@
     v.currentTime=Math.max(0,Math.min(dur-0.1,v.currentTime+d));
   });
 })();
+
+
+/* Opening the College Readiness page (e.g. from the unlocked library card) always starts on the Briefing Video tab */
+(function(){
+  function first(){
+    if(location.hash.replace(/^#\/?/,'').split(/[?/]/)[0]!=='college-readiness')return;
+    var b=document.querySelector('#v-college-readiness [data-wgtab="video"]');if(b&&!b.classList.contains('active'))b.click();
+  }
+  window.addEventListener('hashchange',first);
+  first();
+})();
