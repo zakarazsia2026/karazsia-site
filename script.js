@@ -99,6 +99,7 @@
     var h=(location.hash||'#home').slice(1);
     var secId=null;
     if(alias[h]){secId='sec-'+alias[h][1];h=alias[h][0];}
+    if(['maro','cyberwar','counterinsurgency','countdown'].indexOf(h)>-1){location.replace('#wargames');return;}
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
     document.querySelectorAll('.menu .top').forEach(function(a){a.classList.toggle('active',a.dataset.root===rootOf[h]);});
