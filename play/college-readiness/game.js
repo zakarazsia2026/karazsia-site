@@ -38,9 +38,9 @@ function drawEvent(r){
 var YEARS=['Freshman Year','Sophomore Year','Junior Year','Senior Year','Senior Year #2'];
 var SHORT=['Freshman','Sophomore','Junior','Senior','Senior #2'];
 var PACES={
- summer:{name:'Every semester, including summer',short:'Semesters with summer',terms:['Fall Semester','Spring Semester','Summer Term'],span:['semester','semester','summer'],desc:'Each turn is one fall semester, spring semester, or summer term. Fifteen turns across five years, so you will face more events and have to keep adjusting your plan.'},
- semester:{name:'Every semester, skipping summer',short:'Semesters, no summer',terms:['Fall Semester','Spring Semester'],span:['semester','semester'],desc:'Each turn is one fall or spring semester, and summers pass without an event. Ten turns across five years.'},
- year:{name:'Every academic year',short:'Academic years',terms:[''],span:['year'],desc:'Each turn is one full academic year. Five turns, one for each year. This is the original pace of the paper wargame.'}
+ summer:{name:'Every semester, including summer',short:'Semesters with summer',terms:['Fall Semester','Spring Semester','Summer Term'],span:['semester','semester','summer'],desc:'Each turn is one fall semester, spring semester, or summer term. Up to fifteen turns across four to five years, so you will face more events and have to keep adjusting your plan.'},
+ semester:{name:'Every semester, skipping summer',short:'Semesters, no summer',terms:['Fall Semester','Spring Semester'],span:['semester','semester'],desc:'Each turn is one fall or spring semester, and summers pass without an event. Up to ten turns across four to five years.'},
+ year:{name:'Every academic year',short:'Academic years',terms:[''],span:['year'],desc:'Each turn is one full academic year. Up to five turns, one for each year. This is the original pace of the paper wargame.'}
 };
 function paceOf(r){return PACES[(r&&r.pace)||'year']||PACES.year;}
 var SEMS=['Fall','Spring','Summer'];
@@ -175,7 +175,7 @@ function sampleBox(){
   return '<details class="sample"><summary>See a sample plan</summary><ul><li><b>Goal:</b> Graduate from VSU in four years; secure a job in your chosen field.</li><li><b>Strategy:</b> Choose a major/minor that interests you, that you can complete, and that is employable.</li><li><b>Tactics:</b> Take relevant courses; join extracurricular organizations; obtain an internship.</li><li><b>Tasks:</b> Enroll in specific courses; join specific organizations; apply to specific internships.</li></ul></details>';
 }
 function viewPace(){
-  var h='<p class="kicker">Before you begin</p><h1>Choose your pace</h1><p class="lead">How long should each turn last? You will play five years either way (four years plus a fifth, Senior Year #2). A shorter turn means more events to face.</p>';
+  var h='<p class="kicker">Before you begin</p><h1>Choose your pace</h1><p class="lead">How long should each turn last? You will play four years. At the end of your first senior year you can graduate, or take a second senior year if life circumstances came up. A shorter turn means more events to face.</p>';
   h+='<div class="paces">'+['summer','semester','year'].map(function(k,n){var p=PACES[k],turns=5*p.terms.length;return '<button type="button" class="pace" data-act="pickpace" data-pace="'+k+'"><span class="pl">Option '+'ABC'.charAt(n)+'</span><b>'+esc(p.name)+'</b><span class="pd">'+esc(p.desc)+'</span><span class="pt">'+turns+' turns</span></button>';}).join('')+'</div>';
   h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Back</button></div>';
   return h;
@@ -230,17 +230,46 @@ function viewRound(){
     h+='<div class="card"><h2>4. Update your plan</h2><p class="muted">Make the changes you just described in your goals, strategy, tactics, and tasks. Leave things alone if nothing needs to change.</p>'+planEditor(r.plan)+'</div>';
     h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="submitEvent" type="button">Submit my response</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   } else if(lastDone&&!legacy){
-    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+(i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash')+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
+    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+finishLabel(r,i,ti)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
   } else if(legacy){
     var rl=t.reconsider||{};
     h+='<div class="card"><h2>3. Turn sheet</h2><label class="f" for="imp">Will this event affect your goal or timeline? If so, explain how.</label><textarea id="imp" data-f="impact" maxlength="1500">'+esc(t.impact||'')+'</textarea>';
     h+='<label class="f">This event forces me to reconsider my… <span class="hint">(check all that apply)</span></label><div class="checks">'+[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None of these']].map(function(c){return '<label><input type="checkbox" data-rc="'+c[0]+'"'+(rl[c[0]]?' checked':'')+'> '+c[1]+'</label>';}).join('')+'</div>';
     h+='<label class="f" for="chg">Write down what you are adjusting or changing because of the event.</label><textarea id="chg" data-f="change" maxlength="1500">'+esc(t.change||'')+'</textarea></div>';
     h+='<div class="card"><h2>4. Update your plan</h2>'+planEditor(r.plan)+'</div>';
-    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+(i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash')+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+    h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="finishYear" type="button">'+finishLabel(r,i,ti)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   }
   if(!ds.length&&!legacy)h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Save and exit</button></div>';
   return h;
+}
+function finishLabel(r,i,ti){
+  var n=paceOf(r).terms.length;
+  if(i===4*n-1&&r.rounds.length>4*n&&!r.seniorChoice)return 'Finish '+ti.label+' and decide what is next';
+  return i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash';
+}
+function showModal(title,body,buttons){
+  var old=document.getElementById('kzm');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='kzm';ov.className='kzm-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','kzm-t');
+  ov.innerHTML='<div class="kzm"><h2 id="kzm-t">'+title+'</h2>'+body+'<div class="row kzm-btns"></div></div>';
+  var row=ov.querySelector('.kzm-btns');
+  buttons.forEach(function(b){var el=document.createElement('button');el.type='button';el.className='btn'+(b.ghost?' ghost':'');el.textContent=b.label;el.addEventListener('click',function(){ov.remove();b.fn();});row.appendChild(el);});
+  document.body.appendChild(ov);tell({kzcr:'top'});var f=row.querySelector('button');if(f)f.focus();
+}
+function congrats(r,graduated){
+  showModal('Congratulations! \ud83c\udf93',
+    '<p>'+(graduated?'You made it. You have graduated, and you finished the College Readiness Assessment.':'You made it through your second senior year and finished the College Readiness Assessment.')+'</p><p class="muted">One step is left: the hotwash. Look back at your plan, the events you faced, and what you learned.</p>',
+    [{label:'Continue to the hotwash',fn:function(){}}]);
+}
+function askGraduate(r){
+  var n=paceOf(r).terms.length;
+  showModal('You finished your first senior year',
+    '<p>Are you ready to <b>graduate</b>, or did life circumstances come up that mean you need a <b>second senior year</b>?</p><p class="muted">If you graduate, you go straight to the hotwash. A second senior year adds another round of events and adjustments to your plan.</p>',
+    [{label:'Graduate and go to the hotwash',fn:function(){
+        r.seniorChoice='graduate';r.graduated=true;r.rounds=r.rounds.slice(0,4*n);r.stage='hotwash';
+        queueSave();flush().then(function(){S.view=viewForRun(r);render();congrats(r,true);});}},
+     {label:'Take a second senior year',ghost:true,fn:function(){
+        r.seniorChoice='second';r.round=4*n;r.rounds[r.round].planBefore=clonePlan(r.plan);
+        queueSave();flush().then(function(){S.view=viewForRun(r);render();});}}]);
 }
 function viewHotwash(){
   var r=S.run,hw=r.hotwash||{};
@@ -396,7 +425,7 @@ function buildReportPdf(r,name){
   table([['Student',name||''],['Completed',r.completedAt?fmtDate(r.completedAt):fmtDate(new Date().toISOString())],['Pace',p.name+' ('+n+' turns)'],['Began',r.start&&r.start.year?r.start.sem+' '+r.start.year:'Not recorded'],['First turn | Last turn',first+'  |  '+last]],130);
   h2('1. The game and your situation');
   para('The College Readiness Assessment is a one-sided wargame. The opposing force is chance, life circumstances, and broader societal headwinds. You built a plan for finishing college, then responded to randomly drawn events one turn at a time, adjusting your goals, strategies, tactics, and tasks as circumstances changed.');
-  para('Across '+n+' turns you faced '+st.events+' events ('+st.rerolls+' re-roll'+(st.rerolls===1?'':'s')+' taken, each adding an event) and wrote '+st.responses+' written responses.');
+  para(''+(r.graduated?'You graduated after your first senior year. ':(r.seniorChoice==='second'?'You took a second senior year. ':''))+'Across '+n+' turns you faced '+st.events+' events ('+st.rerolls+' re-roll'+(st.rerolls===1?'':'s')+' taken, each adding an event) and wrote '+st.responses+' written responses.');
   h2('2. Performance at a glance');
   var neu=(st.type.Neutral||0)+(st.type.Mixed||0);
   var rows=[['Measure','Result',1],['Events faced',''+st.events],['Positive events',st.type.Positive+' ('+pct(st.type.Positive)+')'],['Negative events',st.type.Negative+' ('+pct(st.type.Negative)+')'],['Neutral (decision) events',neu+' ('+pct(neu)+')'],['Re-rolls taken (events added by choice)',''+st.rerolls],['Times you reconsidered your goal',''+st.rec.goal],['Times you reconsidered your strategy',''+st.rec.strategy],['Times you reconsidered your tactics',''+st.rec.tactics],['Times you reconsidered your tasks',''+st.rec.tasks],['Events where you kept the plan as it was',''+st.rec.none]];
@@ -571,9 +600,12 @@ app.addEventListener('click',function(e){
     if(!after.goals.length||!after.strategies.length||!after.tactics.length||!after.tasks.length){setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
     tr.planAfter=after;
     r.plan=clonePlan(after);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
+    var nT=paceOf(r).terms.length;
+    if(r.round===4*nT-1&&r.rounds.length>4*nT&&!r.seniorChoice){queueSave();flush().then(function(){askGraduate(r);});return;}
+    var toHot=false;
     if(r.round<r.rounds.length-1){r.round++;r.rounds[r.round].planBefore=clonePlan(after);}
-    else r.stage='hotwash';
-    queueSave();flush().then(function(){S.view=viewForRun(r);render();});
+    else{r.stage='hotwash';toHot=true;}
+    queueSave();flush().then(function(){S.view=viewForRun(r);render();if(toHot)congrats(r,!!r.graduated);});
   }
   else if(act==='complete'){
     var hw=r.hotwash||{},miss=HOT.slice(0,5).some(function(q){return !String(hw[q[0]]||'').trim();});
