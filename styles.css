@@ -1209,3 +1209,7 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 .cr-formula .cf-path span{display:block;margin-top:8px;font-size:.82rem;color:var(--muted)}
 .cr-formula .cf-path li.grad span{color:var(--accent-t);font-weight:600}
 @media (max-width:520px){.cr-formula{padding:18px 14px 16px}.cr-formula .cf-path span{font-size:.62rem;padding:0 1px}}
+
+.cr-formula{position:relative;overflow:hidden}
+.cr-formula .cf-eq,.cr-formula .cf-path{position:relative;z-index:2}
+.cr-formula .cf-fw{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
