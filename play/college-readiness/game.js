@@ -396,9 +396,8 @@ function buildReportPdf(r,name,imgs){
   var began=r.start&&r.start.year?r.start.sem+' '+r.start.year:'Not recorded';
   /* ---- cover ---- */
   fill([6,20,46]);doc.rect(0,0,W,H,'F');page=1;
-  var ph=0;
-  if(imgs.cover){ph=W*906/900;try{doc.addImage(imgs.cover,'JPEG',0,0,W,ph);}catch(e){ph=0;}}
-  if(ph){for(var k=0;k<40;k++){var y0=ph*.38+k*(ph*.62/40);doc.setGState(new doc.GState({opacity:Math.min(1,.04+k*.026)}));fill([6,20,46]);doc.rect(0,y0,W,ph*.62/40+1,'F');}doc.setGState(new doc.GState({opacity:1}));}
+  if(imgs.cover){try{doc.addImage(imgs.cover,'JPEG',0,0,W,W*906/900);}catch(e){}}
+  fill([6,20,46]);doc.rect(0,H*.47,W,H*.53+1,'F');doc.triangle(0,H*.47,W,H*.47,W,H*.385,'F');
   if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',44,36,40,40);}catch(e){}}
   ink([255,255,255]);doc.setFont('helvetica','bolditalic');doc.setFontSize(41);
   doc.text('THE COLLEGE',44,448);doc.text('READINESS',44,488);ink(PINK);doc.text('ASSESSMENT',44,528);
