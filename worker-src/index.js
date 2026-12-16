@@ -7,7 +7,8 @@ import * as unlock from './api/unlock.js';
 import * as visit from './api/visit.js';
 import * as admin from './api/admin.js';
 import * as instructor from './api/instructor.js';
-import { json, WARGAMES } from './_lib.js';
+import * as game from './api/game.js';
+import { json, WARGAMES, requireStudent, hasAccess } from './_lib.js';
 
 const routes = {
   '/api/join': { POST: join.onRequestPost },
@@ -17,6 +18,7 @@ const routes = {
   '/api/unlock': { POST: unlock.onRequestPost },
   '/api/visit': { POST: visit.onRequestPost },
   '/api/instructor': { GET: instructor.onRequestGet, POST: instructor.onRequestPost },
+  '/api/game': { GET: game.onRequestGet, POST: game.onRequestPost },
   '/api/admin/export': { GET: admin.onRequestGet },
   '/api/wargames-count': { GET: () => json({ count: WARGAMES.length }) },
 };
@@ -39,6 +41,20 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       if (!(await instructor.isInstructor(request, env))) {
         return new Response('<!doctype html><meta charset="utf-8"><title>Instructor access</title><p style="font:16px system-ui;margin:3rem auto;max-width:34rem">These materials need the instructor code. <a href="/#taiwan-invasion">Go back to the Taiwan Invasion page</a> and choose "Instructors only" to enter it.</p>', { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set('Cache-Control', 'private, no-store');
+      out.headers.set('X-Robots-Tag', 'noindex');
+      return out;
+    }
+    if (url.pathname.startsWith('/play/')) {
+      // Digital wargames: only a signed-in student who has unlocked that wargame gets the page and its files.
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+      const gameId = url.pathname.split('/')[2] || '';
+      const s = await requireStudent(request, env);
+      if (!WARGAMES.some((w) => w.id === gameId) || !(await hasAccess(env, s, gameId))) {
+        return new Response(null, { status: 302, headers: { Location: '/#student-library', 'Cache-Control': 'no-store' } });
       }
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);

@@ -794,7 +794,7 @@
             counterinsurgency:'<svg viewBox="0 0 96 64" width="150" height="100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(48 32) rotate(0) scale(1.15)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g><g transform="translate(19 40) rotate(-14) scale(0.9)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g><g transform="translate(77 40) rotate(14) scale(0.9)"><rect x="-9" y="-16" width="18" height="16" rx="5"/><path d="M-4.500 -16v9M0 -16v9M4.500 -16v9"/><path d="M-9 -9c-5 0-6 4-4 7 1.500 2 4 2 5 .5"/><path d="M-6 0v17M6 0v17"/></g></svg>',
             countdown:'<svg viewBox="0 0 48 120" width="40" height="100" aria-hidden="true"><path d="M24 2c4 9 7 20 7 34v58H17V36C17 22 20 11 24 2z" fill="currentColor"/><path d="M17 82L5 108v8l12-6zM31 82l12 26v8l-12-6z" fill="currentColor"/><rect x="17" y="40" width="14" height="4" fill="#0a1f44"/><rect x="17" y="50" width="14" height="4" fill="#0a1f44"/><path d="M20 96h8l-2 16h-4z" fill="currentColor" opacity=".6"/></svg>',
             college:'<svg viewBox="0 0 96 80" width="104" height="86" aria-hidden="true"><path d="M48 8L4 28l44 20 44-20z" fill="currentColor"/><path d="M22 42v18c0 7 12 14 26 14s26-7 26-14V42L48 54z" fill="currentColor" opacity=".8"/><path d="M86 31v26" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="86" cy="60" r="4" fill="currentColor"/></svg>'};
-          var key=w2key(id,soon);
+          var key=w2key(id==='college-readiness'?'college':id,soon);
           if(W[id]){a.appendChild(el('span','lp-mark word',W[id]));}
           else if(ICON[key]){var sp=el('span','lp-mark icon');sp.innerHTML=ICON[key];a.appendChild(sp);}
           else a.appendChild(el('span','lp-mark',title.replace(/^(The|A)\\s+/,'').charAt(0)));
@@ -804,7 +804,7 @@
       var TABS={'taiwan-invasion':'Briefing video \u00b7 Briefing materials\nTwo-player \u00b7 Single-player'};
       var grid=el('div','lib-grid');
       d.wargames.forEach(function(w){
-        if(w.id!=='taiwan-invasion'){
+        if(w.id!=='taiwan-invasion'&&w.id!=='college-readiness'){
           var sc=el('div','lib-card lib-poster lib-soon');
           var sa=art(w.id,w.title);sa.classList.add('soon');sc.appendChild(sa);
           var sb=el('div','lp-body');
@@ -814,20 +814,20 @@
           sc.appendChild(sb);grid.appendChild(sc);return;
         }
         if(!w.locked){
-          var c=el('a','lib-card lib-poster');c.href='#'+w.id;c.setAttribute('aria-label','Open '+w.title);
+          var c=el('a','lib-card lib-poster');c.href=w.id==='college-readiness'?'play/college-readiness/':'#'+w.id;c.setAttribute('aria-label','Open '+w.title);
           c.appendChild(art(w.id,w.title));
           var bd=el('div','lp-body');
-          var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(w.id==='taiwan-invasion'?el('span','lib-lock open','Unlocked'):el('span','lib-lock lib-soon','Coming soon'));bd.appendChild(top);
-          var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
-          bd.appendChild(el('p','lp-tabs',TABS[w.id]||'Briefing video \u00b7 Briefing materials'));
+          var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock open','Unlocked'));bd.appendChild(top);
+          var kw=kwLine(w.id==='college-readiness'?'':w.id,w.title);if(kw)bd.appendChild(kw);
+          bd.appendChild(el('p','lp-tabs',TABS[w.id]||'Single-player \u00b7 Saves to your account'));
           bd.appendChild(el('span','lp-go','Open \u2192'));
           c.appendChild(bd);grid.appendChild(c);return;
         }
         var c=el('div','lib-card lib-poster locked');
         c.appendChild(art(w.id,w.title));
         var bd=el('div','lp-body');
-        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(w.id==='taiwan-invasion'?el('span','lib-lock','\uD83D\uDD12 Locked'):el('span','lib-lock lib-soon','Coming soon'));bd.appendChild(top);
-        var kw=kwLine(w.id,w.title);if(kw)bd.appendChild(kw);
+        var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock','\uD83D\uDD12 Locked'));bd.appendChild(top);
+        var kw=kwLine(w.id==='college-readiness'?'':w.id,w.title);if(kw)bd.appendChild(kw);
         c.appendChild(bd);
         var row=el('div','lib-row');
         var i=el('input');i.type='text';i.placeholder='Access code';i.autocomplete='off';i.setAttribute('aria-label','Access code for '+w.title);row.appendChild(i);
@@ -847,13 +847,14 @@
         bd.appendChild(el('p','lib-note','Enter the access code your instructor gives you for this wargame.'));
         grid.appendChild(c);
       });
+      var hasCollege=d.wargames.some(function(x){return x.id==='college-readiness';});
       var cs=el('div','lib-card lib-poster lib-soon');
       cs.appendChild(art('','The College Readiness Assessment',true));
       var cb=el('div','lp-body');
       var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cb.appendChild(ct);
       var kwc=kwLine('','The College Readiness Assessment');if(kwc)cb.appendChild(kwc);
       cb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
-      cs.appendChild(cb);grid.appendChild(cs);
+      cs.appendChild(cb);if(!hasCollege)grid.appendChild(cs);
       body.appendChild(grid);
     }).catch(function(){welcome.textContent='The student library is unavailable right now. Please try again later.';});
   }

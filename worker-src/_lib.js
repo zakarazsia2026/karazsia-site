@@ -87,6 +87,7 @@ export const normCode = (s) => String(s || '').trim().toUpperCase().replace(/\s+
 // The wargames shown (locked) in the student library. Add new ones here.
 export const WARGAMES = [
   { id: 'taiwan-invasion', title: 'Taiwan Invasion' },
+  { id: 'college-readiness', title: 'The College Readiness Assessment' },
   { id: 'maro', title: 'Mass Atrocity Response Operations' },
   { id: 'cyberwar', title: 'Zero Day: A Cyberwar between Russia and Ukraine' },
   { id: 'counterinsurgency', title: 'Counterinsurgency Operations: Operation Iraqi Freedom' },
@@ -113,4 +114,17 @@ export async function logEvent(env, request, type, fields) {
   try {
     await env.STUDENTS.put('ev:' + t + ':' + Math.random().toString(36).slice(2, 6), '1', { metadata: meta });
   } catch (e) {}
+}
+
+// True when the signed-in student may use a wargame: signed in with the master code, or entered that wargame's access code.
+export async function hasAccess(env, s, id) {
+  if (!s) return false;
+  if (s.m) return true;
+  if (!env.STUDENTS) return false;
+  try {
+    const rec = JSON.parse((await env.STUDENTS.get('student:' + s.e)) || 'null');
+    return !!(rec && Array.isArray(rec.unlocked) && rec.unlocked.includes(id));
+  } catch (e) {
+    return false;
+  }
 }
