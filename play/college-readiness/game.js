@@ -260,9 +260,109 @@ function diffHtml(a,b){
   });
   return out.length?'<p class="diff"><b>Plan changes:</b><br>'+out.join('<br>')+'</p>':'<p class="diff">No changes to the written plan this year.</p>';
 }
+
+/* ---------- performance report (downloadable Word-compatible document) ---------- */
+function turnParts(t){
+  migrate(t);
+  if(t.draws&&t.draws.length)return t.draws.map(function(d){return {e:evOf(d),x:d};}).filter(function(p){return p.e;});
+  if(t.roll1&&t.roll2){var l=LEGACY[''+t.roll1+t.roll2];return l?[{e:l,x:t}]:[];}
+  return [];
+}
+function planDiffCount(a,b){
+  a=clean(a||{});b=clean(b||{});var out={};
+  LEVELS.forEach(function(l){var A=a[l.k]||[],B=b[l.k]||[];out[l.k]={add:B.filter(function(x){return A.indexOf(x)<0;}).length,rem:A.filter(function(x){return B.indexOf(x)<0;}).length};});
+  return out;
+}
+function reportStats(r){
+  var st={turns:r.rounds.length,events:0,type:{Positive:0,Negative:0,Neutral:0,Mixed:0},cat:{},rerolls:0,rec:{goal:0,strategy:0,tactics:0,tasks:0,none:0},chg:{},responses:0};
+  LEVELS.forEach(function(l){st.chg[l.k]={add:0,rem:0};});
+  r.rounds.forEach(function(t){
+    var ps=turnParts(t);st.events+=ps.length;if(t.draws&&t.draws.length>1)st.rerolls+=t.draws.length-1;
+    ps.forEach(function(p){
+      st.type[p.e.type]=(st.type[p.e.type]||0)+1;st.cat[p.e.cat]=(st.cat[p.e.cat]||0)+1;
+      var x=p.x;if(x.impact||x.change)st.responses++;
+      var rc=x.reconsider||{};['goal','strategy','tactics','tasks','none'].forEach(function(k){if(rc[k])st.rec[k]++;});
+      if(x.planBefore&&x.planAfter){var d=planDiffCount(x.planBefore,x.planAfter);LEVELS.forEach(function(l){st.chg[l.k].add+=d[l.k].add;st.chg[l.k].rem+=d[l.k].rem;});}
+    });
+  });
+  var lastP=(r.rounds[r.rounds.length-1]||{}).planAfter||r.plan||{};
+  st.finalPlan=clean(lastP);st.origPlan=clean(r.originalPlan||{});
+  st.goalChanged=JSON.stringify(st.origPlan.goals||[])!==JSON.stringify(st.finalPlan.goals||[]);
+  return st;
+}
+function buildReport(r,name){
+  var st=reportStats(r),p=paceOf(r),n=r.rounds.length;
+  var first=turnInfo(r,0).label,last=turnInfo(r,n-1).label;
+  var E=esc,tdS='style="border:1px solid #999;padding:5px 8px;vertical-align:top"',thS='style="border:1px solid #999;padding:5px 8px;background:#e6ebf5;text-align:left"';
+  var pct=function(x){return st.events?Math.round(100*x/st.events)+'%':'0%';};
+  function ul(a){return a.length?'<ul style="margin:2px 0 0 18px">'+a.map(function(x){return '<li>'+E(x)+'</li>';}).join('')+'</ul>':'<p>—</p>';}
+  var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>The College Readiness Assessment: Performance Report</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:14pt;color:#1f3a6b;border-bottom:1px solid #1f3a6b;margin:18pt 0 6pt}h3{font-size:12pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%}p{margin:3pt 0}</style></head><body>';
+  h+='<h1>The College Readiness Assessment</h1><p style="font-size:13pt"><b>Performance Report</b></p>';
+  h+='<table width="100%"><tr><td '+tdS+'><b>Student</b></td><td '+tdS+'>'+E(name||'')+'</td><td '+tdS+' width="16%"><b>Completed</b></td><td '+tdS+'>'+E(r.completedAt?fmtDate(r.completedAt):fmtDate(new Date().toISOString()))+'</td></tr>';
+  h+='<tr><td '+tdS+'><b>Pace</b></td><td '+tdS+'>'+E(p.name)+' ('+n+' turns)</td><td '+tdS+'><b>Began</b></td><td '+tdS+'>'+E(r.start&&r.start.year?r.start.sem+' '+r.start.year:'Not recorded')+'</td></tr>';
+  h+='<tr><td '+tdS+'><b>First turn</b></td><td '+tdS+'>'+E(first)+'</td><td '+tdS+'><b>Last turn</b></td><td '+tdS+'>'+E(last)+'</td></tr></table>';
+  h+='<h2>1. The game and your situation</h2><p>The College Readiness Assessment is a one-sided wargame. The opposing force is chance, life circumstances, and broader societal headwinds. You built a plan for finishing college, then responded to randomly drawn events one turn at a time, adjusting your goals, strategies, tactics, and tasks as circumstances changed.</p>';
+  h+='<p>Across <b>'+n+' turns</b> you faced <b>'+st.events+' events</b> ('+st.rerolls+' re-roll'+(st.rerolls===1?'':'s')+' taken, each adding an event) and wrote <b>'+st.responses+' written responses</b>.</p>';
+  h+='<h2>2. Performance at a glance</h2><table><tr><th '+thS+'>Measure</th><th '+thS+'>Result</th></tr>';
+  var row=function(a,b){h+='<tr><td '+tdS+'>'+a+'</td><td '+tdS+'>'+b+'</td></tr>';};
+  row('Events faced',st.events);
+  row('Positive events',st.type.Positive+' ('+pct(st.type.Positive)+')');
+  row('Negative events',st.type.Negative+' ('+pct(st.type.Negative)+')');
+  row('Neutral (decision) events',(st.type.Neutral+(st.type.Mixed||0))+' ('+pct(st.type.Neutral+(st.type.Mixed||0))+')');
+  row('Re-rolls taken (events added by choice)',st.rerolls);
+  row('Times you reconsidered your goal',st.rec.goal);
+  row('Times you reconsidered your strategy',st.rec.strategy);
+  row('Times you reconsidered your tactics',st.rec.tactics);
+  row('Times you reconsidered your tasks',st.rec.tasks);
+  row('Events where you kept the plan as it was',st.rec.none);
+  LEVELS.forEach(function(l){row('Plan changes at the '+l.n.toLowerCase()+' level','+'+st.chg[l.k].add+' added, −'+st.chg[l.k].rem+' removed');});
+  row('Did your goal change from start to finish?',st.goalChanged?'Yes':'No');
+  h+='</table>';
+  var cats=Object.keys(st.cat).sort(function(a,b){return st.cat[b]-st.cat[a];});
+  if(cats.length)h+='<h3>Events by category</h3><p>'+cats.map(function(c){return E(c)+': '+st.cat[c];}).join('; ')+'.</p>';
+  var obs=[];
+  var lv=['tasks','tactics','strategy','goal'].map(function(k){return [k,st.rec[k]];}).sort(function(a,b){return b[1]-a[1];});
+  if(st.events){obs.push('You most often reconsidered your '+lv[0][0]+' ('+lv[0][1]+' time'+(lv[0][1]===1?'':'s')+').');
+    obs.push(st.rec.goal===0?'You kept your original goal through every event.':'You reconsidered your goal '+st.rec.goal+' time'+(st.rec.goal===1?'':'s')+'.');
+    if(st.rerolls>0)obs.push('You chose to roll again '+st.rerolls+' time'+(st.rerolls===1?'':'s')+', taking extra chances on positive, negative, or neutral events.');}
+  if(obs.length)h+='<h3>Observations</h3>'+ul(obs);
+  h+='<h2>3. Your plan: start and finish</h2><table><tr><th '+thS+'>Original plan</th><th '+thS+'>Final plan</th></tr><tr><td '+tdS+'>';
+  LEVELS.forEach(function(l){h+='<h3>'+l.pl+'</h3>'+ul(st.origPlan[l.k]||[]);});
+  h+='</td><td '+tdS+'>';
+  LEVELS.forEach(function(l){h+='<h3>'+l.pl+'</h3>'+ul(st.finalPlan[l.k]||[]);});
+  h+='</td></tr></table>';
+  h+='<h2>4. Turn by turn</h2>';
+  r.rounds.forEach(function(t,i){
+    var ps=turnParts(t);if(!ps.length)return;
+    h+='<h3>Turn '+(i+1)+' of '+n+': '+E(turnInfo(r,i).label)+'</h3>';
+    if(t.yearPlan)h+='<p><b>Plan for the turn:</b> '+E(t.yearPlan)+'</p>';
+    ps.forEach(function(q,k){
+      var x=q.x,rc=x.reconsider||{},list=[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None']].filter(function(c){return rc[c[0]];}).map(function(c){return c[1];});
+      h+='<table width="100%" style="margin-top:4pt"><tr><td '+tdS+' colspan="2"><b>'+(ps.length>1?'Event '+(k+1)+' of '+ps.length+(k>0?' (added by rolling again)':'')+': ':'Event: ')+E(q.e.type==='Mixed'?'Neutral':q.e.type)+' · '+E(q.e.cat)+'</b><br>'+E(q.e.text)+'<br><i>Consequence: '+E(q.e.cons)+'</i></td></tr>';
+      h+='<tr><td '+tdS+' width="28%"><b>Effect on goal or timeline</b></td><td '+tdS+'>'+E(x.impact||'—')+'</td></tr>';
+      h+='<tr><td '+tdS+'><b>Reconsidered</b></td><td '+tdS+'>'+E(list.join(', ')||'—')+'</td></tr>';
+      h+='<tr><td '+tdS+'><b>Adjustment</b></td><td '+tdS+'>'+E(x.change||'—')+'</td></tr>';
+      if(x.planBefore&&x.planAfter){var a=clean(x.planBefore),b=clean(x.planAfter),ch=[];LEVELS.forEach(function(l){(b[l.k]||[]).filter(function(v){return (a[l.k]||[]).indexOf(v)<0;}).forEach(function(v){ch.push('+ '+l.n+': '+v);});(a[l.k]||[]).filter(function(v){return (b[l.k]||[]).indexOf(v)<0;}).forEach(function(v){ch.push('− '+l.n+': '+v);});});
+        h+='<tr><td '+tdS+'><b>Plan changes</b></td><td '+tdS+'>'+(ch.length?ch.map(E).join('<br>'):'No changes to the written plan.')+'</td></tr>';}
+      h+='</table>';
+    });
+  });
+  h+='<h2>5. Hotwash and reflection</h2>';
+  HOT.forEach(function(q,i){var a=(r.hotwash||{})[q[0]];h+='<p><b>'+(i+1)+'. '+E(q[1])+'</b></p><p>'+E(a||'—').replace(/\n/g,'<br>')+'</p>';});
+  h+='<p style="margin-top:18pt;color:#555;font-size:9pt">Generated by The College Readiness Assessment, zacharykarazsia.com. This report describes the game you played. It is not a grade.</p></body></html>';
+  return h;
+}
+function downloadReport(r){
+  var safe=function(x){return String(x||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');};
+  var d=(r.completedAt?new Date(r.completedAt):new Date()).toISOString().slice(0,10);
+  var fn='College_Readiness_Assessment_Report'+(S.name?'_'+safe(S.name):'')+'_'+d+'.doc';
+  var blob=new Blob(['﻿',buildReport(r,S.name)],{type:'application/msword'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+}
 function viewSummary(r,fromHistory){
-  var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Use the print button to save this summary as a PDF.</p>';
-  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="print" type="button">Print or save as PDF</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
+  var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Download your performance report as a Word document, or print this page to save it as a PDF.</p>';
+  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report</button><button class="btn ghost" data-act="print" type="button">Print or save as PDF</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
     if(!t)return '';migrate(t);
@@ -417,6 +517,7 @@ app.addEventListener('click',function(e){
     });
   }
   else if(act==='print'){window.print();}
+  else if(act==='report'){if(S.view_run)downloadReport(S.view_run);}
   else if(act==='newfromsum'){S.view='home';render();}
 });
 

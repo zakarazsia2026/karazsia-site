@@ -331,7 +331,14 @@
   document.body.appendChild(m);
   var v=m.querySelector('video'),t=m.querySelector('.vm-title'),ld=m.querySelector('.vm-loading'),last=null,token=0;
   function open(btn){
-    last=btn;var my=++token;t.textContent=btn.dataset.title||'';m.hidden=false;document.body.classList.add('lb-open');
+    last=btn;var my=++token;t.textContent=btn.dataset.title||'';
+    var c15=/College_Readiness/.test(btn.dataset.video||'');
+    [].forEach.call(m.querySelectorAll('.vm-skip button'),function(b,i){
+      if(!b.dataset.d)b.dataset.d=b.dataset.skip+'|'+b.textContent+'|'+b.getAttribute('aria-label');
+      var d=b.dataset.d.split('|');
+      if(c15){var cfg=[['-15','\u2212 15s','Back 15 seconds'],['15','+ 15s','Forward 15 seconds'],null][i];if(cfg){b.hidden=false;b.dataset.skip=cfg[0];b.textContent=cfg[1];b.setAttribute('aria-label',cfg[2]);}else b.hidden=true;}
+      else{b.hidden=false;b.dataset.skip=d[0];b.textContent=d[1];b.setAttribute('aria-label',d[2]);}
+    });m.hidden=false;document.body.classList.add('lb-open');
     v.removeAttribute('src');ld.hidden=false;m.querySelector('.vm-close').focus();
     window.seekableVideo(btn.dataset.video).then(function(u){
       if(my!==token)return;ld.hidden=true;v.src=u||btn.dataset.video;
@@ -1244,5 +1251,20 @@
     if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.kzcr)return;
     if(e.data.kzcr==='h'&&typeof e.data.h==='number')f.style.height=Math.max(300,Math.ceil(e.data.h))+'px';
     else if(e.data.kzcr==='top'){var r=f.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.6)window.scrollTo({top:window.scrollY+r.top-90,behavior:'smooth'});}
+  });
+})();
+
+
+/* Jump back / forward 15 seconds under the College Readiness briefing video */
+(function(){
+  var wrap=document.querySelector('#v-college-readiness .video-wrap');if(!wrap)return;
+  var v=wrap.querySelector('video');if(!v)return;
+  var bar=document.createElement('div');bar.className='vskip';
+  bar.innerHTML='<button type="button" data-d="-15" aria-label="Jump back 15 seconds">\u21ba Back 15s</button><button type="button" data-d="15" aria-label="Jump forward 15 seconds">Forward 15s \u21bb</button>';
+  wrap.parentNode.insertBefore(bar,wrap.nextSibling);
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var d=parseFloat(b.dataset.d),dur=v.duration||Infinity;
+    v.currentTime=Math.max(0,Math.min(dur-0.1,v.currentTime+d));
   });
 })();
