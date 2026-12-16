@@ -115,3 +115,11 @@ html.embed .who{margin-left:0}
 html.embed main{padding:26px 20px 50px}
 
 html.embed,html.embed body{overflow:hidden}
+
+.lvwrap{display:flex;gap:28px;align-items:center;margin-top:10px}
+.lvwrap .levels{flex:1;margin-top:0}
+.funnel{flex:none;width:250px;height:auto}
+@media(max-width:760px){.lvwrap{flex-direction:column;align-items:stretch}.funnel{align-self:center}}
+
+.cats{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){.cats{grid-template-columns:1fr 1fr}}

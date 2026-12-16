@@ -132,8 +132,9 @@ window.addEventListener('beforeunload',function(e){if(pending){e.preventDefault(
 function stepper(idx){
   return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+'</li>';}).join('')+'</ol>';
 }
+var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Task at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Task</text></svg>';
 function levelsTable(){
-  return '<table class="levels"><thead><tr><th>Level</th><th>Key question</th><th>Time period</th></tr></thead><tbody>'+LEVELS.map(function(l){return '<tr><td>'+l.n+'</td><td>'+l.q+'</td><td>'+l.t+'</td></tr>';}).join('')+'</tbody></table>';
+  return '<div class="lvwrap"><table class="levels"><thead><tr><th>Level</th><th>Key question</th><th>Time period</th></tr></thead><tbody>'+LEVELS.map(function(l){return '<tr><td>'+l.n+'</td><td>'+l.q+'</td><td>'+l.t+'</td></tr>';}).join('')+'</tbody></table>'+FUNNEL+'</div>';
 }
 function viewHome(){
   var cur=S.run,h='';
