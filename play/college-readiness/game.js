@@ -138,16 +138,12 @@ function levelsTable(){
 }
 function viewHome(){
   var cur=S.run,h='';
-  h+='<p class="kicker">Wargames and Strategy</p><h1>The College Readiness Wargame</h1>';
-  h+='<p class="lead">A single-player simulation of a four-year college experience. You build a plan, then chance, life circumstances, and broader headwinds test it, one turn at a time.</p>';
+  h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Wargame</h1>';
   if(cur){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
   }
-  h+='<div class="card"><h2>Purpose</h2><ul class="plist"><li>Demonstrate that wargames (and simulations) apply to a wide array of contexts.</li><li>Help you distinguish between goals, strategies, tactics, and tasks.</li><li>Start building a personal plan for finishing college and achieving your goals.</li><li>Think through how uncertainty and challenges can affect your career readiness plan in realistic ways.</li></ul></div>';
-  h+='<div class="card"><h2>How to play</h2><p class="muted">This is a one-sided simulation: you play against an opposing force, and that force is chance, life circumstances, and broader societal headwinds, not another player. You will:</p><ol class="plist"><li><b>Build your plan</b> for going into your freshman year.</li><li>For each of five years (Freshman, Sophomore, Junior, Senior, and Senior Year #2), <b>state your plan</b>, <b>roll a six-sided die twice</b>, and address the event you draw. The first roll picks the category; the second picks the event inside it. Together they make a two-digit event code.</li><li><b>Adjust your goals, strategy, tactics, or tasks</b> as needed to deal with each challenge or benefit.</li><li>Finish with a <b>hotwash and reflection</b>.</li></ol><h3 style="margin-top:18px">The four levels of a plan</h3>'+levelsTable()+'<h3 style="margin-top:18px">Dice roll key</h3><div class="cats">'+[1,2,3,4,5,6].map(function(n){return '<div><b>'+n+'</b>'+esc(CATS[n])+'</div>';}).join('')+'</div></div>';
-  if(!cur)h+='<div class="row" style="margin-top:26px"><button class="btn" data-act="newrun" type="button">Start the wargame</button></div>';
-  h+='<p class="hint" style="margin-top:14px">Your progress saves automatically to your account. You can stop at any point and pick up later, and you can play as many times as you like.</p>';
+  if(!cur)h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="newrun" type="button">Start the wargame</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first. Your progress saves automatically.</p>';
   if(S.history.length){
     h+='<div class="card"><h2>Your previous games</h2><ul class="hist">'+S.history.map(function(r){
       var first=(r.originalPlan&&r.originalPlan.goals&&r.originalPlan.goals[0])||'';
