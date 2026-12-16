@@ -154,7 +154,7 @@ function viewHome(){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
   }
-  if(!cur)h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="newrun" type="button">Start the wargame</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first. Your progress saves automatically.</p>';
+  if(!cur)h+='<div class="row" style="margin-top:22px"><button class="btn btn-xl" data-act="newrun" type="button">Start the game</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first. Your progress saves automatically.</p>';
   if(S.history.length){
     h+='<div class="card"><h2>Your previous games</h2><ul class="hist">'+S.history.map(function(r){
       var first=(r.originalPlan&&r.originalPlan.goals&&r.originalPlan.goals[0])||'';

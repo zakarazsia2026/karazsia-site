@@ -137,3 +137,4 @@ html.embed,html.embed body{overflow:hidden}
 .kzm h2{font-size:1.6rem;margin-bottom:12px}
 .kzm p{margin:0 0 10px}
 .kzm-btns{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+.btn.btn-xl{padding:20px 46px;font-size:1.6rem;border-radius:14px;letter-spacing:.2px}
