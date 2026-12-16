@@ -63,7 +63,7 @@
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});
-  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames','student-library':'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
+  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames','student-library':'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames','college-readiness':'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
   var nav=document.getElementById('nav');
 
   /* Sub-tabs: About Me, Teaching, Research, Service, Model UN and News show a row of sub-tabs at the top; only the chosen sub-tab's content is displayed */
@@ -793,6 +793,7 @@
       function art(id,title,soon){
         var a=el('div','lp-art'+(soon?' soon':''));
         if(id==='taiwan-invasion')a.style.backgroundImage="url('assets/taiwan-maps-cover.jpg?v=5')",a.classList.add('has-img');
+        else if(id==='college-readiness')a.style.backgroundImage="url('assets/college-readiness-rulebook-cover.jpg?v=2')",a.classList.add('has-img');
         else{
           var W={};
           var ICON={
