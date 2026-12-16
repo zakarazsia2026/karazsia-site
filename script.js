@@ -1246,8 +1246,10 @@
 (function(){
   var f=document.getElementById('cr-frame'),b=document.querySelector('#v-college-readiness [data-wgtab="single"]');
   if(!f||!b)return;
-  function load(){if(!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));}
+  function stale(){try{var t=(f.contentDocument&&f.contentDocument.title)||'';return /^(Locked|Not available)/i.test(t)||(f.contentDocument&&/Please sign in|Could not load/.test(f.contentDocument.body.innerText||''));}catch(e){return false;}}
+  function load(){if(!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));else if(stale())f.setAttribute('src',f.getAttribute('data-src')+'?r='+Date.now());}
   b.addEventListener('click',load);
+  window.addEventListener('hashchange',function(){if(location.hash==='#college-readiness'&&f.getAttribute('src'))load();});
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.kzcr)return;
     if(e.data.kzcr==='h'&&typeof e.data.h==='number')f.style.height=Math.max(300,Math.ceil(e.data.h))+'px';
