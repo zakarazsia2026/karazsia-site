@@ -263,7 +263,7 @@ function congrats(r,graduated){
 function askGraduate(r){
   var n=paceOf(r).terms.length;
   showModal('You finished your senior year',
-    '<p>Are you ready to <b>graduate</b>, or did life circumstances come up that means you need a <b>second senior year</b>?</p><p class="muted">If you graduate, you go straight to the hotwash. A second senior year adds another round of events and adjustments to your plan.</p>',
+    '<p>Are you ready to <b>graduate</b>, or did life circumstances come up that mean you need a <b>second senior year</b>?</p><p class="muted">If you graduate, you go straight to the hotwash. A second senior year adds another round of events and adjustments to your plan.</p>',
     [{label:'Graduate and go to the hotwash',fn:function(){
         r.seniorChoice='graduate';r.graduated=true;r.rounds=r.rounds.slice(0,4*n);r.stage='hotwash';
         queueSave();flush().then(function(){S.view=viewForRun(r);render();congrats(r,true);});}},
