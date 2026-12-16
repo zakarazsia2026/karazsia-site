@@ -257,7 +257,7 @@ function showModal(title,body,buttons){
 }
 function congrats(r,graduated){
   showModal('Congratulations! \ud83c\udf93',
-    '<p>'+(graduated?'You made it. You have graduated, and you finished the College Readiness Assessment.':'You made it through your second senior year and finished the College Readiness Assessment.')+'</p><p class="muted">One step is left: the hotwash. Look back at your plan, the events you faced, and what you learned.</p>',
+    '<p>You made it! Thanks for completing the College Readiness Assessment.'+'</p><p class="muted">One step is left: the hotwash. Look back at your plan, the events you faced, and what you learned.</p>',
     [{label:'Continue to the hotwash',fn:function(){}}]);
 }
 function askGraduate(r){
