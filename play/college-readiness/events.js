@@ -1,4 +1,4 @@
-/* Event deck for The College Readiness Wargame. Each event: [type, what happens, what it means for your plan, (original dice code)] */
+/* Event deck for The College Readiness Assessment. Each event: [type, what happens, what it means for your plan, (original dice code)] */
 window.KZCR_DECK=[
 {
 "id": 1,

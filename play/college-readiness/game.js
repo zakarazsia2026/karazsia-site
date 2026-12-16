@@ -1,4 +1,4 @@
-/* The College Readiness Wargame: single-player, digital. Progress is saved to the player's account. */
+/* The College Readiness Assessment: single-player, digital. Progress is saved to the player's account. */
 (function(){
 'use strict';
 var GAME='college-readiness';
@@ -149,7 +149,7 @@ function levelsTable(){
 }
 function viewHome(){
   var cur=S.run,h='';
-  h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Wargame</h1>';
+  h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1>';
   if(cur){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
