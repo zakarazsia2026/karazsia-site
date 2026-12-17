@@ -1318,22 +1318,49 @@
 })();
 
 
-/* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 4 seconds, closable with the X */
+/* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 8 seconds, closable with the X */
 (function(){
-  var SHOW=4000,ov=null,timer=0,raf=0;
+  var SHOW=8000,ov=null,timer=0,raf=0;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function close(){
     if(!ov)return;var o=ov;ov=null;clearTimeout(timer);cancelAnimationFrame(raf);
     document.removeEventListener('keydown',onKey);
+    setTimeout(audioStop,600);
     o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},500);
+  }
+  var ac=null,master=null,muted=false,noiseBuf=null;
+  function audioStart(){
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
+      var n=ac.sampleRate*1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
+      if(ac.state==='suspended')ac.resume();}catch(e){ac=null;}
+  }
+  function audioStop(){try{if(ac)ac.close();}catch(e){}ac=null;master=null;}
+  function noise(t0,dur,type,f0,f1,vol,q){
+    var src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);if(q)f.Q.value=q;
+    var g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    src.connect(f);f.connect(g);g.connect(master);src.start(t0);src.stop(t0+dur+.05);
+  }
+  function sfxLaunch(){
+    if(!ac||ac.state!=='running')return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(1500,t+.55);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+.65);
+  }
+  function sfxBurst(){
+    if(!ac||ac.state!=='running')return;var t=ac.currentTime;
+    noise(t,.7,'lowpass',900,70,.9,0);
+    var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.4);
+    g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5);
+    for(var i=0;i<9;i++)noise(t+.08+Math.random()*.7,.05,'highpass',3000+Math.random()*3000,2500,.25,0);
   }
   function onKey(e){if(e.key==='Escape')close();}
   function fireworks(cv){
     var ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=window.innerWidth,H=window.innerHeight;
     cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],t=0;
-    function launch(){rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:COL[Math.floor(Math.random()*COL.length)]});}
-    function burst(r){var n=46+Math.floor(Math.random()*20),c2=COL[Math.floor(Math.random()*COL.length)];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,s=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:i%3===0?c2:r.col});}}
+    function launch(){sfxLaunch();rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:COL[Math.floor(Math.random()*COL.length)]});}
+    function burst(r){sfxBurst();var n=46+Math.floor(Math.random()*20),c2=COL[Math.floor(Math.random()*COL.length)];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,s=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:i%3===0?c2:r.col});}}
     function frame(){
       if(!ov)return;
       ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,0,W,H);
@@ -1353,11 +1380,14 @@
   function show(){
     if(ov)return;
     ov=document.createElement('div');ov.id='cr-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','15 times 2 times 4 equals Graduation');
-    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><div class="cri-body"><p class="cri-k">The College Readiness Assessment</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
+    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-k">The College Readiness Assessment</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
     document.body.appendChild(ov);
     ov.querySelector('.cri-x').addEventListener('click',close);
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.addEventListener('keydown',onKey);
+    var sb=ov.querySelector('.cri-snd');
+    sb.addEventListener('click',function(){muted=!muted;if(master)master.gain.value=muted?0:.5;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(ac&&ac.state==='suspended')ac.resume();});
+    if(!reduce)audioStart();else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
     timer=setTimeout(close,SHOW);
