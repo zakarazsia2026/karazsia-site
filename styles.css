@@ -1243,7 +1243,7 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 #cr-intro .cri-go:active{transform:none}
 #v-college-readiness .cr-tgl{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:6px 8px 6px 16px;border:1px solid #3b62a8;border-radius:999px;background:#0b1f3f;color:#fff}
 #v-college-readiness .cr-tgl[hidden]{display:none}
-#v-college-readiness .cr-tgl-eq{font-family:var(--serif);font-weight:700;font-size:1.05rem;letter-spacing:.01em}
+#v-college-readiness .cr-tgl-eq{font-family:var(--serif);font-weight:400;font-size:1.05rem;letter-spacing:.01em}
 #v-college-readiness .cr-tgl-st{font-size:.85rem;color:#c9d4e8;border-left:1px solid #3b62a8;padding-left:12px}
 #v-college-readiness .cr-seg{display:inline-flex;background:#173360;border-radius:999px;padding:3px}
 #v-college-readiness .cr-seg button{border:0;background:transparent;color:#c9d4e8;font:600 .85rem var(--sans);padding:6px 16px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
