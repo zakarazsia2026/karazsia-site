@@ -142,7 +142,7 @@ window.addEventListener('beforeunload',function(e){if(pending){e.preventDefault(
 
 /* ---------- views ---------- */
 function stepper(idx){
-  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+'</li>';}).join('')+'</ol>';
+  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -703,7 +703,12 @@ app.addEventListener('click',function(e){
   if(t.dataset.add){var a=r.plan[t.dataset.add];if(a.length<14){a.push('');queueSave();render(true);}return;}
   if(t.dataset.rm){var arr=r.plan[t.dataset.rm];if(arr.length>1){arr.splice(+t.dataset.i,1);queueSave();render(true);}return;}
   var act=t.dataset.act;
-  if(act==='newrun'){
+  if(act==='restart'){
+    showModal('Restart the game?','<p>Your current game will be deleted and you will start over by choosing a pace. This cannot be undone.</p>',[{label:'Restart the game',fn:function(){
+      var go=function(){S.run=null;pending=false;S.view='pace';render();};
+      if(S.run)Store.post({action:'discard'}).then(go);else go();}},{label:'Keep playing',ghost:true,fn:function(){}}]);
+  }
+  else if(act==='newrun'){
     var goStart=function(){S.view='start';render();};
     if(S.run)showModal('Start a new game?','<p>Your game in progress will be deleted when you pick a pace for the new one.</p>',[{label:'Start a new game',fn:goStart},{label:'Keep my game',ghost:true,fn:function(){}}]);
     else goStart();
