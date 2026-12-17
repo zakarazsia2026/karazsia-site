@@ -194,3 +194,4 @@ html.embed,html.embed body{overflow:hidden}
 .miss:focus,.miss:focus-visible{outline:3px solid #ff4b55!important}
 .shuffle .sh-c.sh-done{color:var(--accent-t)}
 .dice-table{display:block;width:100%;max-width:960px;height:auto;margin:6px auto;border-radius:16px;border:1px solid var(--line)}
+.dice-table{cursor:pointer}

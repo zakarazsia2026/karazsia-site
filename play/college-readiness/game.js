@@ -652,7 +652,6 @@ function shuffleThen(after,info){
     for(var k=0;k<2;k++){var s=(u-.6-k*.12)/1.9,vv=dv[k],x,y,a;if(u<.6-k*.12)continue;
       if(s<1){var e=ease(s);x=130+(dx[k]-130)*e;y=dy[k]-170*Math.abs(Math.sin(Math.PI*3*s))*Math.pow(1-s,1.4);a=(1-e)*(10+k*3)+k*.2;if(s<.88)vv=Math.floor(hs(Math.floor(u*30/2)*3+k)*6)+1;}else{x=dx[k];y=dy[k];a=k*.2-.1;}
       die(x,y,a,vv,k?'#f5f7fb':'#ffe9e6');}
-    if(u>2.7){g.globalAlpha=ease((u-2.7)/.4);g.fillStyle='#ff6b73';g.font='bold 11px Arial';g.textAlign='center';g.fillText('CATEGORY',480,42);g.fillStyle='#fff';g.font='500 26px Georgia';g.fillText(info.cat||'',480,72);g.globalAlpha=1;}
     var sh=(u-3.0)/1.4,fan=ease((u-4.4)/1.1),scan=(u-5.6)/1.1,pk=ease((u-6.7)/.9),fl=(u-7.4)/.6;
     for(var j=0;j<N;j++){var i=j,p=slot(i),x,y,a=0,al=1,sc=1,lift=0;
       if(fan<=0||(sh<1&&u<4.4)){var ph=Math.max(0,Math.min(1,sh)),env=Math.sin(Math.PI*ph);x=DK.x+(j-4.5)*1+(j%2?1:-1)*(52*env*Math.abs(Math.sin(ph*9+j*.4)));y=DK.y-(j-4.5)*1.2+10*env*Math.sin(ph*13+j);a=(j%2?1:-1)*.22*env*Math.sin(ph*9);}
@@ -663,15 +662,18 @@ function shuffleThen(after,info){
       g.globalAlpha=al;
       if(i===pick&&u>=7.4){var sxx=Math.max(.02,Math.abs(Math.cos(Math.PI*Math.min(1,fl))));card(x,y,a,sc,sxx,fl<.5?back:front);}else card(x,y,a,sc,1,back);
       g.globalAlpha=1;}
+    if(u>=8.3){g.globalAlpha=ease((u-8.3)/.4)*(.65+.35*Math.sin(u*4));g.fillStyle='#c9d4e8';g.font='13px Arial';g.textAlign='center';g.fillText('Click anywhere to continue',480,462);g.globalAlpha=1;}
   }
-  var END=8.0+8/K,done=false;
+  var END=8.0+10/K,done=false,cur=0;
   function loop(){
     if(done)return;
     if(!document.body.contains(cv)){done=true;after();return;}
-    var u=(Date.now()-t0)/1000/K;
+    var u=(Date.now()-t0)/1000/K;cur=u;
     if(u>=END){done=true;frame(END);after();return;}
     frame(u);requestAnimationFrame(loop);
   }
+  function skip(){if(done||cur<8.0)return;done=true;after();}
+  cv.addEventListener('click',skip);cv.tabIndex=0;cv.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();skip();}});
   loop();
 }
 app.addEventListener('click',function(e){
