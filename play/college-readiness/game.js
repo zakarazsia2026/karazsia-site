@@ -144,15 +144,16 @@ window.addEventListener('beforeunload',function(e){if(pending){e.preventDefault(
 /* ---------- page navigation (Back / Forward) and progress bars ---------- */
 function turnCount(r){var n=paceOf(r).terms.length;return r.seniorChoice?r.rounds.length:Math.min(r.rounds.length,4*n);}
 function pageList(r){
-  var L=[{k:'plan',tag:0},{k:'plan2',tag:0}],n=turnCount(r);
+  var L=[{k:'plan',tag:0}],n=turnCount(r);
+  PROF.forEach(function(g,j){L.push({k:'prof',g:j,tag:0});});
   for(var i=0;i<n;i++)L.push({k:'turn',i:i,tag:turnInfo(r,i).year+1});
   L.push({k:'hot',tag:6});return L;
 }
 function frontier(r){
   var n=turnCount(r);
-  if(r.stage==='plan')return 0;if(r.stage==='plan2')return 1;
-  if(r.stage==='round')return 2+Math.min(r.round,n-1);
-  return 2+n;
+  if(r.stage==='plan')return 0;if(r.stage==='plan2')return 1+Math.min(r.p2||0,PROF.length-1);
+  if(r.stage==='round')return 1+PROF.length+Math.min(r.round,n-1);
+  return 1+PROF.length+n;
 }
 function dispIdx(r){return S.pg!=null?S.pg:frontier(r);}
 function tagBar(r,tag){
@@ -172,9 +173,10 @@ function viewPlanRO(){
   h+='<div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||r.plan||{})+'</div>';
   return h;
 }
-function viewPlan2RO(){
-  var r=S.run,h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan (cont.)</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
-  h+=profileHtml(r)||'<div class="card"><p class="muted">You did not fill in any of these boxes.</p></div>';
+function viewPlan2RO(g){
+  var r=S.run,G=PROF[g],h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(g+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
+  var p=r.profile||{},rows=G.f.filter(function(f){return String(p[f.k]||'').trim();});
+  h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+(rows.length?rows.map(function(f){return '<p class="ans"><b style="color:var(--text)">'+esc(f.l)+'</b> '+esc(p[f.k])+'</p>';}).join(''):'<p class="muted">You did not fill in any of these boxes.</p>')+'</div>';
   return h;
 }
 function viewTurnRO(r,i){
@@ -193,7 +195,7 @@ function viewTurnRO(r,i){
 function reviewPage(){
   var r=S.run,pg=pageList(r)[S.pg];if(!pg)return null;
   if(pg.k==='plan')return r.stage==='plan2'?viewPlan():viewPlanRO();
-  if(pg.k==='plan2')return viewPlan2RO();
+  if(pg.k==='prof')return r.stage==='plan2'?viewPlan2(pg.g):viewPlan2RO(pg.g);
   if(pg.k==='turn')return viewTurnRO(r,pg.i);
   return null;
 }
@@ -279,11 +281,11 @@ function profField(r,f){
   if(f.t==='select')return '<div class="pfld">'+lab+'<select id="'+id+'" data-prof="'+f.k+'">'+f.o.map(function(o){return '<option value="'+esc(o)+'"'+(v===o?' selected':'')+'>'+esc(o||'Choose one')+'</option>';}).join('')+'</select></div>';
   return '<div class="pfld">'+lab+'<input id="'+id+'" type="'+(f.t==='num'?'number':'text')+'"'+(f.t==='num'?' min="0" max="168" step="any" inputmode="decimal"':' maxlength="120"')+' data-prof="'+f.k+'" value="'+esc(v)+'"></div>';
 }
-function viewPlan2(){
-  var r=S.run;
-  var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan (cont.)</h1><p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>';
-  PROF.forEach(function(g){h+='<div class="card"><h2>'+esc(g.g)+'</h2>'+g.f.map(function(f){return profField(r,f);}).join('')+'</div>';});
-  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+function viewPlan2(k){
+  var r=S.run;k=k||0;var G=PROF[k],last=k===PROF.length-1;
+  var h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(k+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>':'');
+  h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+G.f.map(function(f){return profField(r,f);}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:22px">'+(last?'<button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button>':'<button class="btn" data-act="plan2Next" data-k="'+k+'" type="button">Continue</button>')+'<button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
 function profileHtml(r){
@@ -675,7 +677,7 @@ function render(keep){
   else if(S.view==='pace')h+=viewPace();
   else if(S.view==='start')h+=viewStart();
   else if(S.view==='plan')h+=viewPlan();
-  else if(S.view==='plan2')h+=viewPlan2();
+  else if(S.view==='plan2')h+=viewPlan2(S.run.p2||0);
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
@@ -862,10 +864,14 @@ app.addEventListener('click',function(e){
     if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){flagBad(badPlan(cp));setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
     r.originalPlan=clonePlan(cp);r.rounds[0].planBefore=clonePlan(cp);
     r.plan=clonePlan(cp);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
-    r.stage='plan2';r.profile=r.profile||{};
+    r.stage='plan2';r.profile=r.profile||{};r.p2=r.p2||0;
     queueSave();flush().then(function(){S.view='plan2';render();tell({kzcr:'top'});});
   }
-  else if(act==='plan2Back'){r.stage='plan';queueSave();flush().then(function(){S.view='plan';render();});}
+  else if(act==='plan2Next'){
+    var k=+t.dataset.k,nx=k+1;if(nx>(r.p2||0))r.p2=nx;
+    if(nx===r.p2){S.pg=null;S.view='plan2';}else S.pg=nx+1;
+    queueSave();flush().then(function(){render();});
+  }
   else if(act==='plan2Done'){
     r.stage='round';r.round=0;
     queueSave();flush().then(function(){S.view='round';render();});
