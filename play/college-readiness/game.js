@@ -240,7 +240,8 @@ function openCork(r){
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
-  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;
+  var two2=!!(S.run&&S.run.seniorChoice==='second');
+  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;if(i===5&&!two2)return '';
     if(rr){var fi=-1;pageList(rr).some(function(q,j){if(q.tag===i){fi=j;return true;}return false;});go=fi>=0&&fi<=frontier(rr);}
     return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
 }
