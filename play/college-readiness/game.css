@@ -262,3 +262,7 @@ html.embed,html.embed body{overflow:hidden}
 .jp-b{position:absolute;top:-44px;transform:translateX(-50%);background:#fff;color:#0b1f3d;font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap;transition:left 1.6s ease-in-out;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .jp-b:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @media (prefers-reduced-motion:reduce){.jp-b{transition:none}}
+
+textarea{overflow:hidden;resize:none}
+.pfld textarea{resize:none}
+textarea.pln{min-height:0;padding:10px 12px;line-height:1.35}

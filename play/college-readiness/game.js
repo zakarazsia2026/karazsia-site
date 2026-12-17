@@ -271,7 +271,7 @@ function planEditor(plan){
   return LEVELS.map(function(l){
     var arr=plan[l.k];
     return '<div class="lvl"><h3>'+l.pl+' <span class="q">'+l.q+' ('+l.t+')</span></h3>'+arr.map(function(v,i){
-      return '<div class="item"><span class="n">'+(i+1)+'.</span><input type="text" maxlength="300" data-plan="'+l.k+'" data-i="'+i+'" value="'+esc(v)+'" aria-label="'+l.n+' '+(i+1)+'"><button class="x" type="button" data-rm="'+l.k+'" data-i="'+i+'" aria-label="Remove '+l.n+' '+(i+1)+'">&times;</button></div>';
+      return '<div class="item"><span class="n">'+(i+1)+'.</span><textarea class="pln" rows="1" maxlength="300" data-plan="'+l.k+'" data-i="'+i+'" aria-label="'+l.n+' '+(i+1)+'">'+esc(v)+'</textarea><button class="x" type="button" data-rm="'+l.k+'" data-i="'+i+'" aria-label="Remove '+l.n+' '+(i+1)+'">&times;</button></div>';
     }).join('')+'<button class="btn ghost sm add" type="button" data-add="'+l.k+'">+ Add another '+l.n.toLowerCase()+'</button></div>';
   }).join('');
 }
@@ -745,6 +745,7 @@ function render(keep){
   app.innerHTML=h;
   window.scrollTo(0,keep?y0:0);
   animJourney();
+  [].forEach.call(app.querySelectorAll('textarea'),grow);
   sendH();if(!keep)tell({kzcr:'top'});
 }
 function viewForRun(r){return r.stage==='plan'?(startDone(r)?'plan':'sdate'):r.stage==='plan2'?'plan2':r.stage==='hotwash'?'hotwash':'round';}
@@ -759,7 +760,10 @@ function badPlan(cp){var o=[];LEVELS.forEach(function(l){if(!cp[l.k].length){var
 function badResp(d,rc){var o=[];if(!String(d.impact||'').trim())o.push(document.getElementById('imp'));if(!String(d.change||'').trim())o.push(document.getElementById('chg'));var any=rc.goal||rc.strategy||rc.tactics||rc.tasks||rc.none;if(!any)o.push(app.querySelector('.checks'));return o;}
 
 /* ---------- events ---------- */
+function grow(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pln'))e.preventDefault();});
 app.addEventListener('input',function(e){
+  if(e.target.tagName==='TEXTAREA'){grow(e.target);sendH();}
   var t=e.target,r=S.run;if(!r)return;
   if(t.classList&&t.classList.contains('miss')){t.classList.remove('miss');if(t.dataset.plan&&String(t.value).trim())[].forEach.call(app.querySelectorAll('[data-plan='+t.dataset.plan+'].miss'),function(x){x.classList.remove('miss');});}
   if(t.dataset.plan){r.plan[t.dataset.plan][+t.dataset.i]=t.value;queueSave();}
