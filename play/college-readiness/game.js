@@ -179,7 +179,7 @@ function sampleBox(){
 }
 function viewPace(){
   var h='<p class="kicker">Before you begin</p><h1>Choose your pace</h1><p class="lead">How long should each turn last? You will play four years. At the end of your first senior year you can graduate, or take a second senior year if life circumstances came up. A shorter turn means more events to face.</p>';
-  h+='<div class="paces">'+['summer','semester','year'].map(function(k,n){var p=PACES[k],turns=5*p.terms.length;return '<button type="button" class="pace" data-act="pickpace" data-pace="'+k+'"><span class="pl">Option '+'ABC'.charAt(n)+'</span><b>'+esc(p.name)+'</b><span class="pd">'+esc(p.desc)+'</span><span class="pt">'+turns+' turns</span></button>';}).join('')+'</div>';
+  h+='<div class="paces">'+['summer','semester','year'].map(function(k,n){var p=PACES[k],turns=5*p.terms.length;return '<button type="button" class="pace" data-act="pickpace" data-pace="'+k+'"><span class="pl">Option '+'ABC'.charAt(n)+'</span><b>'+esc(p.name)+'</b><span class="pd">'+esc(p.desc)+'</span><span class="pt">'+turns+' turns &bull; '+['Immersive','Standard','Sprint'][n]+'</span></button>';}).join('')+'</div>';
   h+='<div class="row" style="margin-top:22px"><button class="btn ghost" data-act="home" type="button">Back</button></div>';
   return h;
 }
