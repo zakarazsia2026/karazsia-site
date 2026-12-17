@@ -1251,6 +1251,6 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 #v-college-readiness .cr-seg button.is-on{background:#e0232e;color:#fff}
 #v-college-readiness .cr-seg button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
-#cr-intro .cri-bar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;width:min(560px,80vw);height:12px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;pointer-events:none}
+#cr-intro .cri-bar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;width:min(560px,80vw);height:6px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;pointer-events:none}
 #cr-intro .cri-bar i{display:block;width:100%;height:100%;border-radius:999px;background:#f2b84b;animation:crbar linear forwards;will-change:transform}
 @keyframes crbar{from{transform:translateX(0)}to{transform:translateX(-100%)}}
