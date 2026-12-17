@@ -37,8 +37,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
 .cats div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.95rem}
 .cats b{display:inline-block;width:1.5em;color:var(--accent-t);font-family:var(--serif)}
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 26px;list-style:none}
-.steps li{font-size:.78rem;padding:5px 11px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.steps{display:flex;flex-wrap:wrap;gap:16px 6px;margin:0 0 30px;list-style:none}
+.steps li{position:relative;font-size:.78rem;padding:5px 11px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
 .steps li.done{background:var(--surface-2);color:var(--text)}
 .steps li.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 label.f{display:block;font-weight:600;margin:16px 0 6px}
@@ -213,3 +213,9 @@ html.embed,html.embed body{overflow:hidden}
 .pfld textarea,.pfld select,.pfld input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0b1f3f);color:var(--text);font:inherit;font-size:1rem}
 .pfld textarea{resize:vertical;min-height:76px}
 .pfld input[type=number]{max-width:200px}
+
+.steps .pb{position:absolute;left:8px;right:8px;bottom:-8px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.steps .pb i{display:block;height:100%;border-radius:3px;background:#f2b84b;transition:width .4s ease}
+.pgnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:36px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.pgn-c{color:var(--muted);font-size:.9rem}
+.pgnav .btn:disabled{opacity:.4;cursor:not-allowed}

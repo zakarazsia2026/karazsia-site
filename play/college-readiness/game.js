@@ -81,7 +81,7 @@ var STEPS=['Plan','Freshman','Sophomore','Junior','Senior','Senior #2','Hotwash'
 
 var PROD=/(^|\.)zacharykarazsia\.com$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var app=document.getElementById('app'),savedEl=document.getElementById('saved'),whoEl=document.getElementById('who'),banner=document.getElementById('banner');
-var S={name:'',run:null,history:[],view:'home',view_run:null};
+var S={name:'',run:null,history:[],view:'home',view_run:null,pg:null};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -141,8 +141,65 @@ window.addEventListener('pagehide',function(){if(pending)flush();});
 window.addEventListener('beforeunload',function(e){if(pending){e.preventDefault();e.returnValue='';}});
 
 /* ---------- views ---------- */
+/* ---------- page navigation (Back / Forward) and progress bars ---------- */
+function turnCount(r){var n=paceOf(r).terms.length;return r.seniorChoice?r.rounds.length:Math.min(r.rounds.length,4*n);}
+function pageList(r){
+  var L=[{k:'plan',tag:0},{k:'plan2',tag:0}],n=turnCount(r);
+  for(var i=0;i<n;i++)L.push({k:'turn',i:i,tag:turnInfo(r,i).year+1});
+  L.push({k:'hot',tag:6});return L;
+}
+function frontier(r){
+  var n=turnCount(r);
+  if(r.stage==='plan')return 0;if(r.stage==='plan2')return 1;
+  if(r.stage==='round')return 2+Math.min(r.round,n-1);
+  return 2+n;
+}
+function dispIdx(r){return S.pg!=null?S.pg:frontier(r);}
+function tagBar(r,tag){
+  var L=pageList(r),tot=0,pos=-1,d=dispIdx(r);
+  L.forEach(function(p,j){if(p.tag===tag){tot++;if(j===d)pos=tot;}});
+  if(tot<2)return '';
+  var cur=L[d]?L[d].tag:0,pct=cur>tag?100:cur<tag?0:Math.round(100*pos/tot);
+  return '<span class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progress through this step"><i style="width:'+pct+'%"></i></span>';
+}
+function navBar(r){
+  var L=pageList(r),d=dispIdx(r),f=frontier(r);
+  return '<div class="pgnav noprint"><button class="btn ghost" data-act="navBack" type="button"'+(d<=0?' disabled':'')+'>\u2190 Back</button><span class="pgn-c">Page '+(d+1)+' of '+L.length+'</span><button class="btn ghost" data-act="navFwd" type="button"'+(d>=f?' disabled title="Finish this page to move ahead"':'')+'>Forward \u2192</button></div>';
+}
+function viewPlanRO(){
+  var r=S.run,h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
+  h+='<div class="card"><h2>Your starting point</h2><p class="ans">Began: '+esc((r.start&&r.start.year)?r.start.sem+' '+r.start.year:'Not recorded')+'</p></div>';
+  h+='<div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||r.plan||{})+'</div>';
+  return h;
+}
+function viewPlan2RO(){
+  var r=S.run,h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan (cont.)</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
+  h+=profileHtml(r)||'<div class="card"><p class="muted">You did not fill in any of these boxes.</p></div>';
+  return h;
+}
+function viewTurnRO(r,i){
+  var t=r.rounds[i];migrate(t);var ti=turnInfo(r,i);
+  var h=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+turnCount(r)+(ti.tag?' &middot; '+esc(ti.tag):'')+'</p><h1>'+esc(ti.title)+'</h1><p class="lead">You are looking back at a finished turn. Your answers are locked. Use Forward to return to where you were.</p>';
+  h+='<div class="card"><h2>Your plan for the '+ti.span+'</h2><p class="ans">'+esc(t.yearPlan||'\u2014')+'</p></div>';
+  var parts=(t.draws&&t.draws.length)?t.draws.map(function(d){return {e:evOf(d),x:d};}):((t.roll1&&t.roll2)?[{e:turnEvents(t)[0],x:t}]:[]);
+  parts=parts.filter(function(q){return q.e;});
+  h+='<div class="card"><h2>Your event'+(parts.length>1?'s':'')+'</h2>'+(parts.length?parts.map(function(q,k){
+    var x=q.x,rc=x.reconsider||{},list=[['goal','Goal'],['strategy','Strategy'],['tactics','Tactics'],['tasks','Tasks'],['none','None']].filter(function(c){return rc[c[0]];}).map(function(c){return c[1];});
+    return evCard(q.e,false,k+1,parts.length)+'<p class="ans"><b style="color:var(--text)">Effect:</b> '+esc(x.impact||'\u2014')+'</p><p class="ans"><b style="color:var(--text)">Reconsidered:</b> '+esc(list.join(', ')||'\u2014')+'</p><p class="ans"><b style="color:var(--text)">Adjusted:</b> '+esc(x.change||'\u2014')+'</p>';
+  }).join(''):'<p class="muted">No event was recorded for this turn.</p>')+'</div>';
+  if(t.planAfter)h+='<div class="card"><h2>Your plan after this turn</h2>'+planHtml(t.planAfter)+'</div>';
+  return h;
+}
+function reviewPage(){
+  var r=S.run,pg=pageList(r)[S.pg];if(!pg)return null;
+  if(pg.k==='plan')return r.stage==='plan2'?viewPlan():viewPlanRO();
+  if(pg.k==='plan2')return viewPlan2RO();
+  if(pg.k==='turn')return viewTurnRO(r,pg.i);
+  return null;
+}
 function stepper(idx){
-  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
+  var rr=(S.run&&S.view!=='summary'&&['plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
+  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+(rr?tagBar(rr,i):'')+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -226,7 +283,7 @@ function viewPlan2(){
   var r=S.run;
   var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan (cont.)</h1><p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>';
   PROF.forEach(function(g){h+='<div class="card"><h2>'+esc(g.g)+'</h2>'+g.f.map(function(f){return profField(r,f);}).join('')+'</div>';});
-  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="plan2Back" type="button">Back</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
 function profileHtml(r){
@@ -611,7 +668,10 @@ if(EMBED){if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.bo
 function render(keep){
   var y0=window.scrollY,h='';
   if(!PROD)h='<div class="demo">Preview mode: your progress is saved only in this browser. On the live site it saves to your account.</div>';
-  if(S.view==='home')h+=viewHome();
+  var NAVV=['plan','plan2','round','hotwash'],rv=null;
+  if(S.run&&S.pg!=null&&NAVV.indexOf(S.view)>=0){if(S.pg>=frontier(S.run))S.pg=null;else rv=reviewPage();}
+  if(rv!==null)h+=rv;
+  else if(S.view==='home')h+=viewHome();
   else if(S.view==='pace')h+=viewPace();
   else if(S.view==='start')h+=viewStart();
   else if(S.view==='plan')h+=viewPlan();
@@ -619,6 +679,7 @@ function render(keep){
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
+  if(S.run&&NAVV.indexOf(S.view)>=0)h+=navBar(S.run);
   app.innerHTML=h;
   window.scrollTo(0,keep?y0:0);
   animJourney();
@@ -769,6 +830,14 @@ app.addEventListener('click',function(e){
   if(t.dataset.add){var a=r.plan[t.dataset.add];if(a.length<14){a.push('');queueSave();render(true);}return;}
   if(t.dataset.rm){var arr=r.plan[t.dataset.rm];if(arr.length>1){arr.splice(+t.dataset.i,1);queueSave();render(true);}return;}
   var act=t.dataset.act;
+  if(act==='navBack'||act==='navFwd'){
+    if(!r||document.querySelector('canvas.dice-table'))return;
+    var f=frontier(r),d=dispIdx(r),nx=act==='navBack'?d-1:d+1;
+    if(nx<0||nx>f)return;
+    if(nx>=f){S.pg=null;S.view=viewForRun(r);}else S.pg=nx;
+    render();return;
+  }
+  S.pg=null;
   if(act==='restart'){
     showModal('Restart the game?','<p>Your current game will be deleted and you will start over by choosing a pace. This cannot be undone.</p>',[{label:'Restart the game',fn:function(){
       var go=function(){S.run=null;pending=false;S.view='pace';render();};
