@@ -168,7 +168,7 @@ function tagBar(r,tag,label){
 function trackHtml(r){
   var L=pageList(r),d=dispIdx(r),tag=L[d]?L[d].tag:0,pos=0,tot=0,segs='';
   L.forEach(function(p,j){if(p.tag===tag){tot++;if(j===d)pos=tot;}});
-  if(tot<2)return '';
+  if(tot<2||tag>=1)return '';
   for(var k=1;k<=tot;k++)segs+='<i class="'+(k<pos?'d':k===pos?'c':'')+'"></i>';
   return '<div class="trk noprint" role="progressbar" aria-valuemin="1" aria-valuemax="'+tot+'" aria-valuenow="'+pos+'" aria-label="Progress through '+esc(STEPS[tag])+'"><span class="trk-l">'+esc(STEPS[tag])+' \u00b7 '+(tag===0?'Page ':'Turn ')+pos+' of '+tot+'</span><div class="trk-s">'+segs+'</div></div>';
 }
