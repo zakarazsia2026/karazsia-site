@@ -1446,3 +1446,14 @@
   window.addEventListener('hashchange',check);
   if(location.hash==='#college-readiness')enter();
 })();
+
+/* Briefing-video posters belong to other pages: fetch them after the home page has finished loading (or right away if their page is open) so they never compete with the hero photo */
+(function(){
+  function set(v){var p=v.getAttribute('data-poster');if(p){v.setAttribute('poster',p);v.removeAttribute('data-poster');}}
+  function all(){[].forEach.call(document.querySelectorAll('video[data-poster]'),set);}
+  function visible(){[].forEach.call(document.querySelectorAll('video[data-poster]'),function(v){if(v.offsetParent!==null)set(v);});}
+  window.addEventListener('hashchange',function(){setTimeout(visible,0);});
+  function later(){setTimeout(all,1200);}
+  if(document.readyState==='complete')later();else window.addEventListener('load',later);
+  visible();
+})();

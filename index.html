@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/cover.jpg?v=2" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -512,7 +513,7 @@
     <div class="rotator" id="lab-rotator" role="group" aria-roledescription="carousel" aria-label="Model UN Learning Lab photos">
       <div class="rot-layout">
       <div class="rot-frame">
-        <a class="rot-slide active" href="assets/mun-lab-1-full.jpg" data-lightbox="learning-lab" data-caption="Model UN Learning Lab: lounge seating and collaboration tables" aria-label="Enlarge photo 1 of 10"><img src="assets/mun-lab-1.jpg" alt="The Model UN Learning Lab, with cream armchairs, dark sofas, coffee tables, and booth-style work tables beside tall windows" width="1280" height="960"></a>
+        <a class="rot-slide active" href="assets/mun-lab-1-full.jpg" data-lightbox="learning-lab" data-caption="Model UN Learning Lab: lounge seating and collaboration tables" aria-label="Enlarge photo 1 of 10"><img src="assets/mun-lab-1.jpg" alt="The Model UN Learning Lab, with cream armchairs, dark sofas, coffee tables, and booth-style work tables beside tall windows" width="1280" height="960" loading="lazy" decoding="async"></a>
         <a class="rot-slide" href="assets/mun-lab-2-full.jpg" data-lightbox="learning-lab" data-caption="Model UN Learning Lab: presentation wall and flexible seating" aria-label="Enlarge photo 2 of 10"><img src="assets/mun-lab-2.jpg" alt="The Model UN Learning Lab looking toward the whiteboard, projector screen, and podium, with flexible seating and tables" width="1280" height="960" loading="lazy"></a>
         <a class="rot-slide" href="assets/mun-lab-3-full.jpg" data-lightbox="learning-lab" data-caption="Model UN Learning Lab: work area and seating" aria-label="Enlarge photo 3 of 10"><img src="assets/mun-lab-3.jpg" alt="The Model UN Learning Lab work area with a computer desk, printer, Valdosta State Blazers banner, and armchairs" width="1280" height="960" loading="lazy"></a>
         <a class="rot-slide" href="assets/mun-lab-5-full.jpg" data-lightbox="learning-lab" data-caption="Model UN Learning Lab: agenda presentation during an in-class simulation" aria-label="Enlarge photo 4 of 10"><img src="assets/mun-lab-5.jpg" alt="Students seated with country placards as the in-class simulation agenda is shown on the projector screen" width="1280" height="960" loading="lazy"></a>
@@ -683,7 +684,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>Taiwan Invasion</h1></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button><button type="button" role="tab" aria-selected="false" data-wgtab="two">Two-Player Game</button><button type="button" role="tab" aria-selected="false" data-wgtab="single">Single-Player Game</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/taiwan-briefing-poster.jpg"><source src="assets/Taiwan_Invasion_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Taiwan_Invasion_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/taiwan-briefing-poster.jpg"><source src="assets/Taiwan_Invasion_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Taiwan_Invasion_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden>
 <div class="doc-filter" role="group" aria-label="Filter documents"><button type="button" class="doc-chip on" data-docf="all" aria-pressed="true">All 16</button><button type="button" class="doc-chip" data-docf="c" aria-pressed="false">Core documents</button><button type="button" class="doc-chip" data-docf="s" aria-pressed="false">Students</button><button type="button" class="doc-chip" data-docf="m" aria-pressed="false">Maps and reference</button><button type="button" class="doc-chip" data-docf="p" aria-pressed="false">Playbooks</button><button type="button" class="doc-chip" data-docf="i" aria-pressed="false">Instructors only</button></div>
 <div class="doc-unlock" id="instr-panel" hidden>
@@ -720,7 +721,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>The College Readiness Assessment</h1><div class="cr-tgl" id="cr-intro-tgl" role="group" aria-label="Intro fireworks for future visits" hidden><span class="cr-tgl-eq">Intro Fireworks</span><span class="cr-seg"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></span></div></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button><button type="button" role="tab" aria-selected="false" data-wgtab="instr">Instructions</button><button type="button" role="tab" aria-selected="false" data-wgtab="single">Single-Player Game</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/college-readiness-briefing-poster.jpg"><source src="assets/College_Readiness_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/College_Readiness_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/college-readiness-briefing-poster.jpg"><source src="assets/College_Readiness_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/College_Readiness_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden>
 <div class="doc-grid">
 <div class="doc-card" data-cat="s c"><a class="doc-cover" href="assets/College_Readiness_Assessment_Rulebook.pdf?v=1" target="_blank" rel="noopener" aria-label="Open the Rulebook (PDF)"><img src="assets/college-readiness-rulebook-cover.jpg?v=2" alt="Cover of The College Readiness Assessment Rulebook" loading="lazy"></a><h4>Rulebook</h4><p class="muted">8 pages &middot; PDF</p><p><a class="btn" href="assets/College_Readiness_Assessment_Rulebook.pdf?v=1" target="_blank" rel="noopener">Open</a> <a class="btn btn-ghost" href="assets/College_Readiness_Assessment_Rulebook.pdf?v=1" download>Download</a></p></div>
@@ -750,7 +751,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>Mass Atrocity Response Operations: Understanding the Challenges of Prevention and Punishment</h1></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/maro-briefing-poster.jpg"><source src="assets/MARO_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/MARO_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/maro-briefing-poster.jpg"><source src="assets/MARO_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/MARO_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden></div>
   </div>
 </section>
@@ -759,7 +760,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>Zero Day: A Cyberwar between Russia and Ukraine</h1></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/zero-day-briefing-poster.jpg"><source src="assets/Zero_Day_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Zero_Day_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/zero-day-briefing-poster.jpg"><source src="assets/Zero_Day_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Zero_Day_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden></div>
   </div>
 </section>
@@ -768,7 +769,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>Counterinsurgency Operations: Operation Iraqi Freedom</h1></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/counterinsurgency-briefing-poster.jpg"><source src="assets/Counterinsurgency_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Counterinsurgency_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/counterinsurgency-briefing-poster.jpg"><source src="assets/Counterinsurgency_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Counterinsurgency_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden></div>
   </div>
 </section>
@@ -777,7 +778,7 @@
   <div class="wrap page">
     <header class="page-head"><p class="crumb mono"><a class="crumb-back" href="#student-library"><span aria-hidden="true">&larr;</span> Wargames Library</a></p><h1>Countdown: 18 Minutes</h1></header>
     <div class="subtabs wg-tabs" role="tablist" aria-label="Wargame sections"><button type="button" role="tab" class="active" aria-selected="true" data-wgtab="video">Briefing Video</button><button type="button" role="tab" aria-selected="false" data-wgtab="info">Briefing Materials</button></div>
-    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline poster="assets/countdown-briefing-poster.jpg"><source src="assets/Countdown_18_Minutes_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Countdown_18_Minutes_Briefing.mp4">Download the briefing video</a>.</video></div></div>
+    <div class="wg-pane" data-wgpane="video" role="tabpanel"><div class="video-wrap"><video controls preload="none" playsinline data-poster="assets/countdown-briefing-poster.jpg"><source src="assets/Countdown_18_Minutes_Briefing.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/Countdown_18_Minutes_Briefing.mp4">Download the briefing video</a>.</video></div></div>
     <div class="wg-pane" data-wgpane="info" role="tabpanel" hidden></div>
   </div>
 </section>
