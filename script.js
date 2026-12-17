@@ -1316,3 +1316,54 @@
   if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?start():stop();});}).observe(box);}
   else start();
 })();
+
+
+/* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 8 seconds, closable with the X */
+(function(){
+  var SHOW=8000,ov=null,timer=0,raf=0;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function close(){
+    if(!ov)return;var o=ov;ov=null;clearTimeout(timer);cancelAnimationFrame(raf);
+    document.removeEventListener('keydown',onKey);
+    o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},500);
+  }
+  function onKey(e){if(e.key==='Escape')close();}
+  function fireworks(cv){
+    var ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=window.innerWidth,H=window.innerHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],t=0;
+    function launch(){rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:COL[Math.floor(Math.random()*COL.length)]});}
+    function burst(r){var n=46+Math.floor(Math.random()*20),c2=COL[Math.floor(Math.random()*COL.length)];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,s=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:i%3===0?c2:r.col});}}
+    function frame(){
+      if(!ov)return;
+      ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,0,W,H);
+      ctx.globalCompositeOperation='lighter';
+      if(t%22===0)launch();if(t%61===30)launch();t++;
+      for(var i=rockets.length-1;i>=0;i--){var r=rockets[i];r.x+=r.vx;r.y+=r.vy;r.vy+=.05;
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r.x,r.y,2.2,0,6.3);ctx.fill();
+        ctx.fillStyle=r.col;ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(r.x-r.vx*2,r.y-r.vy*2,1.7,0,6.3);ctx.fill();ctx.globalAlpha=1;
+        if(r.vy>-.6){burst(r);rockets.splice(i,1);}}
+      for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.life-=.013;
+        if(p.life<=0){parts.splice(j,1);continue;}
+        ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,2.4*p.life+.4,0,6.3);ctx.fill();}
+      ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  function show(){
+    if(ov)return;
+    ov=document.createElement('div');ov.id='cr-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','15 times 2 times 4 equals Graduation');
+    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><div class="cri-body"><p class="cri-k">The College Readiness Assessment</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.cri-x').addEventListener('click',close);
+    ov.addEventListener('click',function(e){if(e.target===ov)close();});
+    document.addEventListener('keydown',onKey);
+    ov.querySelector('.cri-x').focus();
+    if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
+    timer=setTimeout(close,SHOW);
+  }
+  var last=location.hash;
+  function check(){var h=location.hash;if(h==='#college-readiness'&&last!=='#college-readiness')show();else if(h!=='#college-readiness')close();last=h;}
+  window.addEventListener('hashchange',check);
+  if(location.hash==='#college-readiness')show();
+})();
