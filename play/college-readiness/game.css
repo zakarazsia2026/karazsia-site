@@ -167,3 +167,9 @@ html.embed,html.embed body{overflow:hidden}
 @keyframes chipin{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.cardback,.ev.fresh,.imp-bar i,.imp-chips span{animation:none}.imp-bar i{width:var(--w)}.imp-chips span{opacity:1}.jp-f,.jp-m{transition:none}}
 @media print{.jp,.impact{display:none!important}}
+
+.hero{text-align:center;padding:10px 0 4px}
+.hero .hero-card{width:120px;height:150px;margin:0 auto 18px;border-radius:16px;background:var(--blk);border:3px solid var(--blz);display:flex;align-items:center;justify-content:center;animation:heroin .8s ease-out}
+.hero .lead{max-width:36rem;margin-left:auto;margin-right:auto}
+@keyframes heroin{from{opacity:0;transform:perspective(900px) rotateY(70deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hero .hero-card{animation:none}}

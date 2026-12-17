@@ -147,14 +147,18 @@ var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A f
 function levelsTable(){
   return '<div class="lvwrap"><table class="levels"><thead><tr><th>Level</th><th>Key question</th><th>Time period</th></tr></thead><tbody>'+LEVELS.map(function(l){return '<tr><td>'+l.n+'</td><td>'+l.q+'</td><td>'+l.t+'</td></tr>';}).join('')+'</tbody></table>'+FUNNEL+'</div>';
 }
+function heroStart(){
+  return '<div class="hero"><div class="hero-card"><i class="vlogo big" aria-hidden="true"></i></div><p class="kicker">Single-player game</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1><p class="lead">Build a plan for college, then face the events that test it. Your progress saves automatically.</p><div class="row" style="margin-top:22px;justify-content:center"><button class="btn btn-xl" data-act="begin" type="button">Start the game</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first.</p></div>';
+}
+function viewStart(){return heroStart()+'<div class="row" style="margin-top:22px;justify-content:center"><button class="btn ghost" data-act="home" type="button">Back</button></div>';}
 function viewHome(){
   var cur=S.run,h='';
-  h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1>';
+  if(!cur)h+=heroStart();
+  else h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1>';
   if(cur){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
   }
-  if(!cur)h+='<div class="row" style="margin-top:22px"><button class="btn btn-xl" data-act="newrun" type="button">Start the game</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first. Your progress saves automatically.</p>';
   if(S.history.length){
     h+='<div class="card"><h2>Your previous games</h2><ul class="hist">'+S.history.map(function(r){
       var first=(r.originalPlan&&r.originalPlan.goals&&r.originalPlan.goals[0])||'';
@@ -555,6 +559,7 @@ function render(keep){
   if(!PROD)h='<div class="demo">Preview mode: your progress is saved only in this browser. On the live site it saves to your account.</div>';
   if(S.view==='home')h+=viewHome();
   else if(S.view==='pace')h+=viewPace();
+  else if(S.view==='start')h+=viewStart();
   else if(S.view==='plan')h+=viewPlan();
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
@@ -614,8 +619,9 @@ app.addEventListener('click',function(e){
   var act=t.dataset.act;
   if(act==='newrun'){
     if(S.run&&!confirm('Abandon your game in progress and start a new one? That game will be deleted.'))return;
-    S.view='pace';render();
+    S.view='start';render();
   }
+  else if(act==='begin'){S.view='pace';render();}
   else if(act==='pickpace'){
     var pace=t.dataset.pace;
     var go=function(){S.run=newRun(pace);pending=true;S.view='plan';flush().then(function(){});render();};
