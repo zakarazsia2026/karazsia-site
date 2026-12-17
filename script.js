@@ -793,7 +793,7 @@
       function art(id,title,soon){
         var a=el('div','lp-art'+(soon?' soon':''));
         if(id==='taiwan-invasion')a.style.backgroundImage="url('assets/taiwan-maps-cover.jpg?v=5')",a.classList.add('has-img');
-        else if(id==='college-readiness')a.style.backgroundImage="url('assets/college-readiness-rulebook-cover.jpg?v=2')",a.classList.add('has-img');
+        else if(id==='college-readiness')a.style.backgroundImage="url('assets/college-readiness-library-card.jpg?v=1')",a.classList.add('has-img');
         else{
           var W={};
           var ICON={
