@@ -1241,3 +1241,10 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 #cr-intro .cri-go{display:block;margin:34px auto 0;padding:15px 40px;border:0;border-radius:10px;background:#e0232e;color:#fff;font:600 1.15rem var(--sans);letter-spacing:.02em;cursor:pointer;transition:background .15s,transform .15s}
 #cr-intro .cri-go:hover,#cr-intro .cri-go:focus-visible{background:#f03a45;transform:translateY(-1px);outline:none}
 #cr-intro .cri-go:active{transform:none}
+#v-college-readiness .cr-tgl{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:9px 16px;border:1px solid var(--line,#c9d4e8);border-radius:999px;background:#0b1f3f;color:#fff;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+#v-college-readiness .cr-tgl[hidden]{display:none}
+#v-college-readiness .cr-tgl:hover,#v-college-readiness .cr-tgl:focus-visible{background:#173360;border-color:#e0232e;outline:none}
+#v-college-readiness .cr-tgl-eq{font-family:var(--serif);font-weight:700;font-size:1.05rem;letter-spacing:.01em}
+#v-college-readiness .cr-tgl-st{font-size:.8rem;color:#c9d4e8;border-left:1px solid #3b62a8;padding-left:12px}
+#v-college-readiness .cr-tgl-st b{color:#ff6b73;font-weight:600}
+#v-college-readiness .cr-tgl[aria-pressed=false] .cr-tgl-st b{color:#c9d4e8}

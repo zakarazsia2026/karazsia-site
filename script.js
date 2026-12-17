@@ -1408,8 +1408,35 @@
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
     timer=setTimeout(close,SHOW);
   }
+  /* First entry for a player (same email and name): show the pop-up once. After that it stays off unless the player turns it back on with the 15 x 2 x 4 = Graduation button. Saved on the server for signed-in players, in this browser otherwise. */
+  var LKEY='zk-cr-intro-off',pref=null,tgl=document.getElementById('cr-intro-tgl');
+  function lsGet(){try{return localStorage.getItem(LKEY);}catch(e){return null;}}
+  function lsSet(off){try{localStorage.setItem(LKEY,off?'1':'0');}catch(e){}}
+  function loadPref(cb){
+    function local(){var v=lsGet();cb({srv:false,first:v===null,off:v==='1'});}
+    if(!window.fetch)return local();
+    fetch('/api/intro',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.ok)cb({srv:true,first:!!d.first,off:!!d.off});else local();}).catch(local);
+  }
+  function savePref(off){
+    pref.off=off;pref.first=false;if(!pref.srv){lsSet(off);return;}
+    fetch('/api/intro',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({off:off})}).catch(function(){});
+  }
+  function syncTgl(){if(!tgl||!pref)return;tgl.hidden=false;tgl.setAttribute('aria-pressed',pref.off?'false':'true');tgl.querySelector('.cr-tgl-st').innerHTML='Intro pop-up: <b>'+(pref.off?'Off':'On')+'</b>';tgl.setAttribute('aria-label','15 times 2 times 4 equals Graduation. Intro pop-up is '+(pref.off?'off':'on')+'. Press to turn it '+(pref.off?'on':'off')+' for future visits.');}
+  function enter(){
+    loadPref(function(p){
+      if(location.hash!=='#college-readiness')return;
+      pref=p;var showNow=!p.off;
+      if(showNow){show();if(p.first)savePref(true);}  /* first visit: show once, then keep it off for next time */
+      syncTgl();
+    });
+  }
+  if(tgl)tgl.addEventListener('click',function(){
+    if(!pref)return;
+    var turnOn=pref.off;savePref(!turnOn);syncTgl();
+    if(turnOn&&!ov)show();  /* turning it on plays it now so the player sees what they switched on */
+  });
   var last=location.hash;
-  function check(){var h=location.hash;if(h==='#college-readiness'&&last!=='#college-readiness')show();else if(h!=='#college-readiness')close();last=h;}
+  function check(){var h=location.hash;if(h==='#college-readiness'&&last!=='#college-readiness')enter();else if(h!=='#college-readiness')close();last=h;}
   window.addEventListener('hashchange',check);
-  if(location.hash==='#college-readiness')show();
+  if(location.hash==='#college-readiness')enter();
 })();
