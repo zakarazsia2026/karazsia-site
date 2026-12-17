@@ -1233,3 +1233,6 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 @media (max-width:520px){#cr-intro .cri-path span{font-size:.62rem}}
 #cr-intro .cri-snd{position:absolute;top:22px;right:76px;z-index:3;height:36px;padding:0 14px;border-radius:18px;border:1px solid #3b62a8;background:rgba(11,31,63,.85);color:#fff;font:600 .8rem var(--sans);cursor:pointer}
 #cr-intro .cri-snd:hover,#cr-intro .cri-snd:focus-visible{background:#3b62a8;outline:none}
+#cr-intro .cri-snd.wait{background:#e0232e;border-color:#e0232e;animation:crisnd 1.2s ease-in-out infinite}
+@keyframes crisnd{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#cr-intro .cri-snd.wait{animation:none}}

@@ -1324,16 +1324,18 @@
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function close(){
     if(!ov)return;var o=ov;ov=null;clearTimeout(timer);cancelAnimationFrame(raf);
-    document.removeEventListener('keydown',onKey);
+    document.removeEventListener('keydown',onKey);document.removeEventListener('keydown',wake);
     setTimeout(audioStop,600);
     o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},500);
   }
   var ac=null,master=null,muted=false,noiseBuf=null;
   function audioStart(){
-    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination);
       var n=ac.sampleRate*1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
-      if(ac.state==='suspended')ac.resume();}catch(e){ac=null;}
+      if(ac.state==='suspended')ac.resume();ac.onstatechange=syncSnd;}catch(e){ac=null;}
   }
+  function syncSnd(){var b=ov&&ov.querySelector('.cri-snd');if(!b)return;if(!ac||ac.state!=='running'){if(!muted){b.textContent='Tap for sound';b.classList.add('wait');}}else{b.classList.remove('wait');b.textContent=muted?'Sound off':'Sound on';}}
+  function wake(){if(ac&&ac.state!=='running'&&!muted)ac.resume();}
   function audioStop(){try{if(ac)ac.close();}catch(e){}ac=null;master=null;}
   function noise(t0,dur,type,f0,f1,vol,q){
     var src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;
@@ -1344,13 +1346,13 @@
   function sfxLaunch(){
     if(!ac||ac.state!=='running')return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
     o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(1500,t+.55);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
     o.connect(g);g.connect(master);o.start(t);o.stop(t+.65);
   }
   function sfxBurst(){
     if(!ac||ac.state!=='running')return;var t=ac.currentTime;
-    noise(t,.7,'lowpass',900,70,.4,0);
-    var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.4);
+    noise(t,.8,'lowpass',2600,160,.8,0);
+    var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+.4);
     g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5);
     for(var i=0;i<6;i++)noise(t+.08+Math.random()*.7,.04,'highpass',3000+Math.random()*3000,2500,.07,0);
   }
@@ -1380,14 +1382,15 @@
   function show(){
     if(ov)return;
     ov=document.createElement('div');ov.id='cr-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','15 times 2 times 4 equals Graduation');
-    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-k">The College Readiness Assessment</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
+    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
     document.body.appendChild(ov);
     ov.querySelector('.cri-x').addEventListener('click',close);
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.addEventListener('keydown',onKey);
     var sb=ov.querySelector('.cri-snd');
-    sb.addEventListener('click',function(){muted=!muted;if(master)master.gain.value=muted?0:.5;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(ac&&ac.state==='suspended')ac.resume();});
-    if(!reduce)audioStart();else sb.hidden=true;
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.9;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.9;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
+    ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
+    if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
     timer=setTimeout(close,SHOW);
