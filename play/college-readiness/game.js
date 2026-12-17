@@ -615,6 +615,21 @@ app.addEventListener('change',function(e){
   [].forEach.call(app.querySelectorAll('[data-rc]'),function(c){c.checked=!!rc[c.dataset.rc];});
   queueSave();
 });
+var CRA=null;
+function craAudio(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{
+    if(!CRA){var c=new AC(),m=c.createGain();m.gain.value=.3;m.connect(c.destination);var nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;CRA={c:c,m:m,n:nb};}
+    if(CRA.c.state==='suspended')CRA.c.resume();return CRA;
+  }catch(e){return null;}
+}
+function craNoise(A,t,dur,f,q,gain){var s=A.c.createBufferSource();s.buffer=A.n;s.loop=true;var fl=A.c.createBiquadFilter();fl.type='highpass';fl.frequency.value=f;fl.Q.value=q;var g=A.c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(A.m);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}
+function craTone(A,t,dur,type,f,gain){var o=A.c.createOscillator();o.type=type;o.frequency.value=f;var g=A.c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+dur+.02);}
+/* Deck shuffle: a quick riffle of card flicks. */
+function craShuffle(A){var t=A.c.currentTime+.02;for(var i=0;i<22;i++){var e=Math.sin(Math.PI*i/21);craNoise(A,t+i*.04+Math.random()*.01,.014,2500+Math.random()*2500,1,.18+.3*e);}}
+/* Good-news chime, played when the card turns over. */
+function craChime(A){var t=A.c.currentTime+.02;[523,659,784].forEach(function(f,i){craTone(A,t+i*.09,.7,'sine',f,.32);craTone(A,t+i*.09,.5,'triangle',f*2,.08);});craTone(A,t+.3,1.1,'sine',1047,.3);craTone(A,t+.3,1,'triangle',2094,.06);}
+function craSoundOn(){try{return localStorage.getItem('zk-cr-sound')!=='off';}catch(e){return true;}}
 function shuffleThen(after,info){
   var box=document.getElementById('drawarea');
   if(!box){after();return;}
@@ -622,7 +637,11 @@ function shuffleThen(after,info){
   if(reduce){after();return;}
   info=info||{};
   var cv=document.createElement('canvas'),W=960,H=480,DPR=2;cv.width=W*DPR;cv.height=H*DPR;cv.className='dice-table';cv.setAttribute('role','img');cv.setAttribute('aria-label','Rolling dice and drawing a card');
-  box.innerHTML='';box.appendChild(cv);
+  var wrap=document.createElement('div');wrap.className='dice-wrap';var sb=document.createElement('button');sb.type='button';sb.className='dice-snd';
+  function sbLabel(){sb.textContent='Sound: '+(craSoundOn()?'On':'Off');sb.setAttribute('aria-pressed',craSoundOn()?'true':'false');}sbLabel();
+  sb.addEventListener('click',function(e){e.stopPropagation();try{localStorage.setItem('zk-cr-sound',craSoundOn()?'off':'on');}catch(x){}sbLabel();});
+  wrap.appendChild(cv);wrap.appendChild(sb);box.innerHTML='';box.appendChild(wrap);
+  var AU=craSoundOn()?craAudio():null,sndShuf=false,sndChime=false;
   var g=cv.getContext('2d');if(!g){after();return;}
   var GL={Positive:'#4cc38a',Negative:'#ff6b73',Mixed:'#f2b84b',Neutral:'#6ea8ff'}[info.type]||'#f2b84b';
   var TAG={Positive:'Good news',Negative:'A setback',Mixed:'Mixed news',Neutral:'A decision'}[info.type]||'Your event';
@@ -669,6 +688,8 @@ function shuffleThen(after,info){
     if(done)return;
     if(!document.body.contains(cv)){done=true;after();return;}
     var u=(Date.now()-t0)/1000/K;cur=u;
+    if(!sndShuf&&u>=3.0){sndShuf=true;if(craSoundOn()){AU=AU||craAudio();if(AU)craShuffle(AU);}}
+    if(!sndChime&&u>=7.7){sndChime=true;if(craSoundOn()){AU=AU||craAudio();if(AU)craChime(AU);}}
     if(u>=END){done=true;frame(END);after();return;}
     frame(u);requestAnimationFrame(loop);
   }
