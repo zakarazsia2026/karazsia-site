@@ -65,7 +65,7 @@ function turnInfo(r,i){
 var LEVELS=[
  {k:'goals',n:'Goal',pl:'Goals',q:'What do I want to achieve?',t:'3–5 years',rows:2},
  {k:'strategies',n:'Strategy',pl:'Strategies',q:'How will I approach getting there, broadly speaking?',t:'1–2 years',rows:2},
- {k:'tactics',n:'Tactics',pl:'Tactics',q:'What approach will I use in a specific situation?',t:'1–2 semesters',rows:5},
+ {k:'tactics',n:'Tactics',pl:'Tactics',q:'What approach will I use in a specific situation?',t:'1–2 semesters',rows:3},
  {k:'tasks',n:'Task',pl:'Tasks',q:'What exact (very specific) action will I take?',t:'1–3 weeks or months',rows:5}
 ];
 var HOT=[
