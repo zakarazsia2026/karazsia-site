@@ -1330,13 +1330,17 @@
   }
   var ac=null,master=null,muted=false,noiseBuf=null;
   function audioStart(){
-    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.675;master.connect(ac.destination);
-      var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
-      if(ac.state==='suspended')ac.resume();ac.onstatechange=syncSnd;}catch(e){ac=null;}
+    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.connect(ac.destination);
+      var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;ac.onstatechange=syncSnd;}
+      master.gain.value=muted?0:.675;if(ac.state!=='running')ac.resume();
+      var z=ac.createBuffer(1,1,22050),zs=ac.createBufferSource();zs.buffer=z;zs.connect(ac.destination);zs.start(0);}catch(e){}
   }
+  /* browsers only start sound after a click or key press: unlock it on the first one anywhere on the page, so it is already running when the pop-up opens */
+  function unlock(){if(reduce)return;audioStart();if(ac&&ac.state==='running'){['pointerdown','touchend','click','keydown'].forEach(function(t){document.removeEventListener(t,unlock,true);});}}
+  ['pointerdown','touchend','click','keydown'].forEach(function(t){document.addEventListener(t,unlock,true);});
   function syncSnd(){var b=ov&&ov.querySelector('.cri-snd');if(!b)return;if(!ac||ac.state!=='running'){if(!muted){b.textContent='Tap for sound';b.classList.add('wait');}}else{b.classList.remove('wait');b.textContent=muted?'Sound off':'Sound on';}}
   function wake(){if(ac&&ac.state!=='running'&&!muted)ac.resume();}
-  function audioStop(){try{if(ac)ac.close();}catch(e){}ac=null;master=null;}
+  function audioStop(){try{if(!ov&&ac&&ac.state==="running")ac.suspend();}catch(e){}}
   function noise(t0,dur,type,f0,f1,vol,q){
     var src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;
     var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);if(q)f.Q.value=q;
@@ -1399,7 +1403,7 @@
     var sb=ov.querySelector('.cri-snd');
     sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.675;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.675;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
     ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
-    if(!reduce){setTimeout(function(){if(ov){audioStart();setTimeout(syncSnd,250);}},120);}else sb.hidden=true;
+    if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
     timer=setTimeout(close,SHOW);
