@@ -212,11 +212,36 @@ function reviewPage(){
   if(pg.k==='turn')return viewTurnRO(r,pg.i);
   return null;
 }
+/* ---------- corkboard: the player's plan information pinned up in a pop-up ---------- */
+function corkHtml(r){
+  var cp=clean(r.plan||{}),st=r.start||{},p=r.profile||{},n=0,out='';
+  var tone=['y','p','b','g'];
+  function note(title,body){var t=tone[n%4],rot=[-1.6,1.2,-0.8,1.8,-1.2,0.9][n%6];n++;return '<div class="cbn '+t+'" style="--rot:'+rot+'deg"><i class="pin" aria-hidden="true"></i><h3>'+esc(title)+'</h3>'+body+'</div>';}
+  function list(a){a=(a||[]).filter(function(x){return String(x).trim();});return a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="cbe">Not filled in yet.</p>';}
+  out+=note('When you began','<p class="cbv">'+esc(st.year?st.sem+' '+st.year:'Not chosen yet')+'</p><p class="cbe">'+esc(paceOf(r).name)+'</p>');
+  LEVELS.forEach(function(l){out+=note(l.pl,list(cp[l.k]));});
+  PROF.forEach(function(g){
+    var rows=g.f.filter(function(f){return String(p[f.k]||'').trim();});
+    out+=note(g.g,rows.length?'<ul class="cbq">'+rows.map(function(f){return '<li><b>'+esc(f.l)+'</b> '+esc(p[f.k])+'</li>';}).join('')+'</ul>':'<p class="cbe">Not filled in yet.</p>');
+  });
+  return out;
+}
+function openCork(r){
+  var old=document.getElementById('kzcb');if(old)old.remove();
+  var opener=document.activeElement;
+  var ov=document.createElement('div');ov.id='kzcb';ov.className='cb-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your corkboard');
+  ov.innerHTML='<div class="cb"><button type="button" class="cb-x" aria-label="Close the corkboard">&times;</button><div class="cb-t"><span>Your corkboard</span></div><div class="cb-g">'+corkHtml(r)+'</div></div>';
+  function close(){ov.remove();document.removeEventListener('keydown',key);if(opener&&opener.focus)try{opener.focus();}catch(e){}}
+  function key(e){if(e.key==='Escape')close();}
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.cb-x'))close();});
+  document.addEventListener('keydown',key);
+  document.body.appendChild(ov);ov.querySelector('.cb-x').focus();tell({kzcr:'top'});
+}
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
   return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;
     if(rr){var fi=-1;pageList(rr).some(function(q,j){if(q.tag===i){fi=j;return true;}return false;});go=fi>=0&&fi<=frontier(rr);}
-    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+(rr?tagBar(rr,i,s):'')+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
+    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+(rr?tagBar(rr,i,s):'')+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -862,6 +887,7 @@ app.addEventListener('click',function(e){
   if(t.dataset.add){var a=r.plan[t.dataset.add];if(a.length<14){a.push('');queueSave();render(true);}return;}
   if(t.dataset.rm){var arr=r.plan[t.dataset.rm];if(arr.length>1){arr.splice(+t.dataset.i,1);queueSave();render(true);}return;}
   var act=t.dataset.act;
+  if(act==='cork'){if(r)openCork(r);return;}
   if(act==='tagGo'){
     if(!r||document.querySelector('canvas.dice-table'))return;
     var tg=+t.dataset.tag,L2=pageList(r),ti2=-1;L2.some(function(q,j){if(q.tag===tg){ti2=j;return true;}return false;});
