@@ -1330,7 +1330,7 @@
   }
   var ac=null,master=null,muted=false,noiseBuf=null;
   function audioStart(){
-    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination);
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.675;master.connect(ac.destination);
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
       if(ac.state==='suspended')ac.resume();ac.onstatechange=syncSnd;}catch(e){ac=null;}
   }
@@ -1346,7 +1346,7 @@
   function sfxLaunch(){
     if(!ac||ac.state!=='running')return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
     o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(1500,t+.55);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.096,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
     o.connect(g);g.connect(master);o.start(t);o.stop(t+.65);
   }
   function sfxBurst(){
@@ -1396,7 +1396,7 @@
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.addEventListener('keydown',onKey);
     var sb=ov.querySelector('.cri-snd');
-    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.9;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.9;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.675;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.675;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
     ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
     if(!reduce){setTimeout(function(){if(ov){audioStart();setTimeout(syncSnd,250);}},120);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
