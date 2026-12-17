@@ -147,14 +147,13 @@ var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A f
 function levelsTable(){
   return '<div class="lvwrap"><table class="levels"><thead><tr><th>Level</th><th>Key question</th><th>Time period</th></tr></thead><tbody>'+LEVELS.map(function(l){return '<tr><td>'+l.n+'</td><td>'+l.q+'</td><td>'+l.t+'</td></tr>';}).join('')+'</tbody></table>'+FUNNEL+'</div>';
 }
-function heroStart(){
-  return '<div class="hero"><div class="hero-card"><i class="vlogo big" aria-hidden="true"></i></div><p class="kicker">Single-player game</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1><p class="lead">Build a plan for college, then face the events that test it. Your progress saves automatically.</p><div class="row" style="margin-top:22px;justify-content:center"><button class="btn btn-xl" data-act="begin" type="button">Start the game</button></div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first.</p></div>';
+function heroStart(cur){
+  return '<div class="hero"><div class="hero-card"><i class="vlogo big" aria-hidden="true"></i></div><p class="kicker">Single-player game</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1><p class="lead">Build a plan for college, then face the events that test it. Your progress saves automatically.</p><div class="row" style="margin-top:22px;justify-content:center">'+(cur?'':'<button class="btn btn-xl" data-act="begin" type="button">Start the game</button>')+'</div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first.</p></div>';
 }
 function viewStart(){return heroStart()+'<div class="row" style="margin-top:22px;justify-content:center"><button class="btn ghost" data-act="home" type="button">Back</button></div>';}
 function viewHome(){
   var cur=S.run,h='';
-  if(!cur)h+=heroStart();
-  else h+='<h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1>';
+  h+=heroStart(cur);
   if(cur){
     var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
