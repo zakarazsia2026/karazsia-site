@@ -816,7 +816,7 @@
           var sc=el('div','lib-card lib-poster lib-soon');
           var sa=art(w.id,w.title);sa.classList.add('soon');sc.appendChild(sa);
           var sb=el('div','lp-body');
-          var st=el('div','lib-top');st.appendChild(el('h3','',w.title));st.appendChild(el('span','lib-lock lib-soon','Coming soon'));sb.appendChild(st);
+          var st=el('div','lib-top');st.appendChild(el('h3','',w.title));sb.appendChild(st);
           var sk=kwLine(w.id,w.title);if(sk)sb.appendChild(sk);
           sb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
           sc.appendChild(sb);grid.appendChild(sc);return;
@@ -859,7 +859,7 @@
       var cs=el('div','lib-card lib-poster lib-soon');
       cs.appendChild(art('','The College Readiness Assessment',true));
       var cb=el('div','lp-body');
-      var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));ct.appendChild(el('span','lib-lock lib-soon','Coming soon'));cb.appendChild(ct);
+      var ct=el('div','lib-top');ct.appendChild(el('h3','','The College Readiness Assessment'));cb.appendChild(ct);
       var kwc=kwLine('','The College Readiness Assessment');if(kwc)cb.appendChild(kwc);
       cb.appendChild(el('p','lib-note','This wargame will be added to your library when it is ready.'));
       cs.appendChild(cb);if(!hasCollege)grid.appendChild(cs);
