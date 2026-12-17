@@ -676,7 +676,7 @@ function shuffleThen(after,info){
       if(fan<=0||(sh<1&&u<4.4)){var ph=Math.max(0,Math.min(1,sh)),env=Math.sin(Math.PI*ph);x=DK.x+(j-4.5)*1+(j%2?1:-1)*(52*env*Math.abs(Math.sin(ph*9+j*.4)));y=DK.y-(j-4.5)*1.2+10*env*Math.sin(ph*13+j);a=(j%2?1:-1)*.22*env*Math.sin(ph*9);}
       else{x=DK.x+(j-4.5)+(p.x-DK.x-(j-4.5))*fan;y=DK.y-(j-4.5)*1.2+(p.y-DK.y+(j-4.5)*1.2)*fan;a=p.a*fan;}
       if(u>=5.6&&u<6.7){var pos=pick*ease(scan),dd=Math.abs(i-pos);lift=Math.max(0,1-dd/1.1)*26;}
-      if(u>=6.7){if(i===pick){lift=26*(1-pk);x=x+(480-x)*pk;y=y+(255-y)*pk;a=a*(1-pk);sc=1+1.05*pk;}else{al=1-.9*pk;y+=50*pk;}}
+      if(u>=6.7){if(i===pick){lift=26*(1-pk);x=x+(480-x)*pk;y=y+(238-y)*pk;a=a*(1-pk);sc=1+2.0*pk;}else{al=1-.9*pk;y+=50*pk;}}
       if(u<6.7){y-=lift*Math.cos(a);x+=lift*Math.sin(a);}
       g.globalAlpha=al;
       if(i===pick&&u>=7.4){var sxx=Math.max(.02,Math.abs(Math.cos(Math.PI*Math.min(1,fl))));card(x,y,a,sc,sxx,fl<.5?back:front);}else card(x,y,a,sc,1,back);
