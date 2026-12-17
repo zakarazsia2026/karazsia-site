@@ -1159,7 +1159,7 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 .lp-mark.icon{display:flex;color:rgba(255,255,255,.3)}
 .lp-mark.icon svg{display:block;height:96px;width:auto;max-width:90%}
 
-.lp-tabs{white-space:pre-line}
+.lp-tabs{white-space:pre-line;display:none}
 
 .partner .partner-note.inline{display:inline;margin:0 0 0 6px;white-space:nowrap}
 

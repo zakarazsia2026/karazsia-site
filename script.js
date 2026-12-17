@@ -827,7 +827,6 @@
           var bd=el('div','lp-body');
           var top=el('div','lib-top');top.appendChild(el('h3','',w.title));top.appendChild(el('span','lib-lock open','Unlocked'));bd.appendChild(top);
           var kw=kwLine(w.id==='college-readiness'?'':w.id,w.title);if(kw)bd.appendChild(kw);
-          bd.appendChild(el('p','lp-tabs',TABS[w.id]||'Single-player \u00b7 Saves to your account'));
           bd.appendChild(el('span','lp-go','Open \u2192'));
           c.appendChild(bd);grid.appendChild(c);return;
         }
