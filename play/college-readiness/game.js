@@ -615,16 +615,21 @@ app.addEventListener('change',function(e){
   [].forEach.call(app.querySelectorAll('[data-rc]'),function(c){c.checked=!!rc[c.dataset.rc];});
   queueSave();
 });
-function shuffleThen(after){
+function shuffleThen(after,final){
   var box=document.getElementById('drawarea');
   if(!box){after();return;}
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   box.innerHTML='<div class="shuffle" aria-live="polite"><div class="cardback"><i class="vlogo big"></i></div><span class="sh-l">Drawing\u2026</span><b class="sh-c"></b></div>';
-  var el=box.querySelector('.sh-c'),n=0;
-  var tm=setInterval(function(){
-    el.textContent=DECK[randInt(DECK.length)].name;n++;
-    if(n>=(reduce?1:9)){clearInterval(tm);after();}
-  },100);
+  var el=box.querySelector('.sh-c'),t0=Date.now(),SPIN=4300;
+  /* The categories flip for 5 seconds, quick at first and slowing down, then settle on the real draw. */
+  function tick(){
+    if(!document.body.contains(el)){after();return;}
+    var f=reduce?1:Math.min(1,(Date.now()-t0)/SPIN);
+    if(f>=1){el.textContent=final||DECK[randInt(DECK.length)].name;el.classList.add('sh-done');setTimeout(after,reduce?0:700);return;}
+    el.textContent=DECK[randInt(DECK.length)].name;
+    setTimeout(tick,70+330*f*f);
+  }
+  tick();
 }
 app.addEventListener('click',function(e){
   var t=e.target.closest('[data-act],[data-add],[data-rm]');if(!t)return;
@@ -661,7 +666,7 @@ app.addEventListener('click',function(e){
     var nd=drawEvent(r);nd.planBefore=clean(r.plan);nd.reconsider={};nd.impact='';nd.change='';nd.done=false;tn.draws.push(nd);
     queueSave();flush();
     S.fresh=true;
-    shuffleThen(function(){render(true);});
+    shuffleThen(function(){render(true);},(DECK.filter(function(c){return c.id===nd.c;})[0]||{}).name);
   }
   else if(act==='submitEvent'){
     var tq=r.rounds[r.round],dq=respOf(tq),rq=dq.reconsider||{};

@@ -192,3 +192,4 @@ html.embed,html.embed body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.miss{animation:none}.jp-m .tas{animation:none}}
 
 .miss:focus,.miss:focus-visible{outline:3px solid #ff4b55!important}
+.shuffle .sh-c.sh-done{color:var(--accent-t)}
