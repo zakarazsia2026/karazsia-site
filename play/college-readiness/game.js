@@ -156,7 +156,7 @@ function viewHome(){
   var cur=S.run,h='';
   h+=heroStart(cur);
   if(cur){
-    var where=cur.stage==='plan'?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
+    var where=(cur.stage==='plan'||cur.stage==='plan2')?'building your plan':cur.stage==='hotwash'?'the hotwash':(cur.rounds&&cur.rounds[cur.round]?turnInfo(cur,cur.round).label:'in progress');
     h+='<div class="card hl"><h2>Continue your game</h2><p class="muted">You have a game in progress ('+esc(where)+'), last saved '+esc(fmtDate(cur.updated))+'.</p><div class="row"><button class="btn" data-act="resume" type="button">Continue</button><button class="btn ghost" data-act="newrun" type="button">Abandon it and start a new game</button></div></div>';
   }
   if(S.history.length){
@@ -190,13 +190,58 @@ function startNote(r){
   var t0=termAt(r,0),lab=turnInfo(r,0).label;
   return 'Your first turn will be '+lab+'.'+((r.pace==='semester'&&st.sem==='Summer')?' Summers are skipped at this pace, so you begin with the fall that follows.':'');
 }
+
+var PROF=[
+ {g:'Involvement',f:[
+  {k:'clubs',l:'Student clubs or organizations',h:'List each one you are in now, and any leadership role you hold. Write "None" if you are not in any.',t:'area'},
+  {k:'greek',l:'Fraternity or sorority',h:'Name the chapter and your role, or write "None".',t:'area'},
+  {k:'athletics',l:'Athletics',h:'Varsity, club, or intramural teams, and about how many hours per week they take. Write "None" if it does not apply.',t:'area'},
+  {k:'honors',l:'Honors societies and programs',h:'Honors college, academic honor societies, or scholars programs. Write "None" if it does not apply.',t:'area'}]},
+ {g:'Work and experience',f:[
+  {k:'internships',l:'Internships, research, or other experience',h:'Current or planned internships, co-ops, research positions, or volunteer work. Write "None" if you have none yet.',t:'area'},
+  {k:'employment',l:'Employment',h:'Your job or jobs, if any, and your employer.',t:'area'},
+  {k:'workHours',l:'Hours you work for pay each week',h:'A number, such as 15. Enter 0 if you do not work.',t:'num'}]},
+ {g:'Academics',f:[
+  {k:'studyHours',l:'How much time do you spend studying each week?',h:'Hours outside of class, as a number such as 12.',t:'num'},
+  {k:'credits',l:'Credit hours you are taking this semester',h:'A number, such as 15.',t:'num'},
+  {k:'major',l:'Major and minor',h:'Write "Undecided" if you have not chosen.',t:'text'},
+  {k:'gpa',l:'Current grade point average',h:'Your best estimate, such as 3.2. Leave blank if you have none yet.',t:'text'},
+  {k:'resources',l:'Campus resources you use',h:'For example advising, tutoring, the writing center, the library, career services, or counseling.',t:'area'}]},
+ {g:'Life outside the classroom',f:[
+  {k:'housing',l:'Where do you live?',t:'select',o:['','On campus','Off campus, with roommates','Off campus, alone','With family or relatives','Other']},
+  {k:'funding',l:'How do you pay for college?',h:'Scholarships, financial aid, loans, family support, your own earnings, or a mix.',t:'area'},
+  {k:'family',l:'Family or personal responsibilities',h:'Caring for a family member, children, a long commute, or anything else that takes regular time.',t:'area'},
+  {k:'sleep',l:'Hours of sleep on a typical night',h:'A number, such as 7.',t:'num'}]},
+ {g:'Looking ahead',f:[
+  {k:'worry',l:'What worries you most about finishing college?',t:'area'},
+  {k:'other',l:'Anything else that affects your plan',h:'Other commitments, strengths, or circumstances your plan should account for.',t:'area'}]}];
+function profField(r,f){
+  var v=(r.profile&&r.profile[f.k])||'',id='pf-'+f.k;
+  var lab='<label class="f" for="'+id+'">'+esc(f.l)+'</label>'+(f.h?'<p class="hint" style="margin:0 0 6px">'+esc(f.h)+'</p>':'');
+  if(f.t==='area')return '<div class="pfld">'+lab+'<textarea id="'+id+'" rows="3" maxlength="600" data-prof="'+f.k+'">'+esc(v)+'</textarea></div>';
+  if(f.t==='select')return '<div class="pfld">'+lab+'<select id="'+id+'" data-prof="'+f.k+'">'+f.o.map(function(o){return '<option value="'+esc(o)+'"'+(v===o?' selected':'')+'>'+esc(o||'Choose one')+'</option>';}).join('')+'</select></div>';
+  return '<div class="pfld">'+lab+'<input id="'+id+'" type="'+(f.t==='num'?'number':'text')+'"'+(f.t==='num'?' min="0" max="168" step="any" inputmode="decimal"':' maxlength="120"')+' data-prof="'+f.k+'" value="'+esc(v)+'"></div>';
+}
+function viewPlan2(){
+  var r=S.run;
+  var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan (cont.)</h1><p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>';
+  PROF.forEach(function(g){h+='<div class="card"><h2>'+esc(g.g)+'</h2>'+g.f.map(function(f){return profField(r,f);}).join('')+'</div>';});
+  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="plan2Back" type="button">Back</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  return h;
+}
+function profileHtml(r){
+  var p=r.profile||{},any=false,h='';
+  PROF.forEach(function(g){var rows=g.f.filter(function(f){return String(p[f.k]||'').trim();});if(!rows.length)return;any=true;
+    h+='<h3 style="font-size:1.02rem;margin:14px 0 6px">'+esc(g.g)+'</h3>'+rows.map(function(f){return '<p class="ans"><b style="color:var(--text)">'+esc(f.l)+'</b> '+esc(p[f.k])+'</p>';}).join('');});
+  return any?'<div class="card"><h2>Where you started</h2>'+h+'</div>':'';
+}
 function viewPlan(){
   var r=S.run;
   var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead"><b>Pace: '+esc(paceOf(r).name)+'.</b> Think of this as your plan for going into your freshman year of college. Fill in each level. Be specific at the lower levels: tasks are exact actions you could do in a few weeks.</p>'+sampleBox();
   var st=r.start||{};
   h+='<div class="card"><h2>When did you begin college?</h2><label class="f" for="stsem">Semester/Year Began <span class="hint">(Example: Fall 2020)</span></label><div class="row" style="gap:12px;align-items:center"><select id="stsem" data-start="sem" aria-label="Semester began">'+SEMS.map(function(x){return '<option'+((st.sem||'Fall')===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select id="styr" data-start="year" aria-label="Year began"><option value="">Year</option>'+(function(){var o='';for(var y=2020;y<=2050;y++)o+='<option'+(+st.year===y?' selected':'')+'>'+y+'</option>';return o;})()+'</select></div><p class="hint" id="stnote" style="margin-top:8px">'+startNote(r)+'</p></div>';
   h+='<div class="card">'+planEditor(r.plan)+'</div>';
-  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Continue</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
 var JP_PREV=0;
@@ -542,6 +587,7 @@ function downloadReport(r){
 function viewSummary(r,fromHistory){
   var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Download your performance report as a PDF.</p>';
   h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report (PDF)</button><button class="btn ghost" data-act="print" type="button">Print this page</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
+  h+=profileHtml(r);
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
     if(!t)return '';migrate(t);
@@ -569,6 +615,7 @@ function render(keep){
   else if(S.view==='pace')h+=viewPace();
   else if(S.view==='start')h+=viewStart();
   else if(S.view==='plan')h+=viewPlan();
+  else if(S.view==='plan2')h+=viewPlan2();
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
@@ -577,7 +624,7 @@ function render(keep){
   animJourney();
   sendH();if(!keep)tell({kzcr:'top'});
 }
-function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='hotwash'?'hotwash':'round';}
+function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='plan2'?'plan2':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){
   var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
   return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),start:{sem:'Fall',year:''},originalPlan:null,rounds:rounds,hotwash:{}};
@@ -593,6 +640,7 @@ app.addEventListener('input',function(e){
   var t=e.target,r=S.run;if(!r)return;
   if(t.classList&&t.classList.contains('miss')){t.classList.remove('miss');if(t.dataset.plan&&String(t.value).trim())[].forEach.call(app.querySelectorAll('[data-plan='+t.dataset.plan+'].miss'),function(x){x.classList.remove('miss');});}
   if(t.dataset.plan){r.plan[t.dataset.plan][+t.dataset.i]=t.value;queueSave();}
+  else if(t.dataset.prof){r.profile=r.profile||{};r.profile[t.dataset.prof]=t.value;queueSave();}
   else if(t.dataset.f){var tt=r.rounds[r.round];(t.dataset.f==='yearPlan'?tt:respOf(tt))[t.dataset.f]=t.value;queueSave();}
   else if(t.dataset.hw){r.hotwash=r.hotwash||{};r.hotwash[t.dataset.hw]=t.value;queueSave();}
 });
@@ -604,7 +652,7 @@ app.addEventListener('change',function(e){
     r.start=r.start||{sem:'Fall',year:''};r.start[t.dataset.start]=t.value;
     var sm=document.getElementById('stsem');if(sm&&!r.start.sem)r.start.sem=sm.value;
     var nt=document.getElementById('stnote');if(nt)nt.textContent=startNote(r);
-    var pb=app.querySelector('[data-act=planDone]');if(pb&&r.start.year)pb.textContent='Start \u2014 '+turnInfo(r,0).label;
+    
     setErr('');queueSave();return;
   }
   if(!r||!t.dataset.rc)return;
@@ -745,6 +793,11 @@ app.addEventListener('click',function(e){
     if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){flagBad(badPlan(cp));setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
     r.originalPlan=clonePlan(cp);r.rounds[0].planBefore=clonePlan(cp);
     r.plan=clonePlan(cp);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
+    r.stage='plan2';r.profile=r.profile||{};
+    queueSave();flush().then(function(){S.view='plan2';render();tell({kzcr:'top'});});
+  }
+  else if(act==='plan2Back'){r.stage='plan';queueSave();flush().then(function(){S.view='plan';render();});}
+  else if(act==='plan2Done'){
     r.stage='round';r.round=0;
     queueSave();flush().then(function(){S.view='round';render();});
   }

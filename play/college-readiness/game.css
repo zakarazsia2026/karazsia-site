@@ -208,3 +208,8 @@ html.embed,html.embed body{overflow:hidden}
 .dice-bar.go{opacity:1}
 .dice-bar.go i{animation:dice-bar linear forwards}
 @keyframes dice-bar{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+.pfld{margin:0 0 18px}.pfld:last-child{margin-bottom:0}
+.pfld textarea,.pfld select,.pfld input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0b1f3f);color:var(--text);font:inherit;font-size:1rem}
+.pfld textarea{resize:vertical;min-height:76px}
+.pfld input[type=number]{max-width:200px}
