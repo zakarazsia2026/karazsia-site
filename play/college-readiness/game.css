@@ -266,3 +266,7 @@ html.embed,html.embed body{overflow:hidden}
 textarea{overflow:hidden;resize:none}
 .pfld textarea{resize:none}
 textarea.pln{min-height:0;padding:10px 12px;line-height:1.35}
+
+#stsem,#styr{font-size:17px;padding:8px 10px}
+#stnote{font-size:17px}
+label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
