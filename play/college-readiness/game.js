@@ -13,7 +13,7 @@ function turnEvents(t){
   return [];
 }
 function evCard(e,fresh,n,tot){
-  return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><div class="evtop"><i class="vlogo" aria-hidden="true"></i><span>Blazer event card</span></div><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
+  return '<div class="ev '+e.type+(fresh?' fresh':'')+'"><div class="evtop"><i class="vlogo" aria-hidden="true"></i><span>Event card</span></div><span class="badge '+e.type+'">'+e.type+'</span>'+(tot>1?' <span class="hint">Event '+n+' of '+tot+'</span>':'')+'<p class="muted" style="margin:8px 0 0">'+esc(e.cat)+'</p><h3>'+esc(e.text)+'</h3><p class="cons"><b>Consequence:</b> '+esc(e.cons)+'</p></div>';
 }
 /* Each drawn event carries its own written response. Runs saved by the previous version kept one response per turn: move it onto the last draw. */
 function migrate(t){
