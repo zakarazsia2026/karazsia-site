@@ -249,7 +249,7 @@ function levelsTable(){
   return '<div class="lvwrap"><table class="levels"><thead><tr><th>Level</th><th>Key question</th><th>Time period</th></tr></thead><tbody>'+LEVELS.map(function(l){return '<tr><td>'+l.n+'</td><td>'+l.q+'</td><td>'+l.t+'</td></tr>';}).join('')+'</tbody></table>'+FUNNEL+'</div>';
 }
 function heroStart(cur){
-  return '<div class="hero"><div class="hero-card"><i class="vlogo big" aria-hidden="true"></i></div><p class="kicker">Single-player game</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1><p class="lead">Build a plan for college, then face the events that test it. Your progress saves automatically.</p><div class="row" style="margin-top:22px;justify-content:center">'+(cur?'':'<button class="btn btn-xl" data-act="begin" type="button">Start the game</button>')+'</div><p class="hint" style="margin-top:14px">New here? Read the Instructions tab first.</p></div>';
+  return '<div class="hero"><div class="hero-card"><i class="vlogo big" aria-hidden="true"></i></div><p class="kicker">Single-player game</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">The College Readiness Assessment</h1><div class="row" style="margin-top:22px;justify-content:center">'+(cur?'':'<button class="btn btn-xl" data-act="begin" type="button">Start the game</button>')+'</div></div>';
 }
 function viewStart(){return heroStart()+'<div class="row" style="margin-top:22px;justify-content:center"><button class="btn ghost" data-act="home" type="button">Back</button></div>';}
 function viewHome(){
