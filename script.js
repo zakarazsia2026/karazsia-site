@@ -1362,9 +1362,8 @@
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';
     var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],clock=0,nextA=0,nextB=.5,prev=0;
     function pick(){return COL[Math.floor(Math.random()*COL.length)];}
-    function topOfText(){var b=ov&&ov.querySelector('.cri-r');return b?b.getBoundingClientRect().top:window.innerHeight*.34;}
-    function launch(c){setTimeout(sfxLaunch,0);var T=c?topOfText():0,y0=c?T-50:H+4,ap=c?Math.max(18,Math.min(T-215,H*.17))*(.4+Math.random()*.6):0,h=c?Math.max(30,y0-Math.max(24,ap)):H*(.45+Math.random()*.35);rockets.push({c:c,x:c?W*(.26+Math.random()*.48):W*(Math.random()<.5?(.025+Math.random()*.06):(.915+Math.random()*.06)),y:y0,vy:-Math.sqrt(2*.05*h),vx:(Math.random()-.5)*.3,col:pick()});}
-    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=(r.c?1.1:1.4)+Math.random()*(r.c?1.25:1.6);parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,k:r.c?2:1,col:i%3===0?c2:r.col});}}
+    function launch(c){setTimeout(sfxLaunch,0);var y0=c?H*.34:H+4,h=c?H*(.21+Math.random()*.07):H*(.45+Math.random()*.35);rockets.push({c:c,x:c?W*(.26+Math.random()*.48):W*(Math.random()<.5?(.04+Math.random()*.10):(.86+Math.random()*.10)),y:y0,vy:-Math.sqrt(2*.05*h),vx:(Math.random()-.5)*.3,col:pick()});}
+    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=1.4+Math.random()*(r.c?1.7:1.6);parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,k:r.c?1.5:1,col:i%3===0?c2:r.col});}}
     /* time-based (units of 60 fps frames) so the speed is the same on 30, 60 and 120 Hz screens; the canvas is cleared fully each frame and trails are drawn as short strokes, so nothing ghosts or flickers */
     function frame(now){
       if(!ov)return;
@@ -1391,7 +1390,7 @@
   function show(){
     if(ov)return;
     ov=document.createElement('div');ov.id='cr-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','15 times 2 times 4 equals Graduation');
-    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-r">Remember</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
+    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol></div>';
     document.body.appendChild(ov);
     ov.querySelector('.cri-x').addEventListener('click',close);
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
