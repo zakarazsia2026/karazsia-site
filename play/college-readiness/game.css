@@ -182,9 +182,9 @@ html.embed,html.embed body{overflow:hidden}
 @media (max-width:480px){.kzm.choice .kzm-btns{gap:10px}.kzm.choice .btn{font-size:1rem;padding:10px}}
 .kzm.choice .btn:hover,.kzm.choice .btn:focus-visible{background:var(--accent);border-color:var(--accent);color:#fff;filter:none}
 
-.bad{border-color:#ff4b55!important;box-shadow:0 0 0 3px rgba(255,75,85,.4)!important;animation:badshake .35s}
-.checks.bad{border-radius:12px;padding:6px;background:rgba(255,75,85,.12)}
+.miss{border-color:#ff4b55!important;box-shadow:0 0 0 3px rgba(255,75,85,.4)!important;animation:badshake .35s}
+.checks.miss{border-radius:12px;padding:6px;background:rgba(255,75,85,.12)}
 @keyframes badshake{20%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.bad{animation:none}.jp-m .tas{animation:none}}
+@media (prefers-reduced-motion:reduce){.miss{animation:none}.jp-m .tas{animation:none}}
 
-.bad:focus,.bad:focus-visible{outline:3px solid #ff4b55!important}
+.miss:focus,.miss:focus-visible{outline:3px solid #ff4b55!important}
