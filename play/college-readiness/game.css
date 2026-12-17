@@ -140,12 +140,11 @@ html.embed,html.embed body{overflow:hidden}
 .btn.btn-xl{padding:20px 46px;font-size:1.6rem;border-radius:14px;letter-spacing:.2px}
 
 :root{--blz:#c8102e;--blk:#173360}
-.vlogo{display:inline-block;width:22px;height:22px;border-radius:4px;background:var(--blz) url(vstate-logo.png) center/cover no-repeat;flex:none}
-.vlogo.big{width:64px;height:64px;border-radius:10px}
+.vlogo{display:inline-block;width:22px;height:22px;background:url(vstate-logo.png?v=2) center/contain no-repeat;flex:none}
+.vlogo.big{width:84px;height:84px}
 .ev{--tc:var(--muted);--tb:rgba(143,176,255,.14);background:linear-gradient(var(--tb),var(--tb)),var(--surface);border:2px solid var(--tc);border-radius:12px;padding:0 18px 12px;overflow:hidden}
 .ev.Positive{--tc:#2fa36b;--tb:rgba(76,195,138,.16)}.ev.Negative{--tc:#d6303b;--tb:rgba(255,107,115,.16)}.ev.Neutral{--tc:#4f7fe0;--tb:rgba(143,176,255,.16)}.ev.Mixed{--tc:#c98a12;--tb:rgba(242,184,75,.16)}
 .ev .evtop{display:flex;align-items:center;gap:8px;margin:0 -18px 6px;padding:7px 18px;background:var(--tc);color:#fff;font:600 .78rem var(--sans);letter-spacing:.06em;text-transform:uppercase}
-.ev .evtop .vlogo{background-color:#fff;outline:2px solid #fff;border-radius:4px}
 @keyframes flipin{0%{transform:perspective(900px) rotateY(90deg) translateY(-20px);opacity:0}55%{transform:perspective(900px) rotateY(-8deg);opacity:1}100%{transform:none}}
 .cardback{width:110px;height:140px;margin:0 auto 10px;border-radius:14px;background:var(--blz);border:3px solid var(--blz);display:flex;align-items:center;justify-content:center;animation:shake .35s ease-in-out infinite}
 @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
