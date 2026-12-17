@@ -270,7 +270,7 @@ function viewRound(){
 function finishLabel(r,i,ti){
   var n=paceOf(r).terms.length;
   if(i===4*n-1&&r.rounds.length>4*n&&!r.seniorChoice)return 'Finish '+ti.plain+' and decide what is next';
-  return i<r.rounds.length-1?'Finish '+ti.plain+' and continue':'Finish '+ti.plain+' and go to the hotwash';
+  return i<r.rounds.length-1?'Continue':'Finish '+ti.plain+' and go to the hotwash';
 }
 function showModal(title,body,buttons,cls){
   var old=document.getElementById('kzm');if(old)old.remove();
