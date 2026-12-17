@@ -270,4 +270,4 @@ textarea.pln{min-height:0;padding:10px 12px;line-height:1.35}
 #stsem,#styr{font-size:17px;padding:8px 10px}
 #stnote{font-size:17px}
 label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
-#stsem,#styr{background:#d5def0;color:#0b1f3d;border:1px solid #d5def0;border-radius:8px}
+#stsem,#styr{background:#0b1f3d;color:#e8eefc;border:1.5px solid #3a5aa0;border-radius:10px;color-scheme:dark}
