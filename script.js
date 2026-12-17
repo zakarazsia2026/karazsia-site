@@ -1349,10 +1349,10 @@
   }
   function sfxBurst(){
     if(!ac||ac.state!=='running')return;var t=ac.currentTime;
-    noise(t,.7,'lowpass',900,70,.9,0);
+    noise(t,.7,'lowpass',900,70,.4,0);
     var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.4);
     g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5);
-    for(var i=0;i<9;i++)noise(t+.08+Math.random()*.7,.05,'highpass',3000+Math.random()*3000,2500,.25,0);
+    for(var i=0;i<6;i++)noise(t+.08+Math.random()*.7,.04,'highpass',3000+Math.random()*3000,2500,.07,0);
   }
   function onKey(e){if(e.key==='Escape')close();}
   function fireworks(cv){
