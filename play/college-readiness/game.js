@@ -268,7 +268,8 @@ var PROF=[
   {k:'clubs',l:'Student clubs or organizations',h:'List each one you are in now, and any leadership role you hold. Write "None" if you are not in any.',t:'area'},
   {k:'greek',l:'Fraternity or sorority',h:'Name the chapter and your role, or write "None".',t:'area'},
   {k:'athletics',l:'Athletics',h:'Varsity, club, or intramural teams, and about how many hours per week they take. Write "None" if it does not apply.',t:'area'},
-  {k:'honors',l:'Honors societies and programs',h:'Honors college, academic honor societies, or scholars programs. Write "None" if it does not apply.',t:'area'}]},
+  {k:'honors',l:'Honors societies and programs',h:'Honors college, academic honor societies, or scholars programs. Write "None" if it does not apply.',t:'area'},
+  {k:'involveOther',l:'Other',h:'Any other involvement not listed above, such as volunteering, a campus job in student life, religious or cultural groups, or student government. Leave blank if none.',t:'area'}]},
  {g:'Work and experience',f:[
   {k:'internships',l:'Internships, research, or other experience',h:'Current or planned internships, co-ops, research positions, or volunteer work. Write "None" if you have none yet.',t:'area'},
   {k:'employment',l:'Employment',h:'Your job or jobs, if any, and your employer.',t:'area'},
