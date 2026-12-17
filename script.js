@@ -1421,7 +1421,7 @@
     pref.off=off;pref.first=false;if(!pref.srv){lsSet(off);return;}
     fetch('/api/intro',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({off:off})}).catch(function(){});
   }
-  function syncTgl(){if(!tgl||!pref)return;tgl.hidden=false;tgl.setAttribute('aria-pressed',pref.off?'false':'true');tgl.querySelector('.cr-tgl-st').innerHTML='Intro pop-up: <b>'+(pref.off?'Off':'On')+'</b>';tgl.setAttribute('aria-label','15 times 2 times 4 equals Graduation. Intro pop-up is '+(pref.off?'off':'on')+'. Press to turn it '+(pref.off?'on':'off')+' for future visits.');}
+  function syncTgl(){if(!tgl||!pref)return;tgl.hidden=false;[].forEach.call(tgl.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-v')==='off')===pref.off;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('is-on',on);});}
   function enter(){
     loadPref(function(p){
       if(location.hash!=='#college-readiness')return;
@@ -1430,10 +1430,11 @@
       syncTgl();
     });
   }
-  if(tgl)tgl.addEventListener('click',function(){
-    if(!pref)return;
-    var turnOn=pref.off;savePref(!turnOn);syncTgl();
-    if(turnOn&&!ov)show();  /* turning it on plays it now so the player sees what they switched on */
+  if(tgl)tgl.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-v]');if(!b||!pref)return;
+    var wantOff=b.getAttribute('data-v')==='off';if(wantOff===pref.off)return;
+    savePref(wantOff);syncTgl();
+    if(!wantOff&&!ov)show();  /* turning it on plays it now so the player sees what they switched on */
   });
   var last=location.hash;
   function check(){var h=location.hash;if(h==='#college-readiness'&&last!=='#college-readiness')enter();else if(h!=='#college-readiness')close();last=h;}
