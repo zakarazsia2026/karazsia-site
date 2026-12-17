@@ -202,3 +202,9 @@ html.embed,html.embed body{overflow:hidden}
 .steps .rst-li{border:none;padding:0}
 .steps .rst{font:inherit;font-size:.78rem;padding:5px 12px;border-radius:20px;border:1px solid #f2b84b;background:transparent;color:#f2b84b;cursor:pointer;transition:background .15s,color .15s}
 .steps .rst:hover,.steps .rst:focus-visible{background:#f2b84b;color:#0b1f3f}
+
+.dice-bar{position:absolute;left:37.604%;width:24.792%;top:85.417%;height:1.667%;min-height:6px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .3s}
+.dice-bar i{display:block;width:100%;height:100%;border-radius:999px;background:#f2b84b;will-change:transform}
+.dice-bar.go{opacity:1}
+.dice-bar.go i{animation:dice-bar linear forwards}
+@keyframes dice-bar{from{transform:translateX(0)}to{transform:translateX(-100%)}}

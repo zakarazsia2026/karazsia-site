@@ -697,10 +697,9 @@ function shuffleThen(after,info){
       g.globalAlpha=al;
       if(j===pick&&u>=T_FLIP){var f=eio((u-T_FLIP)/FLIP_D),sxx=Math.max(.02,Math.abs(Math.cos(Math.PI*f)));card(x,y,a,sc,sxx,f<.5?BACK:frontSprite());}else card(x,y,a,sc,1,BACK);
       g.globalAlpha=1;}
-    if(u>=T_FACE){var bp=clamp((u-T_FACE)/(10/K)),bx=361,bw=238,by=410,bh=8;g.globalAlpha=clamp((u-T_FACE)/.3);rr(bx,by,bw,bh,bh/2);g.fillStyle='rgba(255,255,255,.2)';g.fill();if(bp<1){var fw=Math.max(bh,bw*(1-bp));rr(bx,by,fw,bh,bh/2);g.fillStyle='#f2b84b';g.fill();}g.globalAlpha=1;}
     if(u>=T_FACE+.1){g.globalAlpha=ease((u-T_FACE-.1)/.4)*(.65+.35*Math.sin(u*4));g.fillStyle='#c9d4e8';g.font='13px Arial';g.textAlign='center';g.fillText('Click anywhere to continue',480,462);g.globalAlpha=1;}
   }
-  var END=T_FACE+10/K,done=false,cur=0;
+  var END=T_FACE+10/K,done=false,cur=0,bar=null;
   frontSprite();
   function loop(){
     if(done)return;
@@ -708,6 +707,7 @@ function shuffleThen(after,info){
     var u=(Date.now()-t0)/1000/K;cur=u;
     if(!sndShuf&&u>=1.4){sndShuf=true;if(craSoundOn()){AU=AU||craAudio();if(AU)craShuffle(AU);}}
     if(!sndChime&&u>=T_FLIP+FLIP_D/2){sndChime=true;if(craSoundOn()){AU=AU||craAudio();if(AU)craChime(AU);}}
+    if(u>=T_FACE&&!bar){bar=document.createElement('div');bar.className='dice-bar';bar.setAttribute('aria-hidden','true');var bf=document.createElement('i');bf.style.animationDuration=Math.max(.1,(END-u)*K)+'s';bar.appendChild(bf);wrapEl.appendChild(bar);void bar.offsetWidth;bar.classList.add('go');}
     if(u>=END){done=true;frame(END);after();return;}
     frame(u);requestAnimationFrame(loop);
   }
