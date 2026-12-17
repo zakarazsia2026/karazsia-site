@@ -214,7 +214,9 @@ function reviewPage(){
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
-  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+(rr?tagBar(rr,i,s):'')+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
+  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;
+    if(rr){var fi=-1;pageList(rr).some(function(q,j){if(q.tag===i){fi=j;return true;}return false;});go=fi>=0&&fi<=frontier(rr);}
+    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+(rr?tagBar(rr,i,s):'')+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -299,7 +301,7 @@ function viewPlan2(k){
   var r=S.run;k=k||0;var G=PROF[k],last=k===PROF.length-1;
   var h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(k+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>':'');
   h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+G.f.map(function(f){return profField(r,f);}).join('')+'</div>';
-  h+='<div class="row" style="margin-top:22px">'+(last?'<button class="btn" data-act="plan2Done" type="button">Start \u2014 '+esc(turnInfo(r,0).label)+'</button>':'<button class="btn" data-act="plan2Next" data-k="'+k+'" type="button">Continue</button>')+'<button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  h+='<div class="row" style="margin-top:22px">'+(last?'<button class="btn" data-act="plan2Done" type="button">Start your freshman year</button>':'<button class="btn" data-act="plan2Next" data-k="'+k+'" type="button">Continue</button>')+'<button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
 }
 function profileHtml(r){
@@ -852,6 +854,13 @@ app.addEventListener('click',function(e){
   if(t.dataset.add){var a=r.plan[t.dataset.add];if(a.length<14){a.push('');queueSave();render(true);}return;}
   if(t.dataset.rm){var arr=r.plan[t.dataset.rm];if(arr.length>1){arr.splice(+t.dataset.i,1);queueSave();render(true);}return;}
   var act=t.dataset.act;
+  if(act==='tagGo'){
+    if(!r||document.querySelector('canvas.dice-table'))return;
+    var tg=+t.dataset.tag,L2=pageList(r),ti2=-1;L2.some(function(q,j){if(q.tag===tg){ti2=j;return true;}return false;});
+    var f2=frontier(r);if(ti2<0||ti2>f2)return;
+    if(ti2>=f2){S.pg=null;S.view=viewForRun(r);}else S.pg=ti2;
+    render();return;
+  }
   if(act==='navBack'||act==='navFwd'){
     if(!r||document.querySelector('canvas.dice-table'))return;
     var f=frontier(r),d=dispIdx(r),nx=act==='navBack'?d-1:d+1;

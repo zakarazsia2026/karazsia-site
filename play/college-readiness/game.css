@@ -228,3 +228,8 @@ html.embed,html.embed body{overflow:hidden}
 .trk-s i{flex:1;height:9px;border-radius:4px;background:rgba(255,255,255,.18)}
 .trk-s i.d{background:#f2b84b}
 .trk-s i.c{background:#f2b84b;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px #fff}
+
+.steps li.nv{padding:0}
+.steps li .stp{font:inherit;color:inherit;background:none;border:0;border-radius:20px;padding:5px 11px;cursor:pointer;width:100%}
+.steps li.nv:not(.on):hover{border-color:var(--accent);color:#fff}
+.steps li .stp:focus-visible{outline:2px solid #fff;outline-offset:2px}
