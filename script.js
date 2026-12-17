@@ -1249,6 +1249,11 @@
   function stale(){try{var t=(f.contentDocument&&f.contentDocument.title)||'';return /^(Locked|Not available)/i.test(t)||(f.contentDocument&&/Please sign in|Could not load/.test(f.contentDocument.body.innerText||''));}catch(e){return false;}}
   function load(){if(!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));else if(stale())f.setAttribute('src',f.getAttribute('data-src')+'?r='+Date.now());}
   b.addEventListener('click',load);
+  function warm(){
+    if(location.hash!=='#college-readiness'||f.getAttribute('src'))return;
+    setTimeout(function(){if(location.hash==='#college-readiness'&&!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));},2500);
+  }
+  window.addEventListener('hashchange',warm);warm();
   window.addEventListener('hashchange',function(){if(location.hash==='#college-readiness'&&f.getAttribute('src'))load();});
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.kzcr)return;

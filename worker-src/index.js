@@ -63,7 +63,9 @@ export default {
       }
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);
-      out.headers.set('Cache-Control', 'private, no-store');
+      // The game page stays uncached (access is checked on every load); its versioned scripts, styles and images can be kept by the browser.
+      const cacheable = /\.(js|css|png|jpe?g|svg|webp|woff2?)$/i.test(url.pathname);
+      out.headers.set('Cache-Control', cacheable ? 'private, max-age=86400' : 'private, no-store');
       out.headers.set('X-Robots-Tag', 'noindex');
       return out;
     }

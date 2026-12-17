@@ -520,12 +520,19 @@ function buildReportPdf(r,name,imgs){
   foot();return doc;
 }
 function loadDataUrl(url){return fetch(url,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('x');return r.blob();}).then(function(b){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=rej;fr.readAsDataURL(b);});});}
+var pdfLoading=null;
+function ensurePdf(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve();
+  if(pdfLoading)return pdfLoading;
+  pdfLoading=new Promise(function(res,rej){var s=document.createElement('script');s.src='jspdf.min.js?v=1';s.onload=res;s.onerror=function(){pdfLoading=null;rej();};document.head.appendChild(s);});
+  return pdfLoading;
+}
 function downloadReport(r){
   var safe=function(x){return String(x||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');};
   var d=(r.completedAt?new Date(r.completedAt):new Date()).toISOString().slice(0,10);
   var fn='College_Readiness_Assessment_Report'+(S.name?'_'+safe(S.name):'')+'_'+d+'.pdf';
   var im={};
-  Promise.all([loadDataUrl('report-cover.jpg?v=1').then(function(u){im.cover=u;}).catch(function(){}),loadDataUrl('report-emblem.png?v=1').then(function(u){im.emblem=u;}).catch(function(){})]).then(function(){
+  Promise.all([ensurePdf().catch(function(){}),loadDataUrl('report-cover.jpg?v=1').then(function(u){im.cover=u;}).catch(function(){}),loadDataUrl('report-emblem.png?v=1').then(function(u){im.emblem=u;}).catch(function(){})]).then(function(){
     var doc=buildReportPdf(r,S.name,im);
     if(!doc){alert('The PDF tool did not load. Please refresh the page and try again, or use Print this page.');return;}
     doc.save(fn);
