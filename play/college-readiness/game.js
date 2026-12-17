@@ -242,7 +242,7 @@ function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
   return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;
     if(rr){var fi=-1;pageList(rr).some(function(q,j){if(q.tag===i){fi=j;return true;}return false;});go=fi>=0&&fi<=frontier(rr);}
-    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+(rr?tagBar(rr,i,s):'')+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
+    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -359,18 +359,22 @@ function viewPlan(){
   return h;
 }
 var JP_PREV=0;
-function journey(r,i){
-  var n=paceOf(r).terms.length,two=r.seniorChoice==='second',yrs=two?5:4,to=Math.min(100,Math.round(i/(yrs*n)*100)),L=['Freshman','Sophomore','Junior','Senior'];
+function journeyFor(r,d){
+  var pl=pageList(r),cp=pl[d];if(!cp||cp.tag>5)return '';
+  var two=r.seniorChoice==='second',yrs=two?5:4,L=['Planning','Freshman','Sophomore','Junior','Senior'],n=paceOf(r).terms.length,pages=PROF.length+2,to,bub='',aria;
   if(two)L.push('Senior #2');L.push('Blazer Forever!');
-  var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="Journey: turn '+(i+1)+' of '+r.rounds.length+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
+  if(cp.tag===0){to=Math.round(d/pages/(yrs+1)*1000)/10;aria='Journey: planning, page '+(d+1)+' of '+pages;}
+  else{var ti=turnInfo(r,cp.i);to=Math.min(100,Math.round((1+cp.i/n)/(yrs+1)*1000)/10);bub=(L[1+ti.year]||'Senior')+', Turn '+(cp.i+1);aria='Journey: '+bub;}
+  var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="'+aria+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
   L.forEach(function(x,k){var pos=Math.round(k*100/(L.length-1)),last=k===L.length-1;h+='<div class="jp-s'+(to>=pos?' on':'')+(last?' g':'')+'" style="left:'+pos+'%"></div><div class="jp-l'+(last?' g':'')+'" style="left:'+pos+'%">'+x+'</div>';});
+  if(bub)h+='<div class="jp-b" style="left:'+JP_PREV+'%">'+esc(bub)+'</div>';
   return h+'<div class="jp-m" style="left:'+JP_PREV+'%"><svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true"><path d="M12 19v9q12 7 24 0v-9" fill="#8f0b21" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,4 46,14 24,24 2,14" fill="#c8102e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="14" r="2" fill="#fff"/><g class="tas"><line x1="24" y1="14" x2="42" y2="17" stroke="#f2b84b" stroke-width="1.6"/><line x1="42" y1="17" x2="42" y2="33" stroke="#f2b84b" stroke-width="2"/><rect x="39.5" y="31" width="5" height="9" rx="1.5" fill="#f2b84b"/></g></svg></div></div>';
 }
 function animJourney(){
-  var j=app.querySelector('.jp');if(!j)return;var to=+j.dataset.to,f=j.querySelector('.jp-f'),m=j.querySelector('.jp-m');
+  var j=app.querySelector('.jp');if(!j)return;var to=+j.dataset.to,f=j.querySelector('.jp-f'),m=j.querySelector('.jp-m'),bb=j.querySelector('.jp-b');
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce){f.style.transition=m.style.transition='none';}
-  requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.width=to+'%';m.style.left=to+'%';JP_PREV=to;});});
+  if(reduce){f.style.transition=m.style.transition='none';if(bb)bb.style.transition='none';}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.width=to+'%';m.style.left=to+'%';if(bb)bb.style.left=to+'%';JP_PREV=to;});});
 }
 function impactStrip(d,e){
   var col={Positive:'good',Negative:'bad',Mixed:'mixed',Neutral:'neu'}[e.type]||'neu',w={Positive:85,Negative:85,Mixed:55,Neutral:35}[e.type]||35;
@@ -381,7 +385,7 @@ function impactStrip(d,e){
 function viewRound(){
   var r=S.run,i=r.round,t=r.rounds[i],h='';
   var ti=turnInfo(r,i);
-  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+(ti.tag?' &middot; '+esc(ti.tag):'')+'</p><h1>'+esc(ti.title)+'</h1>'+journey(r,i);
+  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+(ti.tag?' &middot; '+esc(ti.tag):'')+'</p><h1>'+esc(ti.title)+'</h1>';
   h+='<div class="card"><h2>1. State your plan for the '+ti.spanName+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.spanName+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
   migrate(t);
   var ds=t.draws||[],legacy=!ds.length&&t.roll1&&t.roll2,last=ds.length?ds[ds.length-1]:null;
@@ -737,6 +741,7 @@ function render(keep){
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
+  if(S.run&&NAVV.indexOf(S.view)>=0&&h.indexOf('class="jp ')<0)h=h.replace('</h1>','</h1>'+journeyFor(S.run,dispIdx(S.run)));
   if(S.run&&NAVV.indexOf(S.view)>=0)h+=navBar(S.run);
   app.innerHTML=h;
   window.scrollTo(0,keep?y0:0);

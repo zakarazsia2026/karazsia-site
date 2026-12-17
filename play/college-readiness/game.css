@@ -148,7 +148,7 @@ html.embed,html.embed body{overflow:hidden}
 @keyframes flipin{0%{transform:perspective(900px) rotateY(90deg) translateY(-20px);opacity:0}55%{transform:perspective(900px) rotateY(-8deg);opacity:1}100%{transform:none}}
 .cardback{width:110px;height:140px;margin:0 auto 10px;border-radius:14px;background:var(--blz);border:3px solid var(--blz);display:flex;align-items:center;justify-content:center;animation:shake .35s ease-in-out infinite}
 @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
-.jp{position:relative;height:66px;margin:28px 26px 6px}
+.jp{position:relative;height:66px;margin:50px 26px 6px}
 .jp-t{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--line)}
 .jp-f{position:absolute;left:0;top:20px;height:6px;border-radius:3px;background:var(--blz);transition:width 1.6s ease-in-out}
 .jp-s{position:absolute;top:14px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
@@ -258,3 +258,7 @@ html.embed,html.embed body{overflow:hidden}
 .cbn .cbe{margin:0;color:#5a6580;font-style:italic;font-size:.88rem}
 .cbn .pin{position:absolute;top:-9px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8f,#d4151f 60%,#8e0a12);box-shadow:1px 3px 5px rgba(0,0,0,.5)}
 @media print{.cb-ov{display:none!important}}
+
+.jp-b{position:absolute;top:-44px;transform:translateX(-50%);background:#fff;color:#0b1f3d;font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap;transition:left 1.6s ease-in-out;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.jp-b:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+@media (prefers-reduced-motion:reduce){.jp-b{transition:none}}
