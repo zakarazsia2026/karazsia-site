@@ -148,7 +148,7 @@ html.embed,html.embed body{overflow:hidden}
 @keyframes flipin{0%{transform:perspective(900px) rotateY(90deg) translateY(-20px);opacity:0}55%{transform:perspective(900px) rotateY(-8deg);opacity:1}100%{transform:none}}
 .cardback{width:110px;height:140px;margin:0 auto 10px;border-radius:14px;background:var(--blz);border:3px solid var(--blz);display:flex;align-items:center;justify-content:center;animation:shake .35s ease-in-out infinite}
 @keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
-.jp{position:relative;height:66px;margin:50px 26px 6px}
+.jp{position:relative;height:66px;margin:28px 26px 6px}
 .jp-t{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--line)}
 .jp-f{position:absolute;left:0;top:20px;height:6px;border-radius:3px;background:var(--blz);transition:width 1.6s ease-in-out}
 .jp-s{position:absolute;top:14px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}

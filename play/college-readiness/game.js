@@ -367,7 +367,6 @@ function journeyFor(r,d){
   else{var ti=turnInfo(r,cp.i);to=Math.min(100,Math.round((1+cp.i/n)/(yrs+1)*1000)/10);bub=(L[1+ti.year]||'Senior')+', Turn '+(cp.i+1);aria='Journey: '+bub;}
   var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="'+aria+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
   L.forEach(function(x,k){var pos=Math.round(k*100/(L.length-1)),last=k===L.length-1;h+='<div class="jp-s'+(to>=pos?' on':'')+(last?' g':'')+'" style="left:'+pos+'%"></div><div class="jp-l'+(last?' g':'')+'" style="left:'+pos+'%">'+x+'</div>';});
-  if(bub)h+='<div class="jp-b" style="left:'+JP_PREV+'%">'+esc(bub)+'</div>';
   return h+'<div class="jp-m" style="left:'+JP_PREV+'%"><svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true"><path d="M12 19v9q12 7 24 0v-9" fill="#8f0b21" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,4 46,14 24,24 2,14" fill="#c8102e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="14" r="2" fill="#fff"/><g class="tas"><line x1="24" y1="14" x2="42" y2="17" stroke="#f2b84b" stroke-width="1.6"/><line x1="42" y1="17" x2="42" y2="33" stroke="#f2b84b" stroke-width="2"/><rect x="39.5" y="31" width="5" height="9" rx="1.5" fill="#f2b84b"/></g></svg></div></div>';
 }
 function animJourney(){
