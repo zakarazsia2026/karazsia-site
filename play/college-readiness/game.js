@@ -203,7 +203,7 @@ function journey(r,i){
   var n=paceOf(r).terms.length,to=Math.min(100,Math.round(i/(4*n)*100)),L=['Freshman','Sophomore','Junior','Senior','Blazer Forever!'];
   var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="Journey: turn '+(i+1)+' of '+r.rounds.length+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
   L.forEach(function(x,k){var pos=k*25;h+='<div class="jp-s'+(to>=pos?' on':'')+(k===4?' g':'')+'" style="left:'+pos+'%"></div><div class="jp-l'+(k===4?' g':'')+'" style="left:'+pos+'%">'+x+'</div>';});
-  return h+'<div class="jp-m" style="left:'+JP_PREV+'%"></div></div>';
+  return h+'<div class="jp-m" style="left:'+JP_PREV+'%"><svg viewBox="0 0 48 44" width="48" height="44" aria-hidden="true"><path d="M12 19v9q12 7 24 0v-9" fill="#8f0b21" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><polygon points="24,4 46,14 24,24 2,14" fill="#c8102e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="14" r="2" fill="#fff"/><g class="tas"><line x1="24" y1="14" x2="42" y2="17" stroke="#f2b84b" stroke-width="1.6"/><line x1="42" y1="17" x2="42" y2="33" stroke="#f2b84b" stroke-width="2"/><rect x="39.5" y="31" width="5" height="9" rx="1.5" fill="#f2b84b"/></g></svg></div></div>';
 }
 function animJourney(){
   var j=app.querySelector('.jp');if(!j)return;var to=+j.dataset.to,f=j.querySelector('.jp-f'),m=j.querySelector('.jp-m');
@@ -574,16 +574,23 @@ function newRun(pace){
   return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),start:{sem:'Fall',year:''},originalPlan:null,rounds:rounds,hotwash:{}};
 }
 function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||'';}
+function clearBad(){[].forEach.call(app.querySelectorAll('.bad'),function(x){x.classList.remove('bad');});}
+function flagBad(els){clearBad();var first=null;els.forEach(function(x){if(x){x.classList.add('bad');if(!first)first=x;}});if(first){try{first.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}var f=first.matches&&first.matches('input,textarea,select')?first:first.querySelector&&first.querySelector('input,textarea,select');if(f)setTimeout(function(){f.focus({preventScroll:true});},350);}}
+function badPlan(cp){var o=[];LEVELS.forEach(function(l){if(!cp[l.k].length){var inp=[].slice.call(app.querySelectorAll('[data-plan='+l.k+']'));o=o.concat(inp);}});return o;}
+function badResp(d,rc){var o=[];if(!String(d.impact||'').trim())o.push(document.getElementById('imp'));if(!String(d.change||'').trim())o.push(document.getElementById('chg'));var any=rc.goal||rc.strategy||rc.tactics||rc.tasks||rc.none;if(!any)o.push(app.querySelector('.checks'));return o;}
 
 /* ---------- events ---------- */
 app.addEventListener('input',function(e){
   var t=e.target,r=S.run;if(!r)return;
+  if(t.classList&&t.classList.contains('bad')){t.classList.remove('bad');if(t.dataset.plan&&String(t.value).trim())[].forEach.call(app.querySelectorAll('[data-plan='+t.dataset.plan+'].bad'),function(x){x.classList.remove('bad');});}
   if(t.dataset.plan){r.plan[t.dataset.plan][+t.dataset.i]=t.value;queueSave();}
   else if(t.dataset.f){var tt=r.rounds[r.round];(t.dataset.f==='yearPlan'?tt:respOf(tt))[t.dataset.f]=t.value;queueSave();}
   else if(t.dataset.hw){r.hotwash=r.hotwash||{};r.hotwash[t.dataset.hw]=t.value;queueSave();}
 });
 app.addEventListener('change',function(e){
   var t=e.target,r=S.run;
+  if(t.classList&&t.classList.contains('bad'))t.classList.remove('bad');
+  var ck=t.closest&&t.closest('.checks.bad');if(ck)ck.classList.remove('bad');
   if(r&&t.dataset.start){
     r.start=r.start||{sem:'Fall',year:''};r.start[t.dataset.start]=t.value;
     var sm=document.getElementById('stsem');if(sm&&!r.start.sem)r.start.sem=sm.value;
@@ -630,9 +637,9 @@ app.addEventListener('click',function(e){
   else if(act==='resume'){S.view=viewForRun(S.run);render();}
   else if(act==='home'){flush().then(function(){S.view='home';render();});}
   else if(act==='planDone'){
-    if(!r.start||!r.start.sem||!r.start.year){setErr('Please choose the semester and year you began college.');return;}
-    var cp=clean(r.plan);
-    if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
+    var cp=clean(r.plan),noStart=!r.start||!r.start.sem||!r.start.year;
+    if(noStart){flagBad([(!r.start||!r.start.sem)?document.getElementById('stsem'):null,(!r.start||!r.start.year)?document.getElementById('styr'):null].concat(badPlan(cp)));setErr('Please choose the semester and year you began college'+((!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length)?', and enter at least one goal, one strategy, one tactic, and one task':'')+'.');return;}
+    if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){flagBad(badPlan(cp));setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
     r.originalPlan=clonePlan(cp);r.rounds[0].planBefore=clonePlan(cp);
     r.plan=clonePlan(cp);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
     r.stage='round';r.round=0;
@@ -650,9 +657,9 @@ app.addEventListener('click',function(e){
   else if(act==='submitEvent'){
     var tq=r.rounds[r.round],dq=respOf(tq),rq=dq.reconsider||{};
     var anyq=rq.goal||rq.strategy||rq.tactics||rq.tasks||rq.none;
-    if(!String(dq.impact||'').trim()||!String(dq.change||'').trim()||!anyq){setErr('Please respond to the event: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}
+    if(!String(dq.impact||'').trim()||!String(dq.change||'').trim()||!anyq){flagBad(badResp(dq,rq));setErr('Please respond to the event: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}
     var aq=clean(r.plan);
-    if(!aq.goals.length||!aq.strategies.length||!aq.tactics.length||!aq.tasks.length){setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
+    if(!aq.goals.length||!aq.strategies.length||!aq.tactics.length||!aq.tasks.length){flagBad(badPlan(aq));setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
     dq.planAfter=aq;dq.done=true;
     r.plan=clonePlan(aq);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
     queueSave();flush().then(function(){render(true);});
@@ -661,9 +668,9 @@ app.addEventListener('click',function(e){
     var tr=r.rounds[r.round];migrate(tr);
     if(tr.draws&&tr.draws.length){if(!respOf(tr).done){setErr('Please submit your response to the event first.');return;}}
     else{var rc=tr.reconsider||{};var any=rc.goal||rc.strategy||rc.tactics||rc.tasks||rc.none;
-    if(!String(tr.impact||'').trim()||!String(tr.change||'').trim()||!any){setErr('Please answer the turn sheet: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}}
+    if(!String(tr.impact||'').trim()||!String(tr.change||'').trim()||!any){flagBad(badResp(tr,rc));setErr('Please answer the turn sheet: explain the effect, check at least one box (or "None of these"), and describe your adjustment.');return;}}
     var after=clean(r.plan);
-    if(!after.goals.length||!after.strategies.length||!after.tactics.length||!after.tasks.length){setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
+    if(!after.goals.length||!after.strategies.length||!after.tactics.length||!after.tasks.length){flagBad(badPlan(after));setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
     tr.planAfter=after;
     r.plan=clonePlan(after);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
     var nT=paceOf(r).terms.length;
@@ -675,7 +682,7 @@ app.addEventListener('click',function(e){
   }
   else if(act==='complete'){
     var hw=r.hotwash||{},miss=HOT.slice(0,5).some(function(q){return !String(hw[q[0]]||'').trim();});
-    if(miss){setErr('Please answer questions 1–5. Question 6 is optional.');return;}
+    if(miss){flagBad(HOT.slice(0,5).filter(function(q){return !String(hw[q[0]]||'').trim();}).map(function(q){return app.querySelector('[data-hw="'+q[0]+'"]');}));setErr('Please answer questions 1–5. Question 6 is optional.');return;}
     r.stage='done';touch();
     t.disabled=true;
     Store.post({action:'complete',run:r}).then(function(res){
