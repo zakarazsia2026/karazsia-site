@@ -362,7 +362,7 @@ var JP_PREV=0;
 function journeyFor(r,d){
   var pl=pageList(r),cp=pl[d];if(!cp||cp.tag>5)return '';
   var two=r.seniorChoice==='second',yrs=two?5:4,L=['Planning','Freshman','Sophomore','Junior','Senior'],n=paceOf(r).terms.length,pages=PROF.length+2,to,bub='',aria;
-  if(two)L.push('Senior #2');L.push('Blazer Forever!');
+  if(two)L.push('Senior #2');L.push('Blazer Alumni!');
   if(cp.tag===0){to=Math.round(d/pages/(yrs+1)*1000)/10;aria='Journey: planning, page '+(d+1)+' of '+pages;}
   else{var ti=turnInfo(r,cp.i);to=Math.min(100,Math.round((1+cp.i/n)/(yrs+1)*1000)/10);bub=(L[1+ti.year]||'Senior')+', Turn '+(cp.i+1);aria='Journey: '+bub;}
   var h='<div class="jp noprint" data-to="'+to+'" role="img" aria-label="'+aria+'"><div class="jp-t"></div><div class="jp-f" style="width:'+JP_PREV+'%"></div>';
