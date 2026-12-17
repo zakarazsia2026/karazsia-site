@@ -1331,7 +1331,7 @@
   var ac=null,master=null,muted=false,noiseBuf=null;
   function audioStart(){
     try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination);
-      var n=ac.sampleRate*1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
+      var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
       if(ac.state==='suspended')ac.resume();ac.onstatechange=syncSnd;}catch(e){ac=null;}
   }
   function syncSnd(){var b=ov&&ov.querySelector('.cri-snd');if(!b)return;if(!ac||ac.state!=='running'){if(!muted){b.textContent='Tap for sound';b.classList.add('wait');}}else{b.classList.remove('wait');b.textContent=muted?'Sound off':'Sound on';}}
@@ -1358,24 +1358,32 @@
   }
   function onKey(e){if(e.key==='Escape')close();}
   function fireworks(cv){
-    var ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=window.innerWidth,H=window.innerHeight;
-    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],t=0;
-    function launch(){sfxLaunch();rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:COL[Math.floor(Math.random()*COL.length)]});}
-    function burst(r){sfxBurst();var n=46+Math.floor(Math.random()*20),c2=COL[Math.floor(Math.random()*COL.length)];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,s=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:i%3===0?c2:r.col});}}
-    function frame(){
+    var dpr=Math.min(window.devicePixelRatio||1,2),W=window.innerWidth,H=window.innerHeight,ctx=cv.getContext('2d');
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';
+    var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],clock=0,nextA=0,nextB=.5,prev=0;
+    function pick(){return COL[Math.floor(Math.random()*COL.length)];}
+    function launch(){setTimeout(sfxLaunch,0);rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:pick()});}
+    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:i%3===0?c2:r.col});}}
+    /* time-based (units of 60 fps frames) so the speed is the same on 30, 60 and 120 Hz screens; the canvas is cleared fully each frame and trails are drawn as short strokes, so nothing ghosts or flickers */
+    function frame(now){
       if(!ov)return;
-      ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,0,W,H);
-      ctx.globalCompositeOperation='lighter';
-      if(t%22===0)launch();if(t%61===30)launch();t++;
-      for(var i=rockets.length-1;i>=0;i--){var r=rockets[i];r.x+=r.vx;r.y+=r.vy;r.vy+=.05;
-        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r.x,r.y,2.2,0,6.3);ctx.fill();
-        ctx.fillStyle=r.col;ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(r.x-r.vx*2,r.y-r.vy*2,1.7,0,6.3);ctx.fill();ctx.globalAlpha=1;
+      var dt=prev?Math.min((now-prev)/16.667,2.5):1;prev=now;clock+=dt;
+      ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+      if(clock>=nextA){launch();nextA+=22;}if(clock>=nextB){launch();nextB+=61;}
+      var i,r,p,k;
+      for(i=rockets.length-1;i>=0;i--){r=rockets[i];var ox=r.x,oy=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.05*dt;
+        ctx.globalAlpha=.55;ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r.x-r.vx*7,r.y-r.vy*7);ctx.lineTo(r.x,r.y);ctx.stroke();
+        ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(r.x,r.y,2.2,0,6.3);ctx.fill();
         if(r.vy>-.6){burst(r);rockets.splice(i,1);}}
-      for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.life-=.013;
-        if(p.life<=0){parts.splice(j,1);continue;}
-        ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,2.4*p.life+.4,0,6.3);ctx.fill();}
-      ctx.globalAlpha=1;raf=requestAnimationFrame(frame);
+      var f=Math.pow(.985,dt),dec=.013*dt;
+      for(k=0;k<COL.length;k++){var col=COL[k],any=false;ctx.strokeStyle=col;
+        for(var q=3;q>=0;q--){ /* four brightness steps per colour, one path each, instead of one path per spark */
+          ctx.beginPath();var has=false;
+          for(i=0;i<parts.length;i++){p=parts[i];if(p.col!==col)continue;var lv=Math.min(3,Math.floor(p.life*4));if(lv!==q)continue;has=true;ctx.moveTo(p.x-p.vx*3.2,p.y-p.vy*3.2);ctx.lineTo(p.x,p.y);}
+          if(has){ctx.globalAlpha=(q+1)/4;ctx.lineWidth=1.2+q*.6;ctx.stroke();}}}
+      ctx.globalAlpha=1;
+      for(i=parts.length-1;i>=0;i--){p=parts[i];p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=f;p.vy=p.vy*f+.035*dt;p.life-=dec;if(p.life<=0)parts.splice(i,1);}
+      raf=requestAnimationFrame(frame);
     }
     raf=requestAnimationFrame(frame);
   }
@@ -1390,7 +1398,7 @@
     var sb=ov.querySelector('.cri-snd');
     sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.9;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.9;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
     ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
-    if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
+    if(!reduce){setTimeout(function(){if(ov){audioStart();setTimeout(syncSnd,250);}},120);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
     timer=setTimeout(close,SHOW);
