@@ -617,8 +617,9 @@ app.addEventListener('click',function(e){
   if(t.dataset.rm){var arr=r.plan[t.dataset.rm];if(arr.length>1){arr.splice(+t.dataset.i,1);queueSave();render(true);}return;}
   var act=t.dataset.act;
   if(act==='newrun'){
-    if(S.run&&!confirm('Abandon your game in progress and start a new one? That game will be deleted.'))return;
-    S.view='start';render();
+    var goStart=function(){S.view='start';render();};
+    if(S.run)showModal('Start a new game?','<p>Your game in progress will be deleted when you pick a pace for the new one.</p>',[{label:'Start a new game',fn:goStart},{label:'Keep my game',ghost:true,fn:function(){}}]);
+    else goStart();
   }
   else if(act==='begin'){S.view='pace';render();}
   else if(act==='pickpace'){
@@ -687,10 +688,11 @@ app.addEventListener('click',function(e){
     if(f){S.view_run=f;S.fromHistory=true;S.view='summary';render();}
   }
   else if(act==='delrun'){
-    if(!confirm('Delete this saved game? This cannot be undone.'))return;
-    Store.post({action:'delete_run',runId:t.dataset.id}).then(function(res){
-      if(res&&res.ok){S.history=S.history.filter(function(x){return x.id!==t.dataset.id;});render();}
-    });
+    var rid=t.dataset.id;
+    showModal('Delete this saved game?','<p>This cannot be undone.</p>',[{label:'Delete',fn:function(){
+      Store.post({action:'delete_run',runId:rid}).then(function(res){
+        if(res&&res.ok){S.history=S.history.filter(function(x){return x.id!==rid;});render();}
+      });}},{label:'Cancel',ghost:true,fn:function(){}}]);
   }
   else if(act==='print'){window.print();}
   else if(act==='report'){if(S.view_run)downloadReport(S.view_run);}
