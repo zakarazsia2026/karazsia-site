@@ -1362,14 +1362,14 @@
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';
     var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],clock=0,nextA=0,nextB=.5,prev=0;
     function pick(){return COL[Math.floor(Math.random()*COL.length)];}
-    function launch(){setTimeout(sfxLaunch,0);rockets.push({x:W*(.06+Math.random()*.88),y:H+4,vy:-Math.sqrt(2*.05*H*(.45+Math.random()*.35)),vx:(Math.random()-.5)*.6,col:pick()});}
-    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=1.8+Math.random()*2.2;parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:i%3===0?c2:r.col});}}
+    function launch(c){setTimeout(sfxLaunch,0);var y0=c?H*.34:H+4,h=c?H*(.21+Math.random()*.07):H*(.45+Math.random()*.35);rockets.push({c:c,x:c?W*(.26+Math.random()*.48):W*(Math.random()<.5?(.04+Math.random()*.10):(.86+Math.random()*.10)),y:y0,vy:-Math.sqrt(2*.05*h),vx:(Math.random()-.5)*.3,col:pick()});}
+    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=1.4+Math.random()*(r.c?1.7:1.6);parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,k:r.c?1.5:1,col:i%3===0?c2:r.col});}}
     /* time-based (units of 60 fps frames) so the speed is the same on 30, 60 and 120 Hz screens; the canvas is cleared fully each frame and trails are drawn as short strokes, so nothing ghosts or flickers */
     function frame(now){
       if(!ov)return;
       var dt=prev?Math.min((now-prev)/16.667,2.5):1;prev=now;clock+=dt;
       ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
-      if(clock>=nextA){launch();nextA+=22;}if(clock>=nextB){launch();nextB+=61;}
+      if(clock>=nextA){launch(true);nextA+=20;}if(clock>=nextB){launch(false);nextB+=28;}
       var i,r,p,k;
       for(i=rockets.length-1;i>=0;i--){r=rockets[i];var ox=r.x,oy=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.05*dt;
         ctx.globalAlpha=.55;ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r.x-r.vx*7,r.y-r.vy*7);ctx.lineTo(r.x,r.y);ctx.stroke();
@@ -1382,7 +1382,7 @@
           for(i=0;i<parts.length;i++){p=parts[i];if(p.col!==col)continue;var lv=Math.min(3,Math.floor(p.life*4));if(lv!==q)continue;has=true;ctx.moveTo(p.x-p.vx*3.2,p.y-p.vy*3.2);ctx.lineTo(p.x,p.y);}
           if(has){ctx.globalAlpha=(q+1)/4;ctx.lineWidth=1.2+q*.6;ctx.stroke();}}}
       ctx.globalAlpha=1;
-      for(i=parts.length-1;i>=0;i--){p=parts[i];p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=f;p.vy=p.vy*f+.035*dt;p.life-=dec;if(p.life<=0)parts.splice(i,1);}
+      for(i=parts.length-1;i>=0;i--){p=parts[i];p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=f;p.vy=p.vy*f+.035*dt;p.life-=dec*p.k;if(p.life<=0)parts.splice(i,1);}
       raf=requestAnimationFrame(frame);
     }
     raf=requestAnimationFrame(frame);
