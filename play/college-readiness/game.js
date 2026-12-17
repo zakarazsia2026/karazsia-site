@@ -231,11 +231,12 @@ function openCork(r){
   var opener=document.activeElement;
   var ov=document.createElement('div');ov.id='kzcb';ov.className='cb-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your corkboard');
   ov.innerHTML='<div class="cb"><button type="button" class="cb-x" aria-label="Close the corkboard">&times;</button><div class="cb-t"><span>Your corkboard</span></div><div class="cb-g">'+corkHtml(r)+'</div></div>';
-  function close(){ov.remove();document.removeEventListener('keydown',key);if(opener&&opener.focus)try{opener.focus();}catch(e){}}
+  function fit(){document.body.style.minHeight=ov.offsetHeight+'px';}
+  function close(){ov.remove();document.body.style.minHeight='';window.removeEventListener('resize',fit);document.removeEventListener('keydown',key);if(opener&&opener.focus)try{opener.focus();}catch(e){}}
   function key(e){if(e.key==='Escape')close();}
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.cb-x'))close();});
   document.addEventListener('keydown',key);
-  document.body.appendChild(ov);window.scrollTo(0,0);ov.querySelector('.cb-x').focus({preventScroll:true});tell({kzcr:'top'});
+  document.body.appendChild(ov);fit();window.addEventListener('resize',fit);window.scrollTo(0,0);ov.querySelector('.cb-x').focus({preventScroll:true});tell({kzcr:'top'});
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;

@@ -242,7 +242,7 @@ html.embed,html.embed body{overflow:hidden}
 .steps .cork-li{border:none;padding:0}
 .steps .cork{font:inherit;font-size:.78rem;padding:5px 12px;border-radius:20px;border:1px dashed #d9a866;background:rgba(185,138,85,.18);color:#f0c88f;cursor:pointer;transition:background .15s,color .15s}
 .steps .cork:hover,.steps .cork:focus-visible{background:#b98a55;color:#fff;border-style:solid}
-.cb-ov{position:fixed;inset:0;z-index:110;background:rgba(4,12,28,.8);display:flex;align-items:flex-start;justify-content:center;padding:16px 18px;overflow:auto}
+.cb-ov{position:absolute;top:0;left:0;right:0;min-height:100vh;box-sizing:border-box;z-index:110;background:rgba(4,12,28,.8);display:flex;align-items:flex-start;justify-content:center;padding:16px 18px 40px}
 .cb{position:relative;width:min(1040px,100%);max-height:none;border-radius:16px;border:12px solid #5e3b1c;box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(60,30,5,.45);background-color:#bd8d57;background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.8px),radial-gradient(rgba(70,35,8,.28) 1px,transparent 1.6px),radial-gradient(rgba(255,235,200,.12) 2px,transparent 2.6px);background-size:23px 23px,31px 29px,41px 37px;background-position:0 0,11px 7px,5px 17px}
 .cb-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:#e0232e;color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .cb-x:hover,.cb-x:focus-visible{background:#b3101b;outline:3px solid #fff;outline-offset:2px}
