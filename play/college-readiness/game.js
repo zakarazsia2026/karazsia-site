@@ -186,7 +186,7 @@ function viewStartRO(){
   return h+'<div class="card"><h2>When did you begin college?</h2><p class="ans">Began: '+esc((r.start&&r.start.year)?r.start.sem+' '+r.start.year:'Not recorded')+'</p></div>';
 }
 function viewPlan2RO(g){
-  var r=S.run,G=PROF[g],h=stepper(0)+'<h1>Build your plan (cont.)</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
+  var r=S.run,G=PROF[g],h=stepper(0)+'<h1>Build your plan</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
   var p=r.profile||{},rows=G.f.filter(function(f){return String(p[f.k]||'').trim();});
   h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+(rows.length?rows.map(function(f){return '<p class="ans"><b style="color:var(--text)">'+esc(f.l)+'</b> '+esc(p[f.k])+'</p>';}).join(''):'<p class="muted">You did not fill in any of these boxes.</p>')+'</div>';
   return h;
@@ -332,7 +332,7 @@ function profBlocked(k){
 }
 function viewPlan2(k){
   var r=S.run;k=k||0;var G=PROF[k],last=k===PROF.length-1;
-  var h=stepper(0)+'<h1>Build your plan (cont.)</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded. Answer every box, and write "None" if one does not apply to you.</p>':'');
+  var h=stepper(0)+'<h1>Build your plan</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded. Answer every box, and write "None" if one does not apply to you.</p>':'');
   h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+G.f.map(function(f){return profField(r,f);}).join('')+'</div>';
   h+='<div class="row" style="margin-top:22px">'+(last?'<button class="btn" data-act="plan2Done" type="button">Start your freshman year</button>':'<button class="btn" data-act="plan2Next" data-k="'+k+'" type="button">Continue</button>')+'<button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
