@@ -57,10 +57,11 @@ function termAt(r,i){
 function turnInfo(r,i){
   var p=paceOf(r),n=p.terms.length,y=Math.floor(i/n),k=i%n,t=termAt(r,i);
   if(t){
-    if(r.pace==='year')return {year:y,label:t.text+' academic year ('+SHORT[y]+')',span:'year',term:k};
-    return {year:y,label:t.text+' ('+SHORT[y]+')',span:t.sem==='Summer'?'summer':'semester',term:k};
+    var a0=(t.sem==='Fall')?t.year:t.year-1;
+    if(r.pace==='year')return {year:y,label:t.text+' academic year ('+SHORT[y]+')',plain:t.text+' academic year',title:t.text+' Academic Year',span:'year',term:k};
+    return {year:y,label:t.text+' ('+SHORT[y]+')',plain:t.text,title:a0+'\u2013'+(a0+1)+' Academic Year',tag:t.text,span:t.sem==='Summer'?'summer':'semester',term:k};
   }
-  return {year:y,label:p.terms[k]?SHORT[y]+' \u2014 '+p.terms[k]:YEARS[y],span:p.span[k],term:k};
+  var lb=p.terms[k]?SHORT[y]+' \u2014 '+p.terms[k]:YEARS[y];return {year:y,label:lb,plain:lb,title:lb,span:p.span[k],term:k};
 }
 var LEVELS=[
  {k:'goals',n:'Goal',pl:'Goals',q:'What do I want to achieve?',t:'3–5 years',rows:2},
@@ -221,7 +222,7 @@ function impactStrip(d,e){
 function viewRound(){
   var r=S.run,i=r.round,t=r.rounds[i],h='';
   var ti=turnInfo(r,i);
-  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+'</p><h1>'+ti.label+'</h1>'+journey(r,i);
+  h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+(ti.tag?' &middot; '+esc(ti.tag):'')+'</p><h1>'+esc(ti.title)+'</h1>'+journey(r,i);
   h+='<div class="card"><h2>1. State your plan for the '+ti.span+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.span+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
   migrate(t);
   var ds=t.draws||[],legacy=!ds.length&&t.roll1&&t.roll2,last=ds.length?ds[ds.length-1]:null;
@@ -268,8 +269,8 @@ function viewRound(){
 }
 function finishLabel(r,i,ti){
   var n=paceOf(r).terms.length;
-  if(i===4*n-1&&r.rounds.length>4*n&&!r.seniorChoice)return 'Finish '+ti.label+' and decide what is next';
-  return i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash';
+  if(i===4*n-1&&r.rounds.length>4*n&&!r.seniorChoice)return 'Finish '+ti.plain+' and decide what is next';
+  return i<r.rounds.length-1?'Finish '+ti.plain+' and continue':'Finish '+ti.plain+' and go to the hotwash';
 }
 function showModal(title,body,buttons,cls){
   var old=document.getElementById('kzm');if(old)old.remove();
