@@ -271,7 +271,7 @@ var PROF=[
   {k:'greek',l:'Fraternity or sorority',h:'Name the chapter and your role, or write "None".',t:'area'},
   {k:'athletics',l:'Athletics',h:'Varsity, club, or intramural teams, and about how many hours per week they take. Write "None" if it does not apply.',t:'area'},
   {k:'honors',l:'Honors societies and programs',h:'Honors college, academic honor societies, or scholars programs. Write "None" if it does not apply.',t:'area'},
-  {k:'involveOther',l:'Other',h:'Any other involvement not listed above, such as volunteering, a campus job in student life, religious or cultural groups, or student government. Leave blank if none.',t:'area'}]},
+  {k:'involveOther',l:'Other',h:'Any other involvement not listed above, such as volunteering, a campus job in student life, religious or cultural groups, or student government. Write "None" if there is nothing else.',t:'area'}]},
  {g:'Work and experience',f:[
   {k:'internships',l:'Internships, research, or other experience',h:'Current or planned internships, co-ops, research positions, or volunteer work. Write "None" if you have none yet.',t:'area'},
   {k:'employment',l:'Employment',h:'Your job or jobs, if any, and your employer.',t:'area'},
@@ -280,7 +280,7 @@ var PROF=[
   {k:'studyHours',l:'How much time do you spend studying each week?',h:'Hours outside of class, as a number such as 12.',t:'num'},
   {k:'credits',l:'Credit hours you are taking this semester',h:'A number, such as 15.',t:'num'},
   {k:'major',l:'Major and minor',h:'Write "Undecided" if you have not chosen.',t:'text'},
-  {k:'gpa',l:'Current grade point average',h:'Your best estimate, such as 3.2. Leave blank if you have none yet.',t:'text'},
+  {k:'gpa',l:'Current grade point average',h:'Your best estimate, such as 3.2. Write "None" if you have none yet.',t:'text'},
   {k:'resources',l:'Campus resources you use',h:'For example advising, tutoring, the writing center, the library, career services, or counseling.',t:'area'}]},
  {g:'Life outside the classroom',f:[
   {k:'housing',l:'Where do you live?',t:'select',o:['','On campus','Off campus, with roommates','Off campus, alone','With family or relatives','Other']},
@@ -288,8 +288,8 @@ var PROF=[
   {k:'family',l:'Family or personal responsibilities',h:'Caring for a family member, children, a long commute, or anything else that takes regular time.',t:'area'},
   {k:'sleep',l:'Hours of sleep on a typical night',h:'A number, such as 7.',t:'num'}]},
  {g:'Looking ahead',f:[
-  {k:'worry',l:'What worries you most about finishing college?',t:'area'},
-  {k:'other',l:'Anything else that affects your plan',h:'Other commitments, strengths, or circumstances your plan should account for.',t:'area'}]}];
+  {k:'worry',l:'What worries you most about finishing college?',h:'A sentence or two is fine.',t:'area'},
+  {k:'other',l:'Anything else that affects your plan',h:'Other commitments, strengths, or circumstances your plan should account for. Write "None" if nothing else applies.',t:'area'}]}];
 function profField(r,f){
   var v=(r.profile&&r.profile[f.k])||'',id='pf-'+f.k;
   var lab='<label class="f" for="'+id+'">'+esc(f.l)+'</label>'+(f.h?'<p class="hint" style="margin:0 0 6px">'+esc(f.h)+'</p>':'');
@@ -297,9 +297,17 @@ function profField(r,f){
   if(f.t==='select')return '<div class="pfld">'+lab+'<select id="'+id+'" data-prof="'+f.k+'">'+f.o.map(function(o){return '<option value="'+esc(o)+'"'+(v===o?' selected':'')+'>'+esc(o||'Choose one')+'</option>';}).join('')+'</select></div>';
   return '<div class="pfld">'+lab+'<input id="'+id+'" type="'+(f.t==='num'?'number':'text')+'"'+(f.t==='num'?' min="0" max="168" step="any" inputmode="decimal"':' maxlength="120"')+' data-prof="'+f.k+'" value="'+esc(v)+'"></div>';
 }
+function badProf(k){
+  var o=[];PROF[k].f.forEach(function(f){var el=document.getElementById('pf-'+f.k);if(el&&!String(el.value).trim())o.push(el);});return o;
+}
+function profBlocked(k){
+  var bp=badProf(k);
+  if(!bp.length)return false;
+  flagBad(bp);setErr('Please answer '+(bp.length===1?'the highlighted question':'every highlighted question')+' before you continue. Write "None" if one does not apply to you.');return true;
+}
 function viewPlan2(k){
   var r=S.run;k=k||0;var G=PROF[k],last=k===PROF.length-1;
-  var h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(k+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded, and you can leave a box empty if it does not apply to you.</p>':'');
+  var h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(k+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1>'+(k===0?'<p class="lead">Tell the game about your life as a student right now. These answers are the starting conditions for your plan and give the events you draw something real to land on. Nothing here is graded. Answer every box, and write "None" if one does not apply to you.</p>':'');
   h+='<div class="card"><h2>'+esc(G.g)+'</h2>'+G.f.map(function(f){return profField(r,f);}).join('')+'</div>';
   h+='<div class="row" style="margin-top:22px">'+(last?'<button class="btn" data-act="plan2Done" type="button">Start your freshman year</button>':'<button class="btn" data-act="plan2Next" data-k="'+k+'" type="button">Continue</button>')+'<button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
@@ -901,11 +909,12 @@ app.addEventListener('click',function(e){
     r.startOk=true;if(r.stage==='plan'){S.pg=null;S.view='plan';}else{S.pg=1;}queueSave();flush().then(function(){render();});
   }
   else if(act==='plan2Next'){
-    var k=+t.dataset.k,nx=k+1;if(nx>(r.p2||0))r.p2=nx;
+    var k=+t.dataset.k,nx=k+1;if(profBlocked(k))return;if(nx>(r.p2||0))r.p2=nx;
     if(nx===r.p2){S.pg=null;S.view='plan2';}else S.pg=nx+2;
     queueSave();flush().then(function(){render();});
   }
   else if(act==='plan2Done'){
+    if(profBlocked(PROF.length-1))return;
     r.stage='round';r.round=0;
     queueSave();flush().then(function(){S.view='round';render();});
   }
