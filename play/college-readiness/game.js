@@ -270,10 +270,10 @@ function finishLabel(r,i,ti){
   if(i===4*n-1&&r.rounds.length>4*n&&!r.seniorChoice)return 'Finish '+ti.label+' and decide what is next';
   return i<r.rounds.length-1?'Finish '+ti.label+' and continue':'Finish '+ti.label+' and go to the hotwash';
 }
-function showModal(title,body,buttons){
+function showModal(title,body,buttons,cls){
   var old=document.getElementById('kzm');if(old)old.remove();
   var ov=document.createElement('div');ov.id='kzm';ov.className='kzm-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','kzm-t');
-  ov.innerHTML='<div class="kzm"><h2 id="kzm-t">'+title+'</h2>'+body+'<div class="row kzm-btns"></div></div>';
+  ov.innerHTML='<div class="kzm'+(cls?' '+cls:'')+'"><h2 id="kzm-t">'+title+'</h2>'+body+'<div class="row kzm-btns"></div></div>';
   var row=ov.querySelector('.kzm-btns');
   buttons.forEach(function(b){var el=document.createElement('button');el.type='button';el.className='btn'+(b.ghost?' ghost':'');el.textContent=b.label;el.addEventListener('click',function(){ov.remove();b.fn();});row.appendChild(el);});
   document.body.appendChild(ov);tell({kzcr:'top'});var f=row.querySelector('button');if(f)f.focus();
@@ -287,12 +287,12 @@ function askGraduate(r){
   var n=paceOf(r).terms.length;
   showModal('You finished your senior year',
     '<p>Are you ready to <b>graduate</b>, or did life circumstances come up that mean you need a <b>second senior year</b>?</p><p class="muted">If you graduate, you go straight to the hotwash. A second senior year adds another round of events and adjustments to your plan.</p>',
-    [{label:'Graduate and go to the hotwash',fn:function(){
-        r.seniorChoice='graduate';r.graduated=true;r.rounds=r.rounds.slice(0,4*n);r.stage='hotwash';
-        queueSave();flush().then(function(){S.view=viewForRun(r);render();congrats(r,true);});}},
-     {label:'Take a second senior year',ghost:true,fn:function(){
+    [{label:'Continue to second senior year',ghost:true,fn:function(){
         r.seniorChoice='second';r.round=4*n;r.rounds[r.round].planBefore=clonePlan(r.plan);
-        queueSave();flush().then(function(){S.view=viewForRun(r);render();});}}]);
+        queueSave();flush().then(function(){S.view=viewForRun(r);render();});}},
+    {label:'Graduate and go to the hotwash',fn:function(){
+        r.seniorChoice='graduate';r.graduated=true;r.rounds=r.rounds.slice(0,4*n);r.stage='hotwash';
+        queueSave();flush().then(function(){S.view=viewForRun(r);render();congrats(r,true);});}}],'choice');
 }
 function viewHotwash(){
   var r=S.run,hw=r.hotwash||{};
