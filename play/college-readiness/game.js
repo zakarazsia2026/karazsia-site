@@ -158,13 +158,19 @@ function frontier(r){
 }
 function dispIdx(r){return S.pg!=null?S.pg:frontier(r);}
 function tagBar(r,tag,label){
-  var L=pageList(r),tot=0,pos=0,d=dispIdx(r);
+  var L=pageList(r),tot=0,d=dispIdx(r);
+  L.forEach(function(p){if(p.tag===tag)tot++;});
+  if(tot<2)return '';
+  var cur=L[d]?L[d].tag:0,pct=cur>tag?100:cur<tag?0:null;
+  if(pct===null)return '';
+  return '<span class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progress through this step"><i style="width:'+pct+'%"></i></span>';
+}
+function trackHtml(r){
+  var L=pageList(r),d=dispIdx(r),tag=L[d]?L[d].tag:0,pos=0,tot=0,segs='';
   L.forEach(function(p,j){if(p.tag===tag){tot++;if(j===d)pos=tot;}});
-  if(tot<2)return {li:'',cls:''};
-  var cur=L[d]?L[d].tag:0,act=cur===tag,pct=cur>tag?100:cur<tag?0:Math.round(100*pos/tot);
-  var bar='<span class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progress through this step"><i style="width:'+pct+'%"></i></span>';
-  if(!act)return {li:esc(label)+bar,cls:''};
-  return {li:'<span class="tg">'+esc(label)+'</span>'+bar+'<span class="pc">'+(tag===0?'Page ':'Turn ')+pos+' of '+tot+'</span>',cls:' hb'};
+  if(tot<2)return '';
+  for(var k=1;k<=tot;k++)segs+='<i class="'+(k<pos?'d':k===pos?'c':'')+'"></i>';
+  return '<div class="trk noprint" role="progressbar" aria-valuemin="1" aria-valuemax="'+tot+'" aria-valuenow="'+pos+'" aria-label="Progress through '+esc(STEPS[tag])+'"><span class="trk-l">'+esc(STEPS[tag])+' \u00b7 '+(tag===0?'Page ':'Turn ')+pos+' of '+tot+'</span><div class="trk-s">'+segs+'</div></div>';
 }
 function navBar(r){
   var L=pageList(r),d=dispIdx(r),f=frontier(r);
@@ -208,7 +214,7 @@ function reviewPage(){
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
-  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var tb=rr?tagBar(rr,i,s):{li:'',cls:''};return '<li class="'+(i<idx?'done':i===idx?'on':'')+tb.cls+'"'+(i===idx?' aria-current="step"':'')+'>'+(tb.li||esc(s))+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
+  return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){return '<li class="'+(i<idx?'done':i===idx?'on':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+esc(s)+(rr?tagBar(rr,i,s):'')+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>'+(rr?trackHtml(rr):'');
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
