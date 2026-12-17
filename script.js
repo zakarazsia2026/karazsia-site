@@ -1399,7 +1399,7 @@
   function show(){
     if(ov)return;
     ov=document.createElement('div');ov.id='cr-intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','15 times 2 times 4 equals Graduation');
-    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-body"><p class="cri-r">Remember</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol><button type="button" class="cri-go">Start the game</button></div>';
+    ov.innerHTML='<canvas class="cri-fw" aria-hidden="true"></canvas><button type="button" class="cri-x" aria-label="Close">&times;</button><button type="button" class="cri-snd" aria-label="Turn sound off">Sound on</button><div class="cri-bar" aria-hidden="true"><i></i></div><div class="cri-body"><p class="cri-r">Remember</p><p class="cri-eq">15 &times; 2 &times; 4 = Graduation</p><ol class="cri-path"><li><i></i><span>Freshman</span></li><li><i></i><span>Sophomore</span></li><li><i></i><span>Junior</span></li><li><i></i><span>Senior</span></li><li class="grad"><i></i><span>Blazer Forever!</span></li></ol><button type="button" class="cri-go">Start the game</button></div>';
     document.body.appendChild(ov);
     ov.querySelector('.cri-x').addEventListener('click',close);ov.querySelector('.cri-go').addEventListener('click',close);
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
@@ -1410,6 +1410,7 @@
     if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
     if(!reduce)fireworks(ov.querySelector('.cri-fw'));else ov.querySelector('.cri-fw').hidden=true;
+    ov.querySelector('.cri-bar i').style.animationDuration=(SHOW/1000)+'s';
     timer=setTimeout(close,SHOW);
   }
   /* First entry for a player (same email and name): show the pop-up once. After that it stays off unless the player turns it back on with the 15 x 2 x 4 = Graduation button. Saved on the server for signed-in players, in this browser otherwise. */
