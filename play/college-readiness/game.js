@@ -533,7 +533,7 @@ function downloadReport(r){
   var d=(r.completedAt?new Date(r.completedAt):new Date()).toISOString().slice(0,10);
   var fn='College_Readiness_Assessment_Report'+(S.name?'_'+safe(S.name):'')+'_'+d+'.pdf';
   var im={};
-  Promise.all([ensurePdf().catch(function(){}),loadDataUrl('report-cover.jpg?v=1').then(function(u){im.cover=u;}).catch(function(){}),loadDataUrl('report-emblem.png?v=1').then(function(u){im.emblem=u;}).catch(function(){})]).then(function(){
+  Promise.all([ensurePdf().catch(function(){}),loadDataUrl('report-cover.jpg?v=2').then(function(u){im.cover=u;}).catch(function(){}),loadDataUrl('report-emblem.png?v=1').then(function(u){im.emblem=u;}).catch(function(){})]).then(function(){
     var doc=buildReportPdf(r,S.name,im);
     if(!doc){alert('The PDF tool did not load. Please refresh the page and try again, or use Print this page.');return;}
     doc.save(fn);
