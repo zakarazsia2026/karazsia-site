@@ -1318,9 +1318,9 @@
 })();
 
 
-/* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 8 seconds, closable with the X */
+/* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 15 seconds, closable with the X */
 (function(){
-  var SHOW=8000,ov=null,timer=0,raf=0;
+  var SHOW=15000,ov=null,timer=0,raf=0;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function close(){
     if(!ov)return;var o=ov;ov=null;clearTimeout(timer);cancelAnimationFrame(raf);
