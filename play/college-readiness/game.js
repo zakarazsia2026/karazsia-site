@@ -144,16 +144,17 @@ window.addEventListener('beforeunload',function(e){if(pending){e.preventDefault(
 /* ---------- page navigation (Back / Forward) and progress bars ---------- */
 function turnCount(r){var n=paceOf(r).terms.length;return r.seniorChoice?r.rounds.length:Math.min(r.rounds.length,4*n);}
 function pageList(r){
-  var L=[{k:'plan',tag:0}],n=turnCount(r);
+  var L=[{k:'sdate',tag:0},{k:'plan',tag:0}],n=turnCount(r);
   PROF.forEach(function(g,j){L.push({k:'prof',g:j,tag:0});});
   for(var i=0;i<n;i++)L.push({k:'turn',i:i,tag:turnInfo(r,i).year+1});
   L.push({k:'hot',tag:6});return L;
 }
+function startDone(r){return r.startOk===true||(r.startOk===undefined&&!!(r.start&&r.start.year));}
 function frontier(r){
   var n=turnCount(r);
-  if(r.stage==='plan')return 0;if(r.stage==='plan2')return 1+Math.min(r.p2||0,PROF.length-1);
-  if(r.stage==='round')return 1+PROF.length+Math.min(r.round,n-1);
-  return 1+PROF.length+n;
+  if(r.stage==='plan')return startDone(r)?1:0;if(r.stage==='plan2')return 2+Math.min(r.p2||0,PROF.length-1);
+  if(r.stage==='round')return 2+PROF.length+Math.min(r.round,n-1);
+  return 2+PROF.length+n;
 }
 function dispIdx(r){return S.pg!=null?S.pg:frontier(r);}
 function tagBar(r,tag,label){
@@ -171,9 +172,12 @@ function navBar(r){
 }
 function viewPlanRO(){
   var r=S.run,h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
-  h+='<div class="card"><h2>Your starting point</h2><p class="ans">Began: '+esc((r.start&&r.start.year)?r.start.sem+' '+r.start.year:'Not recorded')+'</p></div>';
   h+='<div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||r.plan||{})+'</div>';
   return h;
+}
+function viewStartRO(){
+  var r=S.run,h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
+  return h+'<div class="card"><h2>When did you begin college?</h2><p class="ans">Began: '+esc((r.start&&r.start.year)?r.start.sem+' '+r.start.year:'Not recorded')+'</p></div>';
 }
 function viewPlan2RO(g){
   var r=S.run,G=PROF[g],h=stepper(0)+'<p class="kicker">Phase 1 &middot; Part '+(g+1)+' of '+PROF.length+'</p><h1>Build your plan (cont.)</h1><p class="lead">You are looking back at this page. Your answers are locked once the game begins. Use Forward to return to where you were.</p>';
@@ -196,13 +200,14 @@ function viewTurnRO(r,i){
 }
 function reviewPage(){
   var r=S.run,pg=pageList(r)[S.pg];if(!pg)return null;
+  if(pg.k==='sdate')return (r.stage==='plan'||r.stage==='plan2')?viewSDate():viewStartRO();
   if(pg.k==='plan')return r.stage==='plan2'?viewPlan():viewPlanRO();
   if(pg.k==='prof')return r.stage==='plan2'?viewPlan2(pg.g):viewPlan2RO(pg.g);
   if(pg.k==='turn')return viewTurnRO(r,pg.i);
   return null;
 }
 function stepper(idx){
-  var rr=(S.run&&S.view!=='summary'&&['plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
+  var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
   return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var tb=rr?tagBar(rr,i,s):{li:'',cls:''};return '<li class="'+(i<idx?'done':i===idx?'on':'')+tb.cls+'"'+(i===idx?' aria-current="step"':'')+'>'+(tb.li||esc(s))+'</li>';}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
@@ -296,11 +301,16 @@ function profileHtml(r){
     h+='<h3 style="font-size:1.02rem;margin:14px 0 6px">'+esc(g.g)+'</h3>'+rows.map(function(f){return '<p class="ans"><b style="color:var(--text)">'+esc(f.l)+'</b> '+esc(p[f.k])+'</p>';}).join('');});
   return any?'<div class="card"><h2>Where you started</h2>'+h+'</div>':'';
 }
+function viewSDate(){
+  var r=S.run,st=r.start||{};
+  var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead"><b>Pace: '+esc(paceOf(r).name)+'.</b> Your first step is to tell the game when you began college.</p>';
+  h+='<div class="card"><h2>When did you begin college?</h2><label class="f" for="stsem">Semester/Year Began <span class="hint">(Example: Fall 2020)</span></label><div class="row" style="gap:12px;align-items:center"><select id="stsem" data-start="sem" aria-label="Semester began">'+SEMS.map(function(x){return '<option'+((st.sem||'Fall')===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select id="styr" data-start="year" aria-label="Year began"><option value="">Year</option>'+(function(){var o='';for(var y=2020;y<=2050;y++)o+='<option'+(+st.year===y?' selected':'')+'>'+y+'</option>';return o;})()+'</select></div><p class="hint" id="stnote" style="margin-top:8px">'+startNote(r)+'</p></div>';
+  h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="sdateDone" type="button">Continue</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
+  return h;
+}
 function viewPlan(){
   var r=S.run;
-  var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead"><b>Pace: '+esc(paceOf(r).name)+'.</b> Think of this as your plan for going into your freshman year of college. Fill in each level. Be specific at the lower levels: tasks are exact actions you could do in a few weeks.</p>'+sampleBox();
-  var st=r.start||{};
-  h+='<div class="card"><h2>When did you begin college?</h2><label class="f" for="stsem">Semester/Year Began <span class="hint">(Example: Fall 2020)</span></label><div class="row" style="gap:12px;align-items:center"><select id="stsem" data-start="sem" aria-label="Semester began">'+SEMS.map(function(x){return '<option'+((st.sem||'Fall')===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select><select id="styr" data-start="year" aria-label="Year began"><option value="">Year</option>'+(function(){var o='';for(var y=2020;y<=2050;y++)o+='<option'+(+st.year===y?' selected':'')+'>'+y+'</option>';return o;})()+'</select></div><p class="hint" id="stnote" style="margin-top:8px">'+startNote(r)+'</p></div>';
+  var h=stepper(0)+'<p class="kicker">Phase 1</p><h1>Build your plan</h1><p class="lead">Think of this as your plan for going into your freshman year of college. Fill in each level. Be specific at the lower levels: tasks are exact actions you could do in a few weeks.</p>'+sampleBox();
   h+='<div class="card">'+planEditor(r.plan)+'</div>';
   h+='<div class="row" style="margin-top:22px"><button class="btn" data-act="planDone" type="button">Continue</button><button class="btn ghost" data-act="home" type="button">Save and exit</button></div><p class="err" id="err" role="alert"></p>';
   return h;
@@ -672,12 +682,13 @@ if(EMBED){if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.bo
 function render(keep){
   var y0=window.scrollY,h='';
   if(!PROD)h='<div class="demo">Preview mode: your progress is saved only in this browser. On the live site it saves to your account.</div>';
-  var NAVV=['plan','plan2','round','hotwash'],rv=null;
+  var NAVV=['sdate','plan','plan2','round','hotwash'],rv=null;
   if(S.run&&S.pg!=null&&NAVV.indexOf(S.view)>=0){if(S.pg>=frontier(S.run))S.pg=null;else rv=reviewPage();}
   if(rv!==null)h+=rv;
   else if(S.view==='home')h+=viewHome();
   else if(S.view==='pace')h+=viewPace();
   else if(S.view==='start')h+=viewStart();
+  else if(S.view==='sdate')h+=viewSDate();
   else if(S.view==='plan')h+=viewPlan();
   else if(S.view==='plan2')h+=viewPlan2(S.run.p2||0);
   else if(S.view==='round')h+=viewRound();
@@ -689,10 +700,10 @@ function render(keep){
   animJourney();
   sendH();if(!keep)tell({kzcr:'top'});
 }
-function viewForRun(r){return r.stage==='plan'?'plan':r.stage==='plan2'?'plan2':r.stage==='hotwash'?'hotwash':'round';}
+function viewForRun(r){return r.stage==='plan'?(startDone(r)?'plan':'sdate'):r.stage==='plan2'?'plan2':r.stage==='hotwash'?'hotwash':'round';}
 function newRun(pace){
   var rounds=[];for(var i=0;i<5*PACES[pace].terms.length;i++)rounds.push({yearPlan:'',draws:[],impact:'',reconsider:{},change:'',planBefore:null,planAfter:null});
-  return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',round:0,plan:emptyPlan(),start:{sem:'Fall',year:''},originalPlan:null,rounds:rounds,hotwash:{}};
+  return {id:uid(),v:3,pace:pace,started:new Date().toISOString(),updated:new Date().toISOString(),stage:'plan',startOk:false,round:0,plan:emptyPlan(),start:{sem:'Fall',year:''},originalPlan:null,rounds:rounds,hotwash:{}};
 }
 function setErr(m){var e=document.getElementById('err');if(e)e.textContent=m||'';}
 function clearBad(){[].forEach.call(app.querySelectorAll('.miss'),function(x){x.classList.remove('miss');});}
@@ -855,23 +866,27 @@ app.addEventListener('click',function(e){
   else if(act==='begin'){S.view='pace';render();}
   else if(act==='pickpace'){
     var pace=t.dataset.pace;
-    var go=function(){S.run=newRun(pace);pending=true;S.view='plan';flush().then(function(){});render();};
+    var go=function(){S.run=newRun(pace);pending=true;S.view='sdate';flush().then(function(){});render();};
     if(S.run)Store.post({action:'discard'}).then(go);else go();
   }
   else if(act==='resume'){S.view=viewForRun(S.run);render();}
   else if(act==='home'){flush().then(function(){S.view='home';render();});}
   else if(act==='planDone'){
     var cp=clean(r.plan),noStart=!r.start||!r.start.sem||!r.start.year;
-    if(noStart){flagBad([(!r.start||!r.start.sem)?document.getElementById('stsem'):null,(!r.start||!r.start.year)?document.getElementById('styr'):null].concat(badPlan(cp)));setErr('Please choose the semester and year you began college'+((!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length)?', and enter at least one goal, one strategy, one tactic, and one task':'')+'.');return;}
+    if(noStart){r.startOk=false;queueSave();S.view='sdate';render();return;}
     if(!cp.goals.length||!cp.strategies.length||!cp.tactics.length||!cp.tasks.length){flagBad(badPlan(cp));setErr('Please enter at least one goal, one strategy, one tactic, and one task before you begin.');return;}
     r.originalPlan=clonePlan(cp);r.rounds[0].planBefore=clonePlan(cp);
     r.plan=clonePlan(cp);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
     r.stage='plan2';r.profile=r.profile||{};r.p2=r.p2||0;
     queueSave();flush().then(function(){S.view='plan2';render();tell({kzcr:'top'});});
   }
+  else if(act==='sdateDone'){
+    if(!r.start||!r.start.sem||!r.start.year){flagBad([(!r.start||!r.start.sem)?document.getElementById('stsem'):null,(!r.start||!r.start.year)?document.getElementById('styr'):null]);setErr('Please choose the semester and year you began college.');return;}
+    r.startOk=true;if(r.stage==='plan'){S.pg=null;S.view='plan';}else{S.pg=1;}queueSave();flush().then(function(){render();});
+  }
   else if(act==='plan2Next'){
     var k=+t.dataset.k,nx=k+1;if(nx>(r.p2||0))r.p2=nx;
-    if(nx===r.p2){S.pg=null;S.view='plan2';}else S.pg=nx+1;
+    if(nx===r.p2){S.pg=null;S.view='plan2';}else S.pg=nx+2;
     queueSave();flush().then(function(){render();});
   }
   else if(act==='plan2Done'){
