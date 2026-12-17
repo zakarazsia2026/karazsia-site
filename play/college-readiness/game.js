@@ -664,7 +664,7 @@ function shuffleThen(after,info){
       if(i===pick&&u>=7.4){var sxx=Math.max(.02,Math.abs(Math.cos(Math.PI*Math.min(1,fl))));card(x,y,a,sc,sxx,fl<.5?back:front);}else card(x,y,a,sc,1,back);
       g.globalAlpha=1;}
   }
-  var END=8.0+5/K,done=false;
+  var END=8.0+8/K,done=false;
   function loop(){
     if(done)return;
     if(!document.body.contains(cv)){done=true;after();return;}
