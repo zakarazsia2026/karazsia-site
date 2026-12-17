@@ -233,3 +233,8 @@ html.embed,html.embed body{overflow:hidden}
 .steps li .stp{font:inherit;color:inherit;background:none;border:0;border-radius:20px;padding:5px 11px;cursor:pointer;width:100%}
 .steps li.nv:not(.on):hover{border-color:var(--accent);color:#fff}
 .steps li .stp:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.pace{overflow:hidden}
+.pace .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-22px -22px 6px;padding:16px 22px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pace .pn{font-family:var(--serif);font-size:1.8rem;font-weight:600;line-height:1.1;color:var(--text)}
+.pace .pchip{flex:none;border:1px solid #f2b84b;color:#f2b84b;border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:600}
