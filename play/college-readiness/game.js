@@ -235,7 +235,7 @@ function openCork(r){
   function key(e){if(e.key==='Escape')close();}
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.cb-x'))close();});
   document.addEventListener('keydown',key);
-  document.body.appendChild(ov);ov.querySelector('.cb-x').focus();tell({kzcr:'top'});
+  document.body.appendChild(ov);window.scrollTo(0,0);ov.querySelector('.cb-x').focus({preventScroll:true});tell({kzcr:'top'});
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
