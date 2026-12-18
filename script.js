@@ -879,7 +879,7 @@
   var isIn=false,lastV={};
   function visit(){
     var h=(location.hash||'').slice(1);
-    if(!isIn||!h||!document.querySelector('.menu .panel a.wg[href="#'+h+'"]'))return;
+    if(!isIn||!h||!document.querySelector('.menu .panel a.wg[data-wg="'+h+'"]'))return;
     var n=Date.now();if(lastV[h]&&n-lastV[h]<30000)return;lastV[h]=n;
     api('/api/visit',{method:'POST',body:JSON.stringify({id:h})}).catch(function(){});
   }
