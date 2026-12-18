@@ -1359,25 +1359,29 @@
   function syncSnd(){var b=ov&&ov.querySelector('.cri-snd');if(!b)return;if(!ac||ac.state!=='running'){if(!muted){b.textContent='Tap for sound';b.classList.add('wait');}}else{b.classList.remove('wait');b.textContent=muted?'Sound off':'Sound on';}}
   function wake(){if(ac&&ac.state!=='running'&&!muted)ac.resume();}
   function audioStop(){try{if(!ov&&ac&&ac.state==="running")ac.suspend();}catch(e){}}
-  function noise(t0,dur,type,f0,f1,vol,q){
-    var src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;
-    var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);if(q)f.Q.value=q;
-    var g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
-    src.connect(f);f.connect(g);g.connect(master);src.start(t0);src.stop(t0+dur+.05);
-  }
-  function sfxLaunch(){
-    if(!ac||ac.state!=='running')return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
-    o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(1500,t+.55);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.096,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+.65);
-  }
-  function sfxBurst(){
-    if(!ac||ac.state!=='running')return;var t=ac.currentTime;
-    noise(t,.8,'lowpass',2600,160,.8,0);
-    var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+.4);
-    g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(master);o.start(t);o.stop(t+.5);
-    for(var i=0;i<6;i++)noise(t+.08+Math.random()*.7,.04,'highpass',3000+Math.random()*3000,2500,.07,0);
-  }
+  var FX=null,R=Math.random;
+  function fx(){if(FX&&FX.ac===ac)return FX;var sr=ac.sampleRate,L=sr*2.6,ir=ac.createBuffer(2,L,sr);
+    for(var c=0;c<2;c++){var x=ir.getChannelData(c);for(var j=0;j<L;j++)x[j]=(R()*2-1)*Math.pow(1-j/L,3.2)*.6;[[.11,.55],[.23,.4],[.41,.3],[.67,.22]].forEach(function(e){var k=Math.floor((e[0]+(c?.013:0))*sr);for(var q=0;q<40;q++)x[k+q]+=(R()*2-1)*e[1]*(1-q/40);});}
+    var cv=ac.createConvolver();cv.buffer=ir;var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;var wg=ac.createGain();wg.gain.value=.8;
+    var comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
+    var bus=ac.createGain();bus.gain.value=3.6;bus.connect(comp);comp.connect(master);bus.connect(lp);lp.connect(cv);cv.connect(wg);wg.connect(comp);
+    var dry=ac.createGain();dry.gain.value=3.6;dry.connect(comp);
+    FX={ac:ac,bus:bus,dry:dry,wet:wg};return FX;}
+  function path(dist,pan,gain,dry){var F=fx(),g=ac.createGain();var T=dry?F.dry:F.bus;g.gain.value=gain*(1-.6*dist);var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=11000*Math.pow(1-dist,1.8)+700;g.connect(f);
+    if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));f.connect(p);p.connect(T);}else f.connect(T);return g;}
+  function nz(t,dur,type,f0,f1,vol,q,att,dst){var s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);if(q)f.Q.value=q;
+    var g=ac.createGain();att=att||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,R()*.4);s.stop(t+dur+.05);}
+  function tn(t,dur,f0,f1,vol,dst){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dst);o.start(t);o.stop(t+dur+.05);}
+  function rLaunch(pan,o){var t=ac.currentTime,d=path(o.dist,pan,o.vol*.55);nz(t,.14,'lowpass',900,120,.7,0,.002,d);tn(t,.22,95,40,.6,d);
+    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.55,'bandpass',1800,5200,.2,1.1,.12,s);}}
+  function rBurst(pan,o){var t=ac.currentTime,d=path(o.dist+R()*.08,pan,o.vol),sz=o.size*(.8+R()*.4);
+    nz(t,.012,'highpass',1500,3500,.9,0,.0005,d);nz(t,.05,'bandpass',3000,1200,.5,.8,.0008,d);
+    nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
+    for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
+  /* Fireworks sounds: realistic "medium distance" shells. A soft mortar thump and hiss on about half the launches, and on every burst a rounded crack, body, a little crackle and echo, placed left or right to match where the rocket is on screen. */
+  var M1={dist:.42,vol:.6,size:.9,crackle:5,spread:.9};
+  function sfxLaunch(pan){if(!ac||ac.state!=='running')return;if(R()<.5)return;try{rLaunch(pan||0,M1);}catch(e){}}
+  function sfxBurst(pan){if(!ac||ac.state!=='running')return;try{rBurst(pan||0,M1);}catch(e){}}
   function onKey(e){if(e.key==='Escape')close();}
   function fireworks(cv){
     var dpr=Math.min(window.devicePixelRatio||1,2),W=window.innerWidth,H=window.innerHeight,ctx=cv.getContext('2d');
@@ -1385,8 +1389,8 @@
     var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'],rockets=[],parts=[],clock=0,nextA=0,nextB=.5,prev=0;
     function pick(){return COL[Math.floor(Math.random()*COL.length)];}
     function topOfText(){var b=ov&&ov.querySelector('.cri-r');return b?b.getBoundingClientRect().top:window.innerHeight*.34;}
-    function launch(c){setTimeout(sfxLaunch,0);var T=c?topOfText():0,y0=c?T-50:H+4,ap=c?Math.max(18,Math.min(T-215,H*.17))*(.4+Math.random()*.6):0,h=c?Math.max(30,y0-Math.max(24,ap)):H*(.45+Math.random()*.35);rockets.push({c:c,x:c?W*(.26+Math.random()*.48):W*(Math.random()<.5?(.025+Math.random()*.06):(.915+Math.random()*.06)),y:y0,vy:-Math.sqrt(2*.05*h),vx:(Math.random()-.5)*.3,col:pick()});}
-    function burst(r){setTimeout(sfxBurst,0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=(r.c?1.1:1.4)+Math.random()*(r.c?1.25:1.6);parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,k:r.c?2:1,col:i%3===0?c2:r.col});}}
+    function launch(c){setTimeout(function(){sfxLaunch(c?(Math.random()*.6-.3):(Math.random()<.5?-.7:.7));},0);var T=c?topOfText():0,y0=c?T-50:H+4,ap=c?Math.max(18,Math.min(T-215,H*.17))*(.4+Math.random()*.6):0,h=c?Math.max(30,y0-Math.max(24,ap)):H*(.45+Math.random()*.35);rockets.push({c:c,x:c?W*(.26+Math.random()*.48):W*(Math.random()<.5?(.025+Math.random()*.06):(.915+Math.random()*.06)),y:y0,vy:-Math.sqrt(2*.05*h),vx:(Math.random()-.5)*.3,col:pick()});}
+    function burst(r){setTimeout(function(){sfxBurst(r.x/W*2-1);},0);var n=46+Math.floor(Math.random()*20),c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=(r.c?1.1:1.4)+Math.random()*(r.c?1.25:1.6);parts.push({x:r.x,y:r.y,px:r.x,py:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,k:r.c?2:1,col:i%3===0?c2:r.col});}}
     /* time-based (units of 60 fps frames) so the speed is the same on 30, 60 and 120 Hz screens; the canvas is cleared fully each frame and trails are drawn as short strokes, so nothing ghosts or flickers */
     function frame(now){
       if(!ov)return;
