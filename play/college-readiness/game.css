@@ -257,6 +257,21 @@ html.embed,html.embed body{overflow:hidden}
 .cbn .cbv{font:700 1.2rem var(--serif);margin:0 0 4px}
 .cbn .cbe{margin:0;color:#5a6580;font-style:italic;font-size:.88rem}
 .cbn .pin{position:absolute;top:-9px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8f,#d4151f 60%,#8e0a12);box-shadow:1px 3px 5px rgba(0,0,0,.5)}
+.cb-h{margin:10px 28px 0;color:#fffdf3;font-size:.95rem;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cbn.cbe-able{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cbn.cbe-able:hover,.cbn.cbe-able:focus-visible{transform:rotate(0deg) scale(1.025);box-shadow:3px 8px 16px rgba(0,0,0,.45);outline:none}
+.cbn.cbe-able:focus-visible{outline:3px solid #0b1f3d;outline-offset:2px}
+.cbn .cbhint{display:block;margin-top:8px;font-size:.78rem;color:#44506b;opacity:0;transition:opacity .15s}
+.cbn.cbe-able:hover .cbhint,.cbn.cbe-able:focus-visible .cbhint{opacity:1}
+.cbn.editing{cursor:default;box-shadow:3px 8px 18px rgba(0,0,0,.5);outline:3px solid #0b1f3d}
+.cbn .cbi{display:flex;gap:6px;margin:0 0 8px;align-items:flex-start}
+.cbn textarea.cbt{width:100%;min-height:0;padding:8px 10px;line-height:1.35;background:#fff;color:#1c2740;border:1px solid #8a93a8;border-radius:6px;font:inherit;font-size:.92rem;overflow:hidden;resize:none}
+.cbn .cbl{display:block;font-size:.8rem;font-weight:700;color:#44506b;margin:0 0 8px}
+.cbn .cbl textarea{margin-top:3px;font-weight:400}
+.cbn .cbx{flex:none;width:30px;height:34px;border-radius:6px;border:1px solid #8a93a8;background:#fff;color:#7a1219;font-size:1.2rem;cursor:pointer}
+.cbn .cbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cbn .cbb{padding:7px 12px;border-radius:8px;border:1px solid #0b1f3d;background:transparent;color:#0b1f3d;font:600 .85rem var(--sans,system-ui,sans-serif);cursor:pointer}
+.cbn .cbb.done{background:#0b1f3d;color:#fff}
 @media print{.cb-ov{display:none!important}}
 
 .jp-b{position:absolute;top:-44px;transform:translateX(-50%);background:#fff;color:#0b1f3d;font-size:.78rem;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap;transition:left 1.6s ease-in-out;box-shadow:0 2px 6px rgba(0,0,0,.35)}

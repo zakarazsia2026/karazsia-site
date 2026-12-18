@@ -213,30 +213,58 @@ function reviewPage(){
   return null;
 }
 /* ---------- corkboard: the player's plan information pinned up in a pop-up ---------- */
-function corkHtml(r){
+function corkHtml(r,ek){
   var cp=clean(r.plan||{}),st=r.start||{},p=r.profile||{},n=0,out='';
   var tone=['y','p','b','g'];
-  function note(title,body){var t=tone[n%4],rot=[-1.6,1.2,-0.8,1.8,-1.2,0.9][n%6];n++;return '<div class="cbn '+t+'" style="--rot:'+rot+'deg"><i class="pin" aria-hidden="true"></i><h3>'+esc(title)+'</h3>'+body+'</div>';}
+  function note(title,body,key){var t=tone[n%4],rot=[-1.6,1.2,-0.8,1.8,-1.2,0.9][n%6],ed=key&&ek===key;n++;
+    var att=key?(ed?' data-ed="1"':' data-edit="'+key+'" role="button" tabindex="0" aria-label="Edit '+esc(title)+'"'):'';
+    return '<div class="cbn '+t+(key?' cbe-able':'')+(ed?' editing':'')+'" style="--rot:'+(ed?0:rot)+'deg"'+att+'><i class="pin" aria-hidden="true"></i><h3>'+esc(title)+'</h3>'+body+(key&&!ed?'<span class="cbhint" aria-hidden="true">Click to edit</span>':'')+'</div>';}
   function list(a){a=(a||[]).filter(function(x){return String(x).trim();});return a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="cbe">Not filled in yet.</p>';}
+  function lvEdit(l){var arr=r.plan[l.k]=(r.plan[l.k]&&r.plan[l.k].length)?r.plan[l.k]:[''];
+    return arr.map(function(v,i){return '<div class="cbi"><textarea class="cbt" rows="1" maxlength="300" data-cbp="'+l.k+'" data-i="'+i+'" aria-label="'+esc(l.n)+' '+(i+1)+'">'+esc(v)+'</textarea><button type="button" class="cbx" data-cbrm="'+l.k+'" data-i="'+i+'" aria-label="Remove '+esc(l.n)+' '+(i+1)+'">&times;</button></div>';}).join('')+
+      '<div class="cbrow"><button type="button" class="cbb" data-cbadd="'+l.k+'">+ Add another '+esc(l.n.toLowerCase())+'</button><button type="button" class="cbb done" data-cbdone="1">Done</button></div>';}
+  function pfEdit(g){return g.f.map(function(f){return '<label class="cbl">'+esc(f.l)+'<textarea class="cbt" rows="1" maxlength="1500" data-cbf="'+f.k+'">'+esc(p[f.k]||'')+'</textarea></label>';}).join('')+'<div class="cbrow"><button type="button" class="cbb done" data-cbdone="1">Done</button></div>';}
   out+=note('When you began','<p class="cbv">'+esc(st.year?st.sem+' '+st.year:'Not chosen yet')+'</p><p class="cbe">'+esc(paceOf(r).name)+'</p>');
-  LEVELS.forEach(function(l){out+=note(l.pl,list(cp[l.k]));});
-  PROF.forEach(function(g){
-    var rows=g.f.filter(function(f){return String(p[f.k]||'').trim();});
-    out+=note(g.g,rows.length?'<ul class="cbq">'+rows.map(function(f){return '<li><b>'+esc(f.l)+'</b> '+esc(p[f.k])+'</li>';}).join('')+'</ul>':'<p class="cbe">Not filled in yet.</p>');
+  LEVELS.forEach(function(l){out+=note(l.pl,ek===l.k?lvEdit(l):list(cp[l.k]),l.k);});
+  PROF.forEach(function(g,gi){
+    var rows=g.f.filter(function(f){return String(p[f.k]||'').trim();}),key='g'+gi;
+    out+=note(g.g,ek===key?pfEdit(g):(rows.length?'<ul class="cbq">'+rows.map(function(f){return '<li><b>'+esc(f.l)+'</b> '+esc(p[f.k])+'</li>';}).join('')+'</ul>':'<p class="cbe">Not filled in yet.</p>'),key);
   });
   return out;
 }
 function openCork(r){
   var old=document.getElementById('kzcb');if(old)old.remove();
-  var opener=document.activeElement;
+  r.plan=r.plan||{};var opener=document.activeElement,ek=null,dirty=false;
   var ov=document.createElement('div');ov.id='kzcb';ov.className='cb-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your corkboard');
-  ov.innerHTML='<div class="cb"><button type="button" class="cb-x" aria-label="Close the corkboard">&times;</button><div class="cb-t"><span>Your corkboard</span></div><div class="cb-g">'+corkHtml(r)+'</div></div>';
-  function fit(){document.body.style.minHeight=ov.offsetHeight+'px';}
-  function close(){ov.remove();document.body.style.minHeight='';window.removeEventListener('resize',fit);document.removeEventListener('keydown',key);if(opener&&opener.focus)try{opener.focus();}catch(e){}}
-  function key(e){if(e.key==='Escape')close();}
-  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.cb-x'))close();});
+  ov.innerHTML='<div class="cb"><button type="button" class="cb-x" aria-label="Close the corkboard">&times;</button><div class="cb-t"><span>Your corkboard</span></div><p class="cb-h">Click any note to edit it. Your changes save automatically.</p><div class="cb-g"></div></div>';
+  var grid=ov.querySelector('.cb-g');
+  function fit(){document.body.style.minHeight=ov.offsetHeight+'px';sendH();}
+  function growAll(){[].forEach.call(grid.querySelectorAll('textarea'),function(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';});}
+  function paint(focusSel){grid.innerHTML=corkHtml(r,ek);growAll();fit();if(focusSel){var f=grid.querySelector(focusSel);if(f)try{f.focus({preventScroll:true});}catch(e){}}}
+  function close(){ov.remove();document.body.style.minHeight='';window.removeEventListener('resize',fit);document.removeEventListener('keydown',key);if(dirty)try{render(true);}catch(e){}if(opener&&opener.focus)try{opener.focus();}catch(e){}}
+  function key(e){if(e.key==='Escape'){if(ek){ek=null;paint();}else close();}}
+  function startEdit(k,el){ek=k;paint(k?'.cbn[data-ed] textarea':null);}
+  ov.addEventListener('click',function(e){
+    if(e.target===ov||e.target.closest('.cb-x')){close();return;}
+    var b;
+    if((b=e.target.closest('[data-cbadd]'))){var a=r.plan[b.dataset.cbadd];if(a.length<14){a.push('');dirty=true;queueSave();paint();var ts=grid.querySelectorAll('.cbn[data-ed] textarea');if(ts.length)ts[ts.length-1].focus({preventScroll:true});}return;}
+    if((b=e.target.closest('[data-cbrm]'))){var arr=r.plan[b.dataset.cbrm];if(arr.length>1){arr.splice(+b.dataset.i,1);dirty=true;queueSave();paint();}return;}
+    if(e.target.closest('[data-cbdone]')){ek=null;paint();return;}
+    var nt=e.target.closest('[data-edit]');if(nt){startEdit(nt.dataset.edit);}
+  });
+  ov.addEventListener('keydown',function(e){
+    if(e.target.classList&&e.target.classList.contains('cbt')&&e.key==='Enter'&&!e.shiftKey&&e.target.dataset.cbp)e.preventDefault();
+    var nt=e.target.closest&&e.target.closest('[data-edit]');
+    if(nt&&e.target===nt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();startEdit(nt.dataset.edit);}
+  });
+  ov.addEventListener('input',function(e){
+    var t=e.target;if(!t.classList||!t.classList.contains('cbt'))return;
+    if(t.dataset.cbp)r.plan[t.dataset.cbp][+t.dataset.i]=t.value;
+    else if(t.dataset.cbf){r.profile=r.profile||{};r.profile[t.dataset.cbf]=t.value;}
+    dirty=true;queueSave();t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';fit();
+  });
   document.addEventListener('keydown',key);
-  document.body.appendChild(ov);fit();window.addEventListener('resize',fit);window.scrollTo(0,0);ov.querySelector('.cb-x').focus({preventScroll:true});tell({kzcr:'top'});
+  document.body.appendChild(ov);paint();window.addEventListener('resize',fit);window.scrollTo(0,0);ov.querySelector('.cb-x').focus({preventScroll:true});tell({kzcr:'top'});
 }
 function stepper(idx){
   var rr=(S.run&&S.view!=='summary'&&['sdate','plan','plan2','round','hotwash'].indexOf(S.view)>=0)?S.run:null;
@@ -386,7 +414,7 @@ function viewRound(){
   var r=S.run,i=r.round,t=r.rounds[i],h='';
   var ti=turnInfo(r,i);
   h+=stepper(ti.year+1)+'<p class="kicker">Turn '+(i+1)+' of '+r.rounds.length+(ti.tag?' &middot; '+esc(ti.tag):'')+'</p><h1>'+esc(ti.title)+'</h1>';
-  h+='<div class="card"><h2>1. State your plan for the '+ti.spanName+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.spanName+'? <span class="hint">(your plan is below, and you can edit it)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
+  h+='<div class="card"><h2>1. State your plan for the '+ti.spanName+'</h2><label class="f" for="yp">In a sentence or two, what will you focus on this '+ti.spanName+'? <span class="hint">(your plan is on your corkboard, and you can edit it there)</span></label><textarea id="yp" data-f="yearPlan" maxlength="800">'+esc(t.yearPlan||'')+'</textarea></div>';
   migrate(t);
   var ds=t.draws||[],legacy=!ds.length&&t.roll1&&t.roll2,last=ds.length?ds[ds.length-1]:null;
   var lastDone=legacy||(last&&last.done),used=Math.max(0,ds.length-1),left=MAXRE-used;
