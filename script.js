@@ -95,11 +95,25 @@
     subs[v]={panes:panes,tabs:tabs};
   });
 
+  function wgLocked(id){return !!document.querySelector('.menu .panel a.wg[data-wg="'+id+'"]');}
+  var wgBusy=false;
+  function wgSet(v){window.__wgIn=v;try{window.dispatchEvent(new CustomEvent('wgauth'));}catch(e){}}
+  function wgCheck(){
+    if(wgBusy||!window.fetch)return;wgBusy=true;
+    fetch('/api/me',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.json().catch(function(){return {};}).then(function(d){return r.status===200&&d&&d.ok;});}).catch(function(){return false;}).then(function(ok){wgBusy=false;wgSet(!!ok);route();});
+  }
+  window.addEventListener('wgsignin',function(e){wgSet(!!(e.detail&&e.detail.in));});
+  wgCheck();
   function route(){
     var h=(location.hash||'#home').slice(1);
     var secId=null;
     if(alias[h]){secId='sec-'+alias[h][1];h=alias[h][0];}
     if(['maro','cyberwar','counterinsurgency','countdown'].indexOf(h)>-1){location.replace('#wargames');return;}
+    /* WARGAME LOCK (standing rule): every wargame that has a dropdown link (a.wg[data-wg]) is locked; nobody sees its page until they have signed in on the Play the Wargames page */
+    if(wgLocked(h)&&window.__wgIn!==true){
+      if(window.__wgIn===false){location.replace('#play-wargames');return;}
+      wgCheck();h='wargames';secId=null;
+    }
     if(!views[h])h='home';
     Object.keys(views).forEach(function(k){views[k].classList.toggle('active',k===h);});
     document.querySelectorAll('.menu .top').forEach(function(a){a.classList.toggle('active',a.dataset.root===rootOf[h]);});
@@ -756,7 +770,7 @@
     return fetch(path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(d){d._s=r.status;return d;});});
   }
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
-  function signOut(){return api('/api/logout',{method:'POST'}).then(function(){isIn=false;signed.hidden=true;if(location.hash==='#student-library')location.hash='#wargames';else route();});}
+  function signOut(){return api('/api/logout',{method:'POST'}).then(function(){isIn=false;window.dispatchEvent(new CustomEvent('wgsignin',{detail:{in:false}}));signed.hidden=true;if(location.hash==='#student-library')location.hash='#wargames';else route();});}
   function showSigned(name){
     signed.hidden=false;signed.textContent='';
     signed.appendChild(document.createTextNode('Signed in as '+name+'. '));
@@ -871,7 +885,7 @@
     btn.disabled=true;btn.textContent='Joining\u2026';
     api('/api/join',{method:'POST',body:JSON.stringify({email:f.get('email'),name:f.get('name')})}).then(function(d){
       btn.disabled=false;btn.textContent='Join';
-      if(d._s===200&&d.ok){isIn=true;form.reset();location.hash='#student-library';return;}
+      if(d._s===200&&d.ok){isIn=true;window.dispatchEvent(new CustomEvent('wgsignin',{detail:{in:true}}));form.reset();location.hash='#student-library';return;}
       msg.textContent=d.error||'Sign-in is unavailable right now. Please try again later.';
     }).catch(function(){btn.disabled=false;btn.textContent='Join';msg.textContent='Could not reach the sign-in service. Please try again later.';});
   });
@@ -1250,7 +1264,7 @@
   b.addEventListener('click',load);
   function warm(){
     if(location.hash!=='#college-readiness'||f.getAttribute('src'))return;
-    setTimeout(function(){if(location.hash==='#college-readiness'&&!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));},2500);
+    setTimeout(function(){if(location.hash==='#college-readiness'&&window.__wgIn===true&&!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));},2500);
   }
   window.addEventListener('hashchange',warm);warm();
   window.addEventListener('hashchange',function(){if(location.hash==='#college-readiness'&&f.getAttribute('src'))load();});
@@ -1429,7 +1443,7 @@
   function syncTgl(){if(!tgl||!pref)return;tgl.hidden=false;[].forEach.call(tgl.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-v')==='off')===pref.off;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('is-on',on);});}
   function enter(){
     loadPref(function(p){
-      if(location.hash!=='#college-readiness')return;
+      if(location.hash!=='#college-readiness'||window.__wgIn!==true)return;
       pref=p;var showNow=!p.off;
       if(showNow){show();if(p.first)savePref(true);}  /* first visit: show once, then keep it off for next time */
       syncTgl();
@@ -1444,6 +1458,7 @@
   var last=location.hash;
   function check(){var h=location.hash;if(h==='#college-readiness'&&last!=='#college-readiness')enter();else if(h!=='#college-readiness')close();last=h;}
   window.addEventListener('hashchange',check);
+  window.addEventListener('wgauth',function(){if(location.hash==='#college-readiness'&&window.__wgIn===true&&!ov)enter();});
   if(location.hash==='#college-readiness')enter();
 })();
 
