@@ -25,6 +25,9 @@ const routes = {
   '/api/wargames-count': { GET: () => json({ count: WARGAMES.length }) },
 };
 
+// Files under /assets/ that belong to a wargame. A new wargame's briefing video or PDFs must match this pattern (and be listed in wrangler.jsonc run_worker_first) to be locked.
+const GATED_ASSET = /^\/assets\/(Taiwan_Invasion_|College_Readiness_|MARO_|Counterinsurgency_|Countdown_|Zero_Day_)[^/]*\.(mp4|pdf)$/i;
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -43,6 +46,23 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       if (!(await instructor.isInstructor(request, env))) {
         return new Response('<!doctype html><meta charset="utf-8"><title>Instructor access</title><p style="font:16px system-ui;margin:3rem auto;max-width:34rem">These materials need the instructor code. <a href="/#taiwan-invasion">Go back to the Taiwan Invasion page</a> and choose "Instructors only" to enter it.</p>', { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set('Cache-Control', 'private, no-store');
+      out.headers.set('X-Robots-Tag', 'noindex');
+      return out;
+    }
+    if (GATED_ASSET.test(url.pathname)) {
+      // Wargame briefing videos and PDFs: only a signed-in student gets the file (same sign-in as the wargame pages).
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+      const s = await requireStudent(request, env);
+      if (!s) {
+        const dest = request.headers.get('Sec-Fetch-Dest') || '';
+        if (dest === 'document' || dest === 'iframe' || dest === 'embed' || dest === 'object') {
+          return new Response(null, { status: 302, headers: { Location: '/#play-wargames', 'Cache-Control': 'no-store' } });
+        }
+        return new Response('Sign in on the Play the Wargames page first.', { status: 401, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       }
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);

@@ -13,3 +13,5 @@ Every new wargame follows these rules. Never put access codes, session codes, th
 4. **Keyword bubbles** on its library card and page, like the other wargames.
 5. **Pages inside the wargame** that need input: any unanswered required question is highlighted red with the `.miss` class (`flagBad` + `setErr`), as in `play/college-readiness/game.js`.
 6. **Preview.** Update the preview artifact too, and verify the live site after the build.
+
+7. **Lock its briefing video and PDFs.** Name the files in `assets/` with the wargame's prefix (for example `Taiwan_Invasion_...pdf`, `MARO_Briefing.mp4`), add the prefix to `GATED_ASSET` in `worker-src/index.js` and a matching `"/assets/<Prefix>_*"` entry to `run_worker_first` in `wrangler.jsonc`. Those files then download or play only for a signed-in student (signed-out requests get a 401, or a redirect to the sign-in page when opened as a page).
