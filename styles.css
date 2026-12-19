@@ -1317,3 +1317,19 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 @media(max-width:860px){.cs .cs-box ul{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.cs .cs-box ul{grid-template-columns:1fr}}
 .cs-hero{margin-bottom:30px}
+
+/* Consulting diagram v2 */
+.cs-flow{gap:34px;margin:44px 0 0}
+.cs-node{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-top:3px solid var(--accent);padding:34px 18px 18px;box-shadow:var(--shadow);transition:.2s}
+.cs-node:hover{transform:translateY(-4px)}
+.cs-c{top:-24px;left:50%;transform:translateX(-50%);width:46px;height:46px;font-size:1.25rem;background:linear-gradient(135deg,var(--accent-t),var(--accent));box-shadow:0 0 0 5px var(--bg),0 6px 16px -4px rgba(224,35,46,.6);border:0}
+.cs-node b{text-align:center;font-size:1.3rem;margin:4px 0 8px}
+.cs-node p{text-align:center}
+.cs-out{display:block;text-align:center;border:1px solid var(--line);border-radius:20px;background:var(--bg-alt);color:var(--accent-t);padding:6px 10px;margin-top:6px}
+.cs-chk{text-align:center;border-color:var(--accent);background:rgba(224,35,46,.12);font-weight:600}
+.cs-loopwrap{display:block;margin:0 calc((100% - 102px)/8)}
+.cs-loopline{position:relative;height:50px;border:2px solid var(--accent-t);border-top:0;border-radius:0 0 22px 22px}
+.cs-loopline:before{content:"";position:absolute;left:-8px;top:-6px;border-bottom:12px solid var(--accent-t);border-left:7px solid transparent;border-right:7px solid transparent}
+.cs-looplbl{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);background:var(--bg);border:1px solid var(--accent-t);color:var(--accent-t);border-radius:20px;padding:4px 16px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.cs-looptxt{text-align:center;color:var(--muted);font-size:.92rem;margin:26px 0 0}
+@media(max-width:860px){.cs-loopwrap{display:none}.cs-looptxt{margin-top:18px}.cs-flow{margin-top:40px}}
