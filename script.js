@@ -1363,10 +1363,12 @@
     o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},500);
   }
   var ac=null,master=null,muted=false,noiseBuf=null;
+  /* master volume followed by a limiter, so loud overlapping bursts are held under full scale instead of clipping (clipping sounds like static) */
+  function mkMaster(){var m=ac.createGain(),lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;m.connect(lim);lim.connect(ac.destination);return m;}
   function audioStart(){
-    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.connect(ac.destination);
+    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=mkMaster();
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;ac.onstatechange=syncSnd;}
-      master.gain.value=muted?0:.675;if(ac.state!=='running')ac.resume();
+      master.gain.value=muted?0:.5;if(ac.state!=='running')ac.resume();
       var z=ac.createBuffer(1,1,22050),zs=ac.createBufferSource();zs.buffer=z;zs.connect(ac.destination);zs.start(0);}catch(e){}
   }
   /* browsers only start sound after a click or key press: unlock it on the first one anywhere on the page, so it is already running when the pop-up opens */
@@ -1389,7 +1391,7 @@
     var g=ac.createGain();att=att||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,R()*.4);s.stop(t+dur+.05);}
   function tn(t,dur,f0,f1,vol,dst){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dst);o.start(t);o.stop(t+dur+.05);}
   function rLaunch(pan,o){var t=ac.currentTime,d=path(o.dist,pan,o.vol*.55);nz(t,.14,'lowpass',900,120,.7,0,.002,d);tn(t,.22,95,40,.6,d);
-    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.55,'bandpass',1800,5200,.2,1.1,.12,s);}}
+    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.45,'bandpass',1800,4200,.1,1.1,.12,s);}}
   function rBurst(pan,o){var t=ac.currentTime,d=path(o.dist+R()*.08,pan,o.vol),sz=o.size*(.8+R()*.4);
     nz(t,.012,'highpass',1500,3500,.9,0,.0005,d);nz(t,.05,'bandpass',3000,1200,.5,.8,.0008,d);
     nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
@@ -1439,7 +1441,7 @@
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.addEventListener('keydown',onKey);
     var sb=ov.querySelector('.cri-snd');
-    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.675;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.675;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.5;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.5;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
     ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
     if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
