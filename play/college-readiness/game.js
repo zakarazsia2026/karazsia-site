@@ -798,7 +798,7 @@ function sendFeedback(){
 }
 function viewSummary(r,fromHistory){
   var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Download your performance report as a PDF.</p>';
-  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report (PDF)</button><button class="btn ghost" data-act="print" type="button">Print this page</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'<button class="btn ghost" data-act="feedback" type="button">Feedback</button></div>';
+  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report (PDF)</button><button class="btn ghost" data-act="print" type="button">Print this page</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'<button class="btn ghost" data-act="feedback" type="button">Send Feedback</button></div>';
   h+=profileHtml(r);
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
