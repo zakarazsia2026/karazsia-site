@@ -471,10 +471,92 @@ function showModal(title,body,buttons,cls){
   buttons.forEach(function(b){var el=document.createElement('button');el.type='button';el.className='btn'+(b.ghost?' ghost':'');el.textContent=b.label;el.addEventListener('click',function(){ov.remove();b.fn();});row.appendChild(el);});
   document.body.appendChild(ov);tell({kzcr:'top'});var f=row.querySelector('button');if(f)f.focus();
 }
+/* ---------- graduation celebration: fireworks with sound (sound engine adapted from the site's intro pop-up) ---------- */
+var KZSND=(function(){
+  var ac=null,master=null,muted=false,noiseBuf=null;
+  function mkMaster(){var m=ac.createGain(),lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;m.connect(lim);lim.connect(ac.destination);return m;}
+  var FX=null,R=Math.random;
+  function fx(){if(FX&&FX.ac===ac)return FX;var sr=ac.sampleRate,L=sr*2.6,ir=ac.createBuffer(2,L,sr);
+    for(var c=0;c<2;c++){var x=ir.getChannelData(c);for(var j=0;j<L;j++)x[j]=(R()*2-1)*Math.pow(1-j/L,3.2)*.6;[[.11,.55],[.23,.4],[.41,.3],[.67,.22]].forEach(function(e){var k=Math.floor((e[0]+(c?.013:0))*sr);for(var q=0;q<40;q++)x[k+q]+=(R()*2-1)*e[1]*(1-q/40);});}
+    var cv=ac.createConvolver();cv.buffer=ir;var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;var wg=ac.createGain();wg.gain.value=.8;
+    var comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
+    var bus=ac.createGain();bus.gain.value=3.6;bus.connect(comp);comp.connect(master);bus.connect(lp);lp.connect(cv);cv.connect(wg);wg.connect(comp);
+    var dry=ac.createGain();dry.gain.value=3.6;dry.connect(comp);
+    FX={ac:ac,bus:bus,dry:dry,wet:wg};return FX;}
+  function path(dist,pan,gain,dry){var F=fx(),g=ac.createGain();var T=dry?F.dry:F.bus;g.gain.value=gain*(1-.6*dist);var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=11000*Math.pow(1-dist,1.8)+700;g.connect(f);
+    if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));f.connect(p);p.connect(T);}else f.connect(T);return g;}
+  function nz(t,dur,type,f0,f1,vol,q,att,dst){var s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);if(q)f.Q.value=q;
+    var g=ac.createGain();att=att||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,R()*.4);s.stop(t+dur+.05);}
+  function tn(t,dur,f0,f1,vol,dst){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dst);o.start(t);o.stop(t+dur+.05);}
+  function rLaunch(pan,o){var t=ac.currentTime,d=path(o.dist,pan,o.vol*.55);nz(t,.14,'lowpass',900,120,.7,0,.002,d);tn(t,.22,95,40,.6,d);
+    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.45,'bandpass',1800,4200,.1,1.1,.12,s);}}
+  function rBurst(pan,o){var t=ac.currentTime,d=path(o.dist+R()*.08,pan,o.vol),sz=o.size*(.8+R()*.4);
+    nz(t,.012,'highpass',1500,3500,.9,0,.0005,d);nz(t,.05,'bandpass',3000,1200,.5,.8,.0008,d);
+    nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
+    for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
+  var M1={dist:.42,vol:.6,size:.9,crackle:5,spread:.9};
+  function start(){
+    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();master=mkMaster();
+      var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;}
+      master.gain.value=muted?0:.5;if(ac.state!=='running')ac.resume();return true;}catch(e){return false;}
+  }
+  function stop(){try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}}
+  function ok(){return ac&&ac.state==='running';}
+  return {
+    start:start,stop:stop,
+    launch:function(pan){if(!ok()||Math.random()<.5)return;try{rLaunch(pan||0,M1);}catch(e){}},
+    burst:function(pan){if(!ok())return;try{rBurst(pan||0,M1);}catch(e){}},
+    mute:function(m){muted=m;if(master)master.gain.value=m?0:.5;return muted;},
+    isMuted:function(){return muted;}
+  };
+})();
 function congrats(r,graduated){
-  showModal('Congratulations! \ud83c\udf93',
-    '<p>You made it! Thanks for completing the College Readiness Assessment.'+'</p><p class="muted">One step is left: the hotwash. Look back at your plan, the events you faced, and what you learned.</p>',
-    [{label:'Continue to the hotwash',fn:function(){}}]);
+  var old=document.getElementById('kzgrad');if(old)old.remove();
+  var nm=(S.name||'').trim(),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var ov=document.createElement('div');ov.id='kzgrad';ov.className='ky-ov kg-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Congratulations, you graduated');
+  ov.innerHTML='<div class="kg-stage" id="kgst"><canvas class="kg-fx" id="kgfx" width="1000" height="562"></canvas><div class="kg-txt"><h2 class="kg-h kg-p" id="kgh">Congratulations,<br><span>Blazer Alumni!</span></h2><p class="kg-s kg-p" id="kgs">You graduated'+(nm?', '+esc(nm):'')+'. Your College Readiness game is complete.</p><button type="button" class="btn kg-go kg-p" id="kggo">Continue to the hotwash</button></div>'+(calm?'':'<button type="button" class="kg-snd" id="kgsnd" aria-label="Turn sound off">Sound on</button>')+'</div>';
+  document.body.appendChild(ov);tell({kzcr:'top'});
+  var st=ov.querySelector('#kgst'),cv=ov.querySelector('#kgfx'),cx=cv.getContext('2d'),tm=[],raf=0,fin=false,prev=0,clock=0,parts=[],rockets=[],loopUntil=0;
+  function fit(){var vh=innerHeight-24;if(EMBED){try{vh=Math.min(vh,parent.innerHeight-120);}catch(e){}}var s=Math.max(.4,Math.min(innerWidth*.97/1000,vh/562));st.style.transform='scale('+s+')';}
+  if(EMBED){ov.classList.add('emb');st.style.transformOrigin='top center';}
+  fit();addEventListener('resize',fit);
+  function T(f,ms){tm.push(setTimeout(f,ms));}
+  function show(id,ms){T(function(){var e=ov.querySelector(id);if(e)e.classList.add('in');},ms);}
+  function end(){if(fin)return;fin=true;tm.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',key);KZSND.stop();ov.remove();}
+  function key(e){if(e.key==='Escape')end();}
+  addEventListener('keydown',key);
+  ov.querySelector('#kggo').addEventListener('click',end);
+  var sb=ov.querySelector('#kgsnd');
+  if(sb)sb.addEventListener('click',function(){var m=!KZSND.isMuted();KZSND.mute(m);if(!m)KZSND.start();sb.textContent=m?'Sound off':'Sound on';sb.setAttribute('aria-label',m?'Turn sound on':'Turn sound off');});
+  if(calm){ov.querySelectorAll('.kg-p').forEach(function(e){e.classList.add('in');});ov.querySelector('#kggo').focus();return;}
+  KZSND.start();
+  var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'];
+  function pick(){return COL[Math.floor(Math.random()*COL.length)];}
+  function launch(x,ty,big){KZSND.launch(x/1000*2-1);rockets.push({x:x,y:566,ty:ty,vx:(Math.random()-.5)*.4,vy:-Math.sqrt(2*.05*(566-ty)),col:pick(),big:big});}
+  function burst(r){KZSND.burst(r.x/1000*2-1);var n=r.big?120:70,c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=(r.big?1.8:1.3)+Math.random()*(r.big?2.8:2.1);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:i%3===0?c2:r.col});}}
+  var bld=[[0,30,70],[70,50,110],[130,36,80],[560,40,90],[610,60,130],[680,34,70],[730,50,100],[800,70,80],[880,40,120],[930,60,70]];
+  function sky(){cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.fillStyle='rgba(5,14,30,.92)';cx.fillRect(0,550,1000,12);bld.forEach(function(b){cx.fillStyle='rgba(5,14,30,.92)';cx.fillRect(b[0],550-b[2],b[1],b[2]);cx.fillStyle='rgba(242,184,75,.5)';for(var k=0;k<5;k++)cx.fillRect(b[0]+6,546-b[2]+k*16+b[2]-b[2],3,5);});}
+  [0,500,1000,1700,2400].forEach(function(t,i){T(function(){launch(200+i*150,140+(i%2)*60,i===4);},t);});
+  loopUntil=3000;T(function(){loopUntil=14000;},3000);
+  show('#kgh',2600);show('#kgs',3300);T(function(){var b=ov.querySelector('#kggo');b.classList.add('in');b.focus();},4000);
+  var nextL=3000;
+  function frame(now){
+    if(fin)return;
+    var dt=prev?Math.min((now-prev)/16.667,2.5):1;prev=now;clock+=dt*16.667;
+    cx.clearRect(0,0,1000,562);sky();cx.globalCompositeOperation='lighter';
+    if(clock>nextL&&clock<loopUntil+3000){nextL+=650+Math.random()*350;launch(100+Math.random()*800,100+Math.random()*230,Math.random()<.25);}
+    var i,r,p;
+    for(i=rockets.length-1;i>=0;i--){r=rockets[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.05*dt;
+      cx.globalAlpha=.55;cx.strokeStyle=r.col;cx.lineWidth=2;cx.beginPath();cx.moveTo(r.x-r.vx*7,r.y-r.vy*7);cx.lineTo(r.x,r.y);cx.stroke();
+      cx.globalAlpha=1;cx.fillStyle='#fff';cx.beginPath();cx.arc(r.x,r.y,2.2,0,6.3);cx.fill();
+      if(r.vy>-.6){burst(r);rockets.splice(i,1);}}
+    var f=Math.pow(.985,dt);
+    cx.lineCap='round';
+    for(i=parts.length-1;i>=0;i--){p=parts[i];cx.globalAlpha=Math.max(p.life,0);cx.strokeStyle=p.col;cx.lineWidth=1.2+p.life*1.6;cx.beginPath();cx.moveTo(p.x-p.vx*3.2,p.y-p.vy*3.2);cx.lineTo(p.x,p.y);cx.stroke();
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=f;p.vy=p.vy*f+.035*dt;p.life-=.013*dt;if(p.life<=0)parts.splice(i,1);}
+    cx.globalAlpha=1;raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
 }
 /* Pop-up shown when a player finishes freshman, sophomore, junior or senior year: the cap travels the journey bar, a marker drops for each event faced, then the plan fills in with this year's changes marked NEW. Built only from the saved run. */
 function yearPopup(r,yi,done){

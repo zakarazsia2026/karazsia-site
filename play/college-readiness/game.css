@@ -313,3 +313,16 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 @keyframes kyfi{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ky-k{animation:none;opacity:1}.ky-tier,.ky-mk,.ky-ml{transition:none}}
 .ky-ov.emb{align-items:flex-start;padding-top:12px}
+
+/* graduation celebration */
+.kg-stage{position:relative;width:1000px;height:562px;flex:none;transform-origin:center center;background:radial-gradient(ellipse at 50% 100%,#17356b,#081832 70%);border:1px solid #2a4274;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);color:#f5f7fb}
+.kg-fx{position:absolute;inset:0;width:1000px;height:562px}
+.kg-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 60px}
+.kg-h{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:70px;line-height:1.05;margin:0;text-shadow:0 3px 20px rgba(0,0,0,.55)}
+.kg-h span{color:#f2b84b}
+.kg-s{font-size:21px;margin:14px 0 0;color:#dbe6fa;max-width:620px}
+.kg-go{margin-top:26px}
+.kg-p{opacity:0;transform:scale(.7) translateY(18px);transition:opacity .6s,transform .7s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.kg-p.in{opacity:1;transform:none;pointer-events:auto}
+.kg-snd{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;padding:6px 12px;border-radius:16px;border:1px solid #3a5a96;background:rgba(10,24,50,.7);color:#eaf0fb;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.kg-p{transition:none}}
