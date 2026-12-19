@@ -778,7 +778,7 @@ function downloadReport(r){
   });
 }
 function viewFeedback(){
-  var h='<p class="kicker">Feedback</p><h1>Share your feedback</h1><p class="lead">Your feedback on the simulation helps improve its playability and the user experience. Type your comments below and submit them here. They will be sent to Dr. Zachary Karazsia.</p>';
+  var h='<p class="kicker">Feedback</p><h1>Share your feedback</h1><p class="lead">Your feedback on the simulation helps improve its playability and the user experience. Type your comments below and submit them here. They will be sent to Dr. Zachary Karazsia for review.</p>';
   if(S.fbDone){
     h+='<div class="card"><h2>Thank you!</h2><p>Your comments were sent to Dr. Karazsia. They will be used to improve the simulation.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbback" type="button">Back to my summary</button></div></div>';
     return h;
