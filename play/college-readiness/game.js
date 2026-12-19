@@ -271,7 +271,7 @@ function stepper(idx){
   var two2=!!(S.run&&S.run.seniorChoice==='second');
   return '<ol class="steps noprint" aria-label="Progress">'+STEPS.map(function(s,i){var go=false;if(i===5&&!two2)return '';
     if(rr){var fi=-1;pageList(rr).some(function(q,j){if(q.tag===i){fi=j;return true;}return false;});go=fi>=0&&fi<=frontier(rr);}
-    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li></ol>';
+    return '<li class="'+(i<idx?'done':i===idx?'on':'')+(go?' nv':'')+'"'+(i===idx?' aria-current="step"':'')+'>'+(go?'<button type="button" class="stp" data-act="tagGo" data-tag="'+i+'" aria-label="Go to the start of '+esc(s)+'">'+esc(s)+'</button>':esc(s))+'</li>'+(rr&&i===0?'<li class="cork-li"><button type="button" class="cork" data-act="cork" aria-haspopup="dialog">Corkboard</button></li>':'');}).join('')+'<li class="rst-li"><button type="button" class="rst" data-act="restart">Restart</button></li><li class="rst-li"><button type="button" class="rst" data-act="feedback">Send Feedback</button></li></ol>';
 }
 var FUNNEL='<svg class="funnel" viewBox="0 0 260 244" role="img" aria-label="A funnel from Goal at the top, widest, down to Tasks at the bottom, narrowest"><polygon points="0.0,0 260.0,0 229.2,58 30.8,58" fill="#e0232e" fill-opacity=".95"/><text x="130" y="34" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Goal</text><polygon points="27.5,62 232.5,62 204.5,120 55.5,120" fill="#e0232e" fill-opacity=".78"/><text x="130" y="96" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Strategy</text><polygon points="52.5,124 207.5,124 182.3,182 77.7,182" fill="#e0232e" fill-opacity=".62"/><text x="130" y="158" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Tactics</text><polygon points="75.0,186 185.0,186 163.7,244 96.3,244" fill="#e0232e" fill-opacity=".48"/><text x="130" y="220" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">Tasks</text></svg>';
 function levelsTable(){
@@ -780,10 +780,10 @@ function downloadReport(r){
 function viewFeedback(){
   var h='<p class="kicker">Feedback</p><h1>Share your feedback</h1><p class="lead">Your feedback on the simulation helps improve its playability and the user experience. Type your comments below and submit them here. They will be sent to Dr. Zachary Karazsia for review.</p>';
   if(S.fbDone){
-    h+='<div class="card"><h2>Thank you!</h2><p>Your comments were sent to Dr. Karazsia. They will be used to improve the simulation.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbback" type="button">Back to my summary</button></div></div>';
+    h+='<div class="card"><h2>Thank you!</h2><p>Your comments were sent to Dr. Karazsia. They will be used to improve the simulation.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbback" type="button">'+(S.fbFrom&&S.fbFrom!=='summary'?'Back to my game':'Back to my summary')+'</button></div></div>';
     return h;
   }
-  h+='<div class="card"><label for="fbText"><b>Your comments</b></label><p class="muted" style="margin:4px 0 8px">What worked well? What was confusing? What would make the game easier to play or more useful for learning?</p><textarea id="fbText" maxlength="4000" rows="8" placeholder="Type your comments here" style="min-height:160px">'+esc(S.fbDraft||'')+'</textarea><p class="muted" style="margin:6px 0 0" id="fbCount"></p><p class="err" id="err" role="alert"></p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbsend" type="button"'+(S.fbBusy?' disabled':'')+'>Send feedback</button><button class="btn ghost" data-act="fbback" type="button">Back to my summary</button></div></div>';
+  h+='<div class="card"><label for="fbText"><b>Your comments</b></label><p class="muted" style="margin:4px 0 8px">What worked well? What was confusing? What would make the game easier to play or more useful for learning?</p><textarea id="fbText" maxlength="4000" rows="8" placeholder="Type your comments here" style="min-height:160px">'+esc(S.fbDraft||'')+'</textarea><p class="muted" style="margin:6px 0 0" id="fbCount"></p><p class="err" id="err" role="alert"></p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbsend" type="button"'+(S.fbBusy?' disabled':'')+'>Send Feedback</button><button class="btn ghost" data-act="fbback" type="button">'+(S.fbFrom&&S.fbFrom!=='summary'?'Back to my game':'Back to my summary')+'</button></div></div>';
   return h;
 }
 function sendFeedback(){
@@ -792,7 +792,7 @@ function sendFeedback(){
   if(t.length<3){flagBad([ta]);setErr('Please type your comments before sending.');return;}
   clearBad();setErr('');S.fbBusy=true;
   var btn=app.querySelector('[data-act=fbsend]');if(btn){btn.disabled=true;btn.textContent='Sending…';}
-  var done=function(ok,msg){S.fbBusy=false;if(ok){S.fbDone=true;S.fbDraft='';render();}else{if(btn){btn.disabled=false;btn.textContent='Send feedback';}setErr(msg||'Your comments could not be sent. Please try again.');}};
+  var done=function(ok,msg){S.fbBusy=false;if(ok){S.fbDone=true;S.fbDraft='';render();}else{if(btn){btn.disabled=false;btn.textContent='Send Feedback';}setErr(msg||'Your comments could not be sent. Please try again.');}};
   if(!PROD){setTimeout(function(){done(true);},300);return;}
   fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:GAME,text:t})}).then(function(r){return r.json().then(function(j){return {ok:r.ok&&j&&j.ok,j:j};});}).then(function(x){done(x.ok,x.j&&x.j.error);}).catch(function(){done(false);});
 }
@@ -1111,8 +1111,8 @@ app.addEventListener('click',function(e){
   else if(act==='print'){window.print();}
   else if(act==='report'){if(S.view_run)downloadReport(S.view_run);}
   else if(act==='newfromsum'){S.view='home';render();}
-  else if(act==='feedback'){S.fbDone=false;S.view='feedback';render();}
-  else if(act==='fbback'){S.view='summary';render();}
+  else if(act==='feedback'){S.fbDone=false;if(S.view!=='feedback')S.fbFrom=S.view;S.view='feedback';render();}
+  else if(act==='fbback'){S.view=S.fbFrom||'summary';render();}
   else if(act==='fbsend'){sendFeedback();}
 });
 
