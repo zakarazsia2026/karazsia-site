@@ -481,24 +481,19 @@ var KZSND=(function(){
   function mkMaster(){var m=ac.createGain(),lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;m.connect(lim);lim.connect(ac.destination);return m;}
   function load(){if(buf||loading||!ac)return;loading=true;
     try{fetch('fireworks.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(a){return new Promise(function(res,rej){var p=ac.decodeAudioData(a,res,rej);if(p&&p.catch)p.catch(rej);});}).then(function(b){buf=b;}).catch(function(){loading=false;});}catch(e){loading=false;}}
-  var live=[];
-  function play(off,dur,pan,gain,rate,maxv){var t=ac.currentTime;live=live.filter(function(v){return v.end>t;});
-    if(live.length>=maxv)return;
-    var s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;var g=ac.createGain(),fd=Math.min(.5,dur*.3);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.01);g.gain.setValueAtTime(gain,t+dur-fd);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(g);
-    if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(master);}else g.connect(master);
-    s.start(t,off,dur);s.stop(t+dur+.05);live.push({end:t+dur});}
+  function play(off,dur,pan,gain,rate){var s=ac.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;var g=ac.createGain();g.gain.value=gain;s.connect(g);
+    if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(master);}else g.connect(master);s.start(0,off,dur);}
   function start(){
     try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{ac=new AC({latencyHint:'playback'});}catch(e){ac=new AC();}master=mkMaster();buf=null;loading=false;}
-      master.gain.value=muted?0:GAIN;lastB=-9;lastL=-9;live=[];if(ac.state!=='running')ac.resume();load();return true;}catch(e){return false;}
+      master.gain.value=muted?0:GAIN;lastB=-9;lastL=-9;if(ac.state!=='running')ac.resume();load();return true;}catch(e){return false;}
   }
   function stop(){try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}}
   function ok(){return ac&&ac.state==='running'&&buf;}
   function wake(){try{if(ac&&!muted&&ac.state!=='running'&&ac.state!=='closed')ac.resume();}catch(e){}}
   return {
     start:start,stop:stop,
-    launch:function(pan){if(!ok()||Math.random()<.5)return;var t=ac.currentTime;if(t-lastL<.7)return;lastL=t;try{play(LI[Math.floor(Math.random()*3)],1,pan||0,.4,1,6);}catch(e){}},
-    burst:function(pan){wake();if(!ok())return;var t=ac.currentTime;if(t-lastB<.5)return;lastB=t;try{play(BI[Math.floor(Math.random()*6)],2.2,pan||0,.6,1,5);}catch(e){}},
+    launch:function(pan){if(!ok()||Math.random()<.5)return;var t=ac.currentTime;if(t-lastL<.5)return;lastL=t;try{play(LI[Math.floor(Math.random()*3)],1,pan||0,.7,.95+Math.random()*.1);}catch(e){}},
+    burst:function(pan){wake();if(!ok())return;var t=ac.currentTime;if(t-lastB<.28)return;lastB=t;try{play(BI[Math.floor(Math.random()*6)],3,pan||0,1,.95+Math.random()*.1);}catch(e){}},
     mute:function(m){muted=m;if(master)master.gain.value=m?0:GAIN;return muted;},
     isMuted:function(){return muted;}
   };
