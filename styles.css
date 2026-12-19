@@ -1274,12 +1274,12 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 @media(max-width:700px){.ts-seg{display:flex}.ts-seg a{flex:1;text-align:center;padding:11px 12px}}
 
 /* Consulting page */
-.cs-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start;margin-top:6px}
+.cs-hero{display:grid;grid-template-columns:1fr 1.35fr;gap:32px;align-items:start;margin-top:6px}
 .cs-btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
 .cs-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
 .cs-box h2{font-size:1.15rem;margin-bottom:8px}
 .cs-box ul{list-style:none}.cs-box li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}.cs-box li:first-child{border-top:0}
-.cs-h{font-size:1.7rem;margin:44px 0 8px}
+.cs-h{font-size:1.7rem;margin:34px 0 8px}
 .cs-lead{max-width:780px;color:var(--muted);margin-bottom:14px}
 .cs-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cs-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
