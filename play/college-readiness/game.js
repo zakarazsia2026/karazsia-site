@@ -476,7 +476,7 @@ var KZSND=(function(){
   var ac=null,master=null,muted=false,noiseBuf=null;
   function mkMaster(){var m=ac.createGain(),lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;m.connect(lim);lim.connect(ac.destination);return m;}
   var FX=null,R=Math.random;
-  function fx(){if(FX&&FX.ac===ac)return FX;var sr=ac.sampleRate,L=sr*2.6,ir=ac.createBuffer(2,L,sr);
+  function fx(){if(FX&&FX.ac===ac)return FX;var sr=ac.sampleRate,L=sr*1.5,ir=ac.createBuffer(2,L,sr);
     for(var c=0;c<2;c++){var x=ir.getChannelData(c);for(var j=0;j<L;j++)x[j]=(R()*2-1)*Math.pow(1-j/L,3.2)*.6;[[.11,.55],[.23,.4],[.41,.3],[.67,.22]].forEach(function(e){var k=Math.floor((e[0]+(c?.013:0))*sr);for(var q=0;q<40;q++)x[k+q]+=(R()*2-1)*e[1]*(1-q/40);});}
     var cv=ac.createConvolver();cv.buffer=ir;var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;var wg=ac.createGain();wg.gain.value=.8;
     var comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
@@ -492,11 +492,11 @@ var KZSND=(function(){
     if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.45,'bandpass',700,1500,.06,1.1,.12,s);}}
   function rBurst(pan,o){var t=ac.currentTime,d=path(o.dist+R()*.08,pan,o.vol),sz=o.size*(.8+R()*.4);
     nz(t,.02,'bandpass',900,450,.4,.7,.002,d);nz(t,.06,'lowpass',2200,600,.3,0,.003,d);
-    nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
+    nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,.8*sz,'lowpass',420,55,.4,0,.05,d);
     for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
   var M1={dist:.42,vol:.6,size:.9,crackle:0,spread:.7};
   function start(){
-    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();master=mkMaster();
+    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{ac=new AC({latencyHint:'playback'});}catch(e){ac=new AC();}master=mkMaster();
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;}
       master.gain.value=muted?0:.5;lastB=-9;lastL=-9;if(ac.state!=='running')ac.resume();return true;}catch(e){return false;}
   }
@@ -506,9 +506,9 @@ var KZSND=(function(){
   function wake(){try{if(ac&&!muted&&ac.state!=='running'&&ac.state!=='closed')ac.resume();}catch(e){}}
   return {
     start:start,stop:stop,
-    /* sounds are spaced out (a burst at most every 0.28 s, a launch every 0.5 s) so the browser's audio thread is never overloaded; too many overlapping sounds made it drop out */
-    launch:function(pan){if(!ok()||Math.random()<.5)return;var t=ac.currentTime;if(t-lastL<.5)return;lastL=t;try{rLaunch(pan||0,M1);}catch(e){}},
-    burst:function(pan){wake();if(!ok())return;var t=ac.currentTime;if(t-lastB<.28)return;lastB=t;try{rBurst(pan||0,M1);}catch(e){}},
+    /* sounds are spaced out (a burst at most every 0.42 s, a launch every 0.9 s) so the browser's audio thread is never overloaded; too many overlapping sounds made it drop out */
+    launch:function(pan){if(!ok()||Math.random()<.5)return;var t=ac.currentTime;if(t-lastL<.9)return;lastL=t;try{rLaunch(pan||0,M1);}catch(e){}},
+    burst:function(pan){wake();if(!ok())return;var t=ac.currentTime;if(t-lastB<.42)return;lastB=t;try{rBurst(pan||0,M1);}catch(e){}},
     mute:function(m){muted=m;if(master)master.gain.value=m?0:.5;return muted;},
     isMuted:function(){return muted;}
   };
