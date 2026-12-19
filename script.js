@@ -1118,7 +1118,7 @@
 
 /* News tabs: live story counts (stories on the tab, published today, in the archive) */
 (function(){
-  var MAX=29,MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  var MAX=60,MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
   function etToday(){
     var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()),o={};
     p.forEach(function(x){o[x.type]=+x.value;});return o;
