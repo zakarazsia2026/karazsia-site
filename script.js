@@ -1368,13 +1368,13 @@
     setTimeout(audioStop,600);
     o.classList.add('out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},500);
   }
-  var ac=null,master=null,muted=false,noiseBuf=null;
+  var ac=null,master=null,muted=false,noiseBuf=null,sbuf=null,sload=false,MG=.26,lastB=-9,lastL=-9;
   /* master volume followed by a limiter, so loud overlapping bursts are held under full scale instead of clipping (clipping sounds like static) */
   function mkMaster(){var m=ac.createGain(),lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;m.connect(lim);lim.connect(ac.destination);return m;}
   function audioStart(){
-    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=mkMaster();
+    try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{ac=new AC({latencyHint:'playback'});}catch(e){ac=new AC();}master=mkMaster();sbuf=null;sload=false;
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;ac.onstatechange=syncSnd;}
-      master.gain.value=muted?0:.5;if(ac.state!=='running')ac.resume();
+      master.gain.value=muted?0:MG;if(ac.state!=='running')ac.resume();loadSamples();
       var z=ac.createBuffer(1,1,22050),zs=ac.createBufferSource();zs.buffer=z;zs.connect(ac.destination);zs.start(0);}catch(e){}
   }
   /* browsers only start sound after a click or key press: unlock it on the first one anywhere on the page, so it is already running when the pop-up opens */
@@ -1403,9 +1403,13 @@
     nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
     for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
   /* Fireworks sounds: realistic "medium distance" shells. A soft mortar thump and hiss on about half the launches, and on every burst a rounded crack, body, a little crackle and echo, placed left or right to match where the rocket is on screen. */
-  var M1={dist:.42,vol:.6,size:.9,crackle:5,spread:.9};
-  function sfxLaunch(pan){if(!ac||ac.state!=='running')return;if(R()<.5)return;try{rLaunch(pan||0,M1);}catch(e){}}
-  function sfxBurst(pan){if(!ac||ac.state!=='running')return;try{rBurst(pan||0,M1);}catch(e){}}
+  /* The sound is a small pre-rendered file (assets/fireworks.mp3: six bursts and three launch whistles) played back as plain samples. Building it live from noise and filters overloaded some computers and made it crackle. */
+  function loadSamples(){if(sbuf||sload||!ac)return;sload=true;
+    try{fetch('assets/fireworks.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(a){return new Promise(function(res,rej){var p=ac.decodeAudioData(a,res,rej);if(p&&p.catch)p.catch(rej);});}).then(function(b){sbuf=b;}).catch(function(){sload=false;});}catch(e){sload=false;}}
+  function splay(off,dur,pan,gain,rate){var s=ac.createBufferSource();s.buffer=sbuf;s.playbackRate.value=rate;var g=ac.createGain();g.gain.value=gain;s.connect(g);
+    if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(master);}else g.connect(master);s.start(0,off,dur);}
+  function sfxLaunch(pan){if(!ac||ac.state!=='running'||!sbuf||R()<.5)return;var t=ac.currentTime;if(t-lastL<.9)return;lastL=t;try{splay(18+Math.floor(R()*3),1,pan||0,.7,.95+R()*.1);}catch(e){}}
+  function sfxBurst(pan){if(!ac||ac.state!=='running'||!sbuf)return;var t=ac.currentTime;if(t-lastB<.28)return;lastB=t;try{splay(3*Math.floor(R()*6),3,pan||0,1,.95+R()*.1);}catch(e){}}
   function onKey(e){if(e.key==='Escape')close();}
   function fireworks(cv){
     var dpr=Math.min(window.devicePixelRatio||1,2),W=window.innerWidth,H=window.innerHeight,ctx=cv.getContext('2d');
@@ -1447,7 +1451,7 @@
     ov.addEventListener('click',function(e){if(e.target===ov)close();});
     document.addEventListener('keydown',onKey);
     var sb=ov.querySelector('.cri-snd');
-    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=.5;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:.5;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
+    sb.addEventListener('click',function(e){e.stopPropagation();if(sb.classList.contains('wait')){muted=false;if(master)master.gain.value=MG;if(ac)ac.resume();setTimeout(syncSnd,150);return;}muted=!muted;if(master)master.gain.value=muted?0:MG;sb.textContent=muted?'Sound off':'Sound on';sb.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(!muted)wake();});
     ov.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
     if(!reduce){audioStart();setTimeout(syncSnd,250);}else sb.hidden=true;
     ov.querySelector('.cri-x').focus();
