@@ -12,15 +12,14 @@ async function emailIt(env, subject, text) {
   const from = String(env.FEEDBACK_FROM || '').trim();
   if (!env.FEEDBACK_EMAIL || !to.length || !from) return false;
   const { EmailMessage } = await import('cloudflare:email');
-  let ok = false;
-  for (const addr of to) {
+  const results = await Promise.all(to.map(async (addr) => {
     const raw = ['From: Wargame feedback <' + hdr(from) + '>', 'To: ' + hdr(addr), 'Subject: =?UTF-8?B?' + btoa(String.fromCharCode(...new TextEncoder().encode(subject))) + '?=', 'Date: ' + new Date().toUTCString(), 'Message-ID: <' + crypto.randomUUID() + '@' + hdr(from).split('@')[1] + '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(text)].join('\r\n');
-    try { await env.FEEDBACK_EMAIL.send(new EmailMessage(from, addr, raw)); ok = true; } catch (e) {}
-  }
-  return ok;
+    try { await env.FEEDBACK_EMAIL.send(new EmailMessage(from, addr, raw)); return true; } catch (e) { return false; }
+  }));
+  return results.some(Boolean);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, ctx }) {
   if (!sameOrigin(request)) return json({ error: 'Not allowed.' }, 403);
   const s = await requireStudent(request, env);
   if (!s) return json({ error: 'Please sign in again to send feedback.' }, 401);
@@ -30,18 +29,27 @@ export async function onRequestPost({ request, env }) {
   if (text.length < 3) return json({ error: 'Please type your comments before sending.' }, 400);
   const w = WARGAMES.find((x) => x.id === String(body.id || ''));
   const title = w ? w.title : 'Wargame';
+  const t = new Date().toISOString();
   if (env.STUDENTS) {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const rl = 'rl:fb:' + s.e + ':' + ip;
     const n = parseInt((await env.STUDENTS.get(rl)) || '0', 10);
     if (n >= 8) return json({ error: 'You have sent several messages in a short time. Please try again later.' }, 429);
-    await env.STUDENTS.put(rl, String(n + 1), { expirationTtl: 3600 });
-    const t = new Date().toISOString();
-    try { await env.STUDENTS.put('fb:' + t + ':' + Math.random().toString(36).slice(2, 6), JSON.stringify({ t, w: w ? w.id : '', e: s.e, n: s.n || '', text })); } catch (e) { return json({ error: 'Your comments could not be saved. Please try again.' }, 500); }
+    // Save the comment and the rate-limit counter at the same time.
+    try {
+      await Promise.all([
+        env.STUDENTS.put('fb:' + t + ':' + Math.random().toString(36).slice(2, 6), JSON.stringify({ t, w: w ? w.id : '', e: s.e, n: s.n || '', text })),
+        env.STUDENTS.put(rl, String(n + 1), { expirationTtl: 3600 }),
+      ]);
+    } catch (e) { return json({ error: 'Your comments could not be saved. Please try again.' }, 500); }
   }
-  let sent = false;
-  try { sent = await emailIt(env, 'Feedback on ' + title + (s.n ? ' from ' + hdr(s.n) : ''), 'Simulation: ' + title + '\nFrom: ' + (s.n || '(no name)') + ' <' + s.e + '>\nSent: ' + new Date().toUTCString() + '\n\n' + text + '\n'); } catch (e) {}
-  await logEvent(env, request, 'feedback', { e: s.e, n: s.n, w: w ? w.id : '', u: sent ? 1 : 0 });
+  // Emailing and logging continue after the player already has their answer.
+  const after = (async () => {
+    let sent = false;
+    try { sent = await emailIt(env, 'Feedback on ' + title + (s.n ? ' from ' + hdr(s.n) : ''), 'Simulation: ' + title + '\nFrom: ' + (s.n || '(no name)') + ' <' + s.e + '>\nSent: ' + new Date().toUTCString() + '\n\n' + text + '\n'); } catch (e) {}
+    await logEvent(env, request, 'feedback', { e: s.e, n: s.n, w: w ? w.id : '', u: sent ? 1 : 0 });
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(after); else await after;
   return json({ ok: true });
 }
 export const onRequest = () => json({ error: 'Not found.' }, 404);
