@@ -483,18 +483,18 @@ var KZSND=(function(){
     var bus=ac.createGain();bus.gain.value=3.6;bus.connect(comp);comp.connect(master);bus.connect(lp);lp.connect(cv);cv.connect(wg);wg.connect(comp);
     var dry=ac.createGain();dry.gain.value=3.6;dry.connect(comp);
     FX={ac:ac,bus:bus,dry:dry,wet:wg};return FX;}
-  function path(dist,pan,gain,dry){var F=fx(),g=ac.createGain();var T=dry?F.dry:F.bus;g.gain.value=gain*(1-.6*dist);var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=11000*Math.pow(1-dist,1.8)+700;g.connect(f);
+  function path(dist,pan,gain,dry){var F=fx(),g=ac.createGain();var T=dry?F.dry:F.bus;g.gain.value=gain*(1-.6*dist);var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(2800,11000*Math.pow(1-dist,1.8)+700);g.connect(f);
     if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));f.connect(p);p.connect(T);}else f.connect(T);return g;}
   function nz(t,dur,type,f0,f1,vol,q,att,dst){var s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;var f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);if(q)f.Q.value=q;
     var g=ac.createGain();att=att||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,R()*.4);s.stop(t+dur+.05);}
   function tn(t,dur,f0,f1,vol,dst){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dst);o.start(t);o.stop(t+dur+.05);}
   function rLaunch(pan,o){var t=ac.currentTime,d=path(o.dist,pan,o.vol*.55);nz(t,.14,'lowpass',900,120,.7,0,.002,d);tn(t,.22,95,40,.6,d);
-    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.45,'bandpass',1800,4200,.1,1.1,.12,s);}}
+    if(!o.quiet){var s=path(o.dist,pan,o.vol*.35);nz(t+.05,.45,'bandpass',700,1500,.06,1.1,.12,s);}}
   function rBurst(pan,o){var t=ac.currentTime,d=path(o.dist+R()*.08,pan,o.vol),sz=o.size*(.8+R()*.4);
-    nz(t,.012,'highpass',1500,3500,.9,0,.0005,d);nz(t,.05,'bandpass',3000,1200,.5,.8,.0008,d);
+    nz(t,.02,'bandpass',900,450,.4,.7,.002,d);nz(t,.06,'lowpass',2200,600,.3,0,.003,d);
     nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
     for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
-  var M1={dist:.42,vol:.6,size:.9,crackle:2,spread:.7};
+  var M1={dist:.42,vol:.6,size:.9,crackle:0,spread:.7};
   function start(){
     try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();master=mkMaster();
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;}
