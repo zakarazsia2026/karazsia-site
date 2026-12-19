@@ -536,11 +536,11 @@ function congrats(r,graduated){
   function burst(r){KZSND.burst(r.x/1000*2-1);var n=r.big?120:70,c2=pick();for(var i=0;i<n;i++){var a=i/n*Math.PI*2,sp=(r.big?1.8:1.3)+Math.random()*(r.big?2.8:2.1);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col:i%3===0?c2:r.col});}}
   var bld=[[0,30,70],[70,50,110],[130,36,80],[560,40,90],[610,60,130],[680,34,70],[730,50,100],[800,70,80],[880,40,120],[930,60,70]];
   function sky(){cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.fillStyle='rgba(5,14,30,.92)';cx.fillRect(0,550,1000,12);bld.forEach(function(b){cx.fillStyle='rgba(5,14,30,.92)';cx.fillRect(b[0],550-b[2],b[1],b[2]);cx.fillStyle='rgba(242,184,75,.5)';for(var k=0;k<5;k++)cx.fillRect(b[0]+6,546-b[2]+k*16+b[2]-b[2],3,5);});}
-  /* the sky fills straight away: bursts already going off in the first half second, a barrage of fast rockets, then a steady stream until about 14 seconds */
+  /* the sky fills straight away: bursts already going off in the first half second, a barrage of fast rockets, then a steady stream until about 27 seconds */
   [[0,200,150,0],[60,800,120,0],[140,500,90,1],[240,330,190,0],[340,670,170,0],[460,150,240,0],[560,860,220,0]].forEach(function(b){T(function(){burst({x:b[1],y:b[2],col:pick(),big:!!b[3]});},b[0]);});
   for(var q=0;q<14;q++){(function(q){T(function(){launch(70+Math.random()*860,90+Math.random()*200,q%5===4);},q*140);})(q);}
-  loopUntil=14000;
-  show('#kgh',2600);show('#kgs',3300);T(function(){var b=ov.querySelector('#kggo');b.classList.add('in');b.focus();},4000);
+  loopUntil=27000;
+  show('#kgh',300);show('#kgs',800);T(function(){var b=ov.querySelector('#kggo');b.classList.add('in');b.focus();},1300);
   var nextL=2100;
   function frame(now){
     if(fin)return;
