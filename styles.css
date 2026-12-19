@@ -1278,7 +1278,7 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .cs-btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
 .cs-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
 .cs-box h2{font-size:1.15rem;margin-bottom:8px}
-.cs-box ul{list-style:none}.cs-box li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}.cs-box li:first-child{border-top:0}
+.cs-box ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.cs-box li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}.cs-box li:nth-child(-n+2){border-top:0}
 .cs-h{font-size:1.7rem;margin:34px 0 8px}
 .cs-lead{max-width:780px;color:var(--muted);margin-bottom:14px}
 .cs-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -1303,4 +1303,4 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .cs-loop{text-align:center;color:var(--muted);font-size:.88rem;border-top:2px dashed var(--accent-t);padding-top:10px;margin:6px 6% 0}
 .cs-chips{display:flex;flex-wrap:wrap;gap:8px}.cs-chips span{padding:7px 14px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem}
 .cs-fine{margin-top:26px;color:var(--muted);font-size:.85rem}
-@media(max-width:860px){.cs-hero,.cs-two{grid-template-columns:1fr}.cs-flow{grid-template-columns:1fr;gap:30px}.cs-node:not(:last-child):after{top:auto;bottom:-24px;right:50%;width:3px;height:18px}.cs-node:not(:last-child):before{top:auto;bottom:-30px;right:calc(50% - 6px);border:7.5px solid transparent;border-top:10px solid var(--accent-t);border-bottom:0}}
+@media(max-width:860px){.cs-box ul{grid-template-columns:1fr}.cs-box li:nth-child(2){border-top:1px solid var(--line)}.cs-hero,.cs-two{grid-template-columns:1fr}.cs-flow{grid-template-columns:1fr;gap:30px}.cs-node:not(:last-child):after{top:auto;bottom:-24px;right:50%;width:3px;height:18px}.cs-node:not(:last-child):before{top:auto;bottom:-30px;right:calc(50% - 6px);border:7.5px solid transparent;border-top:10px solid var(--accent-t);border-bottom:0}}
