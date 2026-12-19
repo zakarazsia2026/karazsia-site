@@ -500,7 +500,8 @@ function yearPopup(r,yi,done){
   document.body.appendChild(ov);tell({kzcr:'top'});
   var st=ov.querySelector('#kyst'),fx=ov.querySelector('#kyfx'),cx=fx.getContext('2d'),tm=[],raf=0,fin=false;
   fx.width=1000;fx.height=562;
-  function fit(){var s=Math.min(innerWidth*.97/1000,innerHeight*.95/562);st.style.transform='scale('+s+')';}
+  function fit(){var vh=innerHeight-24;if(EMBED){try{vh=Math.min(vh,parent.innerHeight-120);}catch(e){}}var s=Math.max(.4,Math.min(innerWidth*.97/1000,vh/562));st.style.transform='scale('+s+')';}
+  if(EMBED){ov.classList.add('emb');st.style.transformOrigin='top center';}
   fit();addEventListener('resize',fit);
   function T(f,ms){tm.push(setTimeout(f,ms));}
   function end(){if(fin)return;fin=true;tm.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',key);ov.remove();done();}

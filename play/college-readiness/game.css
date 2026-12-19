@@ -312,3 +312,4 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 .ky-stage.calm .ky-fill,.ky-stage.calm .ky-cap{transition:none}
 @keyframes kyfi{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ky-k{animation:none;opacity:1}.ky-tier,.ky-mk,.ky-ml{transition:none}}
+.ky-ov.emb{align-items:flex-start;padding-top:12px}
