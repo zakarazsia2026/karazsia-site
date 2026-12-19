@@ -1130,7 +1130,7 @@
     var box=document.createElement('div');box.className='ns-stats';
     function card(){var d=document.createElement('div');d.className='ns-card';var b=document.createElement('b'),s=document.createElement('span'),e=document.createElement('em');d.appendChild(b);d.appendChild(s);d.appendChild(e);box.appendChild(d);return {b:b,s:s,e:e};}
     var c1=card(),c2=card(),c3=card();
-    c1.s.textContent='Stories on this tab';c1.e.textContent='Newest first';
+    c1.s.textContent='Stories on this tab';c1.e.textContent='Newest stories displayed first';
     c2.s.textContent='Added today';
     c3.s.textContent='In the archive';c3.e.textContent=archLabel;
     head.parentNode.insertBefore(box,head.nextSibling);
