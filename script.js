@@ -1125,13 +1125,8 @@
     var b=e.target.closest&&e.target.closest('.src-top');if(!b)return;
     var t=document.querySelector('#v-news .src-jump');if(!t)return;
     var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var f=t.querySelector('button');
-    /* a quick 0.25 second glide (the browser's own smooth scroll takes about a second on a long page) */
-    var m=parseFloat(getComputedStyle(t).scrollMarginTop)||0,y0=window.pageYOffset,y1=Math.max(0,t.getBoundingClientRect().top+y0-m);
-    var root=document.documentElement;root.style.scrollBehavior='auto';
-    if(rm||Math.abs(y1-y0)<2){window.scrollTo(0,y1);root.style.scrollBehavior='';}
-    else{var t0=null,D=250;(function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/D),e=1-Math.pow(1-p,3);window.scrollTo(0,y0+(y1-y0)*e);if(p<1)requestAnimationFrame(step);else root.style.scrollBehavior='';})(performance.now());}
-    if(f)try{f.focus({preventScroll:true});}catch(x){}
+    t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+    var f=t.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(x){}
   }
   document.addEventListener('click',top);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTop);else addTop();
