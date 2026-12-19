@@ -63,7 +63,7 @@
   /* Pages: one view per hash, e.g. #research, #publications */
   var views={};
   document.querySelectorAll('.view').forEach(function(v){views[v.id.replace('v-','')]=v;});
-  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames','student-library':'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames','college-readiness':'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'service',news:'news'};
+  var rootOf={home:'home',about:'about',research:'research',publications:'research','working-papers':'research',talks:'research','model-un':'model-un',wargames:'wargames','taiwan-invasion':'wargames',maro:'wargames','student-library':'wargames',cyberwar:'wargames',counterinsurgency:'wargames',countdown:'wargames','college-readiness':'wargames',teaching:'teaching',courses:'teaching',philosophy:'teaching',service:'teaching',news:'news'};
   var nav=document.getElementById('nav');
 
   /* Sub-tabs: About Me, Teaching, Research, Service, Model UN and News show a row of sub-tabs at the top; only the chosen sub-tab's content is displayed */
@@ -92,6 +92,12 @@
       bar.appendChild(a);tabs[key]=a;wrap.appendChild(panes[key]);
     });
     wrap.insertBefore(bar,wrap.firstChild);
+    /* Teaching and Service share one top tab; this switch moves between the two pages (each keeps all of its own content and sub-tabs) */
+    if(v==='teaching'||v==='service'){
+      var tg=document.createElement('nav');tg.className='ts-seg';tg.setAttribute('aria-label','Teaching or Service');
+      tg.innerHTML='<a href="#teaching"'+(v==='teaching'?' class="active" aria-current="page"':'')+'>Teaching</a><a href="#service"'+(v==='service'?' class="active" aria-current="page"':'')+'>Service</a>';
+      wrap.insertBefore(tg,wrap.firstChild);
+    }
     subs[v]={panes:panes,tabs:tabs};
   });
 
