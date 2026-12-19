@@ -1316,3 +1316,4 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .cs-n{font-family:var(--serif);font-size:1.4rem;color:var(--accent-t);line-height:1}
 @media(max-width:860px){.cs .cs-box ul{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.cs .cs-box ul{grid-template-columns:1fr}}
+.cs-hero{margin-bottom:30px}
