@@ -1,4 +1,4 @@
-import { json, sign, cookieHeader, sameOrigin, logEvent, SESSION_HOURS } from '../_lib.js';
+import { json, sign, cookieHeader, sameOrigin, logEvent, SESSION_HOURS, isAlwaysLocked, clearAccCookie } from '../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.SESSION_SECRET) return json({ error: 'Joining is not open yet.' }, 503);
@@ -15,6 +15,8 @@ export async function onRequestPost({ request, env }) {
   // Signing in needs only an email and name. Each wargame is unlocked with its own access code (see unlock.js).
   const role = 'member';
 
+  const locked = await isAlwaysLocked(env, email);
+
   // Roster: one record per email, updated on every sign-in.
   if (env.STUDENTS) {
     const key = 'student:' + email;
@@ -27,14 +29,16 @@ export async function onRequestPost({ request, env }) {
       last_joined: now,
       joins: (rec ? rec.joins : 0) + 1,
       role,
-      unlocked: rec && Array.isArray(rec.unlocked) ? rec.unlocked : [],
-      master: rec ? !!rec.master : false,
+      unlocked: !locked && rec && Array.isArray(rec.unlocked) ? rec.unlocked : [],
+      master: !locked && rec ? !!rec.master : false,
     }));
   }
 
   await logEvent(env, request, 'signin', { e: email, n: name });
   const token = await sign({ e: email, n: name, m: false, r: role, exp: Date.now() + SESSION_HOURS * 3600 * 1000 }, env.SESSION_SECRET);
-  return json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
+  const res = json({ ok: true, name }, 200, { 'Set-Cookie': cookieHeader(token, SESSION_HOURS * 3600) });
+  if (locked) res.headers.append('Set-Cookie', clearAccCookie()); // always-locked sign-in: drop any earlier unlock pass
+  return res;
 }
 
 export const onRequest = () => json({ error: 'Method not allowed.' }, 405);

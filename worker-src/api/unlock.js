@@ -1,4 +1,4 @@
-import { json, logEvent, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, accCookieIds, accCookieHeader, WARGAMES } from '../_lib.js';
+import { json, logEvent, requireStudent, sameStr, sameOrigin, normCode, codeSets, sessionBase, accCookieIds, accCookieHeader, isAlwaysLocked, WARGAMES } from '../_lib.js';
 
 const MAX_FAILS = 10; // wrong access codes allowed per IP per 15 minutes
 
@@ -36,14 +36,14 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'That access code is not valid for this wargame.' }, 401);
   }
 
+  const locked = await isAlwaysLocked(env, s.e);
   const key = 'student:' + s.e;
   let rec = null;
   try { rec = JSON.parse((await env.STUDENTS.get(key)) || 'null'); } catch (e) {}
   rec = rec || { email: s.e, name: s.n, joins: 1 };
   const list = Array.isArray(rec.unlocked) ? rec.unlocked : [];
   for (const w of full ? WARGAMES : [wargame]) if (!list.includes(w.id)) list.push(w.id);
-  rec.unlocked = list;
-  await env.STUDENTS.put(key, JSON.stringify(rec));
+  if (!locked) { rec.unlocked = list; await env.STUDENTS.put(key, JSON.stringify(rec)); } // always-locked emails: nothing is remembered
   await logEvent(env, request, 'unlock', { e: s.e, n: s.n, w: wargame.id, all: full ? 1 : 0 });
   // Also hand the browser a short-lived signed pass, so the wargame opens right away even before KV catches up everywhere.
   const ids = new Set(await accCookieIds(request, env, s.e));

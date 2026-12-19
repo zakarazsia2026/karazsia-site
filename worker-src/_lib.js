@@ -131,13 +131,30 @@ export async function accCookieHeader(env, email, ids) {
 // True when the signed-in student may use a wargame: signed in with the master code, or entered that wargame's access code.
 export async function hasAccess(env, s, id, request) {
   if (!s) return false;
-  if (s.m) return true;
+  const locked = await isAlwaysLocked(env, s.e);
+  if (s.m && !locked) return true;
   if (request && (await accCookieIds(request, env, s.e)).includes(id)) return true;
-  if (!env.STUDENTS) return false;
+  if (locked || !env.STUDENTS) return false;
   try {
     const rec = JSON.parse((await env.STUDENTS.get('student:' + s.e)) || 'null');
     return !!(rec && Array.isArray(rec.unlocked) && rec.unlocked.includes(id));
   } catch (e) {
     return false;
   }
+}
+
+// Always-locked sign-ins: for these emails, wargames never stay unlocked. Each sign-in starts fully locked, nothing is
+// saved to the roster, and an access code must be typed every time (the unlock then lasts only ACC_MINUTES).
+// The list holds SHA-256 fingerprints, not addresses. More emails can be added in the Cloudflare variable ALWAYS_LOCKED_EMAILS (comma-separated).
+const LOCKED_HASHES = ['dc8b6617eb795185f95bdd11ce888d121575f48c34556ee8ee7599f0fcaee4db'];
+export async function isAlwaysLocked(env, email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return false;
+  if (String(env.ALWAYS_LOCKED_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).includes(e)) return true;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(e));
+  const hex = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return LOCKED_HASHES.includes(hex);
+}
+export function clearAccCookie() {
+  return `${ACC_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }
