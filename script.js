@@ -1500,3 +1500,30 @@
   if(document.readyState==='complete')later();else window.addEventListener('load',later);
   visible();
 })();
+
+/* Consulting inquiry pop-up (Hire me / Pro bono) */
+(function(){
+  var ov=document.getElementById('inqOv');if(!ov)return;
+  var $=function(i){return document.getElementById(i)};
+  var last=null;
+  function open(type,ttl,btn){last=btn||null;$('inqT').textContent=ttl;$('inqType').value=type;$('inqForm').hidden=false;$('inqDone').hidden=true;$('inqErr').textContent='';
+    ['inqName','inqEmail','inqAbout'].forEach(function(i){$(i).classList.remove('miss')});ov.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){$('inqName').focus()},30);}
+  function close(){ov.hidden=true;document.body.style.overflow='';if(last)last.focus();}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-inq]');if(b){e.preventDefault();open(b.getAttribute('data-inq'),b.getAttribute('data-ttl')||'Hire me',b);}});
+  $('inqX').onclick=close;$('inqClose').onclick=close;
+  ov.addEventListener('mousedown',function(e){if(e.target===ov)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close();});
+  var busy=false;
+  $('inqSend').onclick=function(){
+    if(busy)return;
+    var v={name:$('inqName').value.trim(),org:$('inqOrg').value.trim(),email:$('inqEmail').value.trim(),type:$('inqType').value,about:$('inqAbout').value.trim(),timeline:$('inqTime').value.trim(),website:$('inqWeb').value};
+    var bad=[];if(!v.name)bad.push('inqName');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email))bad.push('inqEmail');if(v.about.length<5)bad.push('inqAbout');
+    ['inqName','inqEmail','inqAbout'].forEach(function(i){$(i).classList.toggle('miss',bad.indexOf(i)>-1)});
+    if(bad.length){$('inqErr').textContent=bad[0]==='inqName'?'Please enter your name.':bad[0]==='inqEmail'?'Please enter a valid email address.':'Please describe the decision or program in a few words.';$(bad[0]).focus();return;}
+    $('inqErr').textContent='';busy=true;$('inqSend').textContent='Sending...';
+    var done=function(){busy=false;$('inqSend').textContent='Send inquiry';$('inqForm').hidden=true;$('inqDone').hidden=false;['inqName','inqOrg','inqEmail','inqAbout','inqTime'].forEach(function(i){$(i).value=''});};
+    var fail=function(m){busy=false;$('inqSend').textContent='Send inquiry';$('inqErr').textContent=m||'Your inquiry could not be sent. Please try again.';};
+    if(location.hostname.indexOf('zacharykarazsia.com')<0){setTimeout(done,400);return;}
+    fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.ok&&j.ok)done();else fail(j.error);});}).catch(function(){fail();});
+  };
+})();

@@ -1333,3 +1333,21 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .cs-looplbl{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);background:var(--bg);border:1px solid var(--accent-t);color:var(--accent-t);border-radius:20px;padding:4px 16px;font-size:.82rem;font-weight:700;white-space:nowrap}
 .cs-looptxt{text-align:center;color:var(--muted);font-size:.92rem;margin:26px 0 0}
 @media(max-width:860px){.cs-loopwrap{display:none}.cs-looptxt{margin-top:18px}.cs-flow{margin-top:40px}}
+
+/* Consulting inquiry pop-up */
+.inq-ov{position:fixed;inset:0;z-index:1000;background:rgba(3,10,24,.72);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;backdrop-filter:blur(3px)}
+.inq-ov[hidden]{display:none}
+.inq-box{position:relative;width:100%;max-width:640px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:28px 28px 26px;box-shadow:var(--shadow);max-height:calc(100vh - 40px);overflow:auto}
+.inq-box h2{font-size:1.7rem;margin:2px 0 8px}
+.inq-lead{color:var(--muted);font-size:.95rem;margin-bottom:16px}
+.inq-x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--text);font-size:1.8rem;line-height:1;cursor:pointer}
+.inq-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inq-grid label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.inq-grid .inq-w{grid-column:1/-1}
+.inq-grid input,.inq-grid select,.inq-grid textarea{font:400 .98rem var(--sans);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.inq-grid textarea{resize:vertical}
+.inq-grid input:focus,.inq-grid select:focus,.inq-grid textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.inq-grid .miss{border-color:#ff4d57;background:rgba(224,35,46,.12)}
+.inq-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.inq-err{color:#ff6b73;font-size:.9rem;min-height:1.3em;margin:10px 0 8px}
+@media(max-width:560px){.inq-grid{grid-template-columns:1fr}.inq-box{padding:24px 18px}}

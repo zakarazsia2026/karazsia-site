@@ -7,13 +7,13 @@ const clean = (s, n) => String(s || '').replace(/[\u0000-\u0008\u000b\u000c\u000
 const hdr = (s) => String(s || '').replace(/[\r\n]+/g, ' ').slice(0, 200);
 const b64 = (s) => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o).replace(/.{1,76}/g, '$&\r\n'); };
 
-async function emailIt(env, subject, text) {
+export async function emailIt(env, subject, text, fromName) {
   const to = String(env.FEEDBACK_TO || '').split(/[,;\s]+/).filter(Boolean);
   const from = String(env.FEEDBACK_FROM || '').trim();
   if (!env.FEEDBACK_EMAIL || !to.length || !from) return false;
   const { EmailMessage } = await import('cloudflare:email');
   const results = await Promise.all(to.map(async (addr) => {
-    const raw = ['From: Wargame feedback <' + hdr(from) + '>', 'To: ' + hdr(addr), 'Subject: =?UTF-8?B?' + btoa(String.fromCharCode(...new TextEncoder().encode(subject))) + '?=', 'Date: ' + new Date().toUTCString(), 'Message-ID: <' + crypto.randomUUID() + '@' + hdr(from).split('@')[1] + '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(text)].join('\r\n');
+    const raw = ['From: ' + hdr(fromName || 'Wargame feedback') + ' <' + hdr(from) + '>', 'To: ' + hdr(addr), 'Subject: =?UTF-8?B?' + btoa(String.fromCharCode(...new TextEncoder().encode(subject))) + '?=', 'Date: ' + new Date().toUTCString(), 'Message-ID: <' + crypto.randomUUID() + '@' + hdr(from).split('@')[1] + '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(text)].join('\r\n');
     try { await env.FEEDBACK_EMAIL.send(new EmailMessage(from, addr, raw)); return true; } catch (e) { return false; }
   }));
   return results.some(Boolean);

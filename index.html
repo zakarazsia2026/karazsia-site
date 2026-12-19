@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/cover.jpg?v=2" fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=consulting6">
+<link rel="stylesheet" href="styles.css?v=consulting7">
 </head>
 <body>
 
@@ -858,7 +858,7 @@
       <p class="cs-gf">What to include in your note</p>
       <ul><li>Your organization and who the work is for</li><li>The decision to inform, or the program to evaluate</li><li>Your timeline</li><li>Your rough budget, if you have one (optional)</li></ul>
       <p class="cs-del">Fees depend on scope and are quoted per project.</p>
-      <div class="cs-btns"><a class="btn primary" href="#contact">Contact me about a project</a></div>
+      <div class="cs-btns"><button type="button" class="btn primary" data-inq="Wargame or simulation" data-ttl="Hire me">Contact me about a project</button></div>
     </div>
 
     <h2 class="cs-h">Pro bono</h2>
@@ -868,7 +868,7 @@
         <div><p class="cs-gf">Examples of pro bono projects</p><ul><li>A one-session crisis decision exercise for a school, civic group, or student organization</li><li>Help with evaluation basics for a small nonprofit: goals, a simple theory of change, a short survey</li></ul></div>
         <div><p class="cs-gf">How it works</p><ul><li>Send a short note about your organization and what you need</li><li>I take on a limited number of projects each year, chosen by fit and timing</li></ul></div>
       </div>
-      <div class="cs-btns"><a class="btn primary" href="#contact">Ask about pro bono work</a></div>
+      <div class="cs-btns"><button type="button" class="btn primary" data-inq="Pro bono request" data-ttl="Pro bono">Ask about pro bono work</button></div>
     </div>
 
     <h2 class="cs-h">Who I work with</h2>
@@ -1133,6 +1133,27 @@
   </div>
 </footer>
 
+<div class="inq-ov" id="inqOv" hidden>
+  <div class="inq-box" role="dialog" aria-modal="true" aria-labelledby="inqT">
+    <button type="button" class="inq-x" id="inqX" aria-label="Close">&times;</button>
+    <div id="inqForm">
+      <p class="cs-k mono">Consulting</p><h2 id="inqT">Hire me</h2>
+      <p class="inq-lead">Tell me about the decision or program you are working on. A short note is enough. I will reply with questions and, if it looks like a fit, a rough scope and timeline.</p>
+      <div class="inq-grid">
+        <label class="inq-w">Name<input id="inqName" maxlength="120" autocomplete="name"></label>
+        <label>Organization<input id="inqOrg" maxlength="160" autocomplete="organization"></label>
+        <label>Email<input id="inqEmail" type="email" maxlength="160" autocomplete="email"></label>
+        <label class="inq-w">Type of work<select id="inqType"><option>Wargame or simulation</option><option>Program evaluation</option><option>Research on mass atrocity prevention</option><option>Pro bono request</option><option>Other</option></select></label>
+        <label class="inq-w">The decision or program<textarea id="inqAbout" rows="4" maxlength="4000" placeholder="A few sentences"></textarea></label>
+        <label class="inq-w">Timeline<input id="inqTime" maxlength="300" placeholder="When do you need it?"></label>
+        <input id="inqWeb" class="inq-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <p class="inq-err" id="inqErr" role="alert"></p>
+      <button type="button" class="btn primary" id="inqSend">Send inquiry</button>
+    </div>
+    <div id="inqDone" hidden><h2>Thank you</h2><p class="inq-lead">Your inquiry was sent. I will reply to the email address you gave.</p><button type="button" class="btn" id="inqClose">Close</button></div>
+  </div>
+</div>
 <script src="script.js"></script>
 </body>
 </html>
