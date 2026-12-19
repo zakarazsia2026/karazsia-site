@@ -1272,3 +1272,35 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .ts-seg a:hover{color:#fff;background:var(--surface-2)}
 .ts-seg a.active{background:var(--accent);color:#fff;font-weight:700}
 @media(max-width:700px){.ts-seg{display:flex}.ts-seg a{flex:1;text-align:center;padding:11px 12px}}
+
+/* Consulting page */
+.cs-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start;margin-top:6px}
+.cs-btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.cs-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.cs-box h2{font-size:1.15rem;margin-bottom:8px}
+.cs-box ul{list-style:none}.cs-box li{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}.cs-box li:first-child{border-top:0}
+.cs-h{font-size:1.7rem;margin:44px 0 8px}
+.cs-lead{max-width:780px;color:var(--muted);margin-bottom:14px}
+.cs-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cs-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.cs-card h3{font-size:1.3rem;margin:4px 0 10px}
+.cs-card p,.cs-card li{font-size:.95rem}
+.cs-card ul{padding-left:20px;margin:4px 0 12px}
+.cs-card li{margin:3px 0}
+.cs-k{color:var(--accent-t);text-transform:uppercase;font-size:.72rem}
+.cs-gf{font-weight:700;font-size:.9rem;margin:12px 0 2px}
+.cs-del{color:var(--muted);font-size:.9rem}
+.cs-wide{margin-top:6px}
+.cs-flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin:34px 0 8px;counter-reset:none}
+.cs-node{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 16px 16px}
+.cs-node:not(:last-child):after{content:"";position:absolute;top:50%;right:-27px;width:20px;height:3px;background:var(--accent-t)}
+.cs-node:not(:last-child):before{content:"";position:absolute;top:calc(50% - 6px);right:-30px;border-left:10px solid var(--accent-t);border-top:7.5px solid transparent;border-bottom:7.5px solid transparent;transform:translateX(0)}
+.cs-c{position:absolute;top:-18px;left:14px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;border:4px solid var(--bg)}
+.cs-node b{display:block;font-family:var(--serif);font-size:1.2rem;margin:10px 0 6px}
+.cs-node p{font-size:.88rem;color:var(--muted);margin-bottom:10px}
+.cs-out{display:block;font-size:.8rem;font-weight:700;color:var(--accent-t);border-top:1px solid var(--line);padding-top:8px}
+.cs-chk{display:block;margin-top:8px;font-size:.78rem;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:6px 8px}
+.cs-loop{text-align:center;color:var(--muted);font-size:.88rem;border-top:2px dashed var(--accent-t);padding-top:10px;margin:6px 6% 0}
+.cs-chips{display:flex;flex-wrap:wrap;gap:8px}.cs-chips span{padding:7px 14px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem}
+.cs-fine{margin-top:26px;color:var(--muted);font-size:.85rem}
+@media(max-width:860px){.cs-hero,.cs-two{grid-template-columns:1fr}.cs-flow{grid-template-columns:1fr;gap:30px}.cs-node:not(:last-child):after{top:auto;bottom:-24px;right:50%;width:3px;height:18px}.cs-node:not(:last-child):before{top:auto;bottom:-30px;right:calc(50% - 6px);border:7.5px solid transparent;border-top:10px solid var(--accent-t);border-bottom:0}}
