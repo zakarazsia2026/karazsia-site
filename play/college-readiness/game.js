@@ -494,18 +494,21 @@ var KZSND=(function(){
     nz(t,.012,'highpass',1500,3500,.9,0,.0005,d);nz(t,.05,'bandpass',3000,1200,.5,.8,.0008,d);
     nz(t+.004,.5*sz,'lowpass',1800,150,.9,0,.003,d);tn(t+.004,.35*sz,150,45,.8*sz,d);nz(t+.02,1.2*sz,'lowpass',420,55,.4,0,.05,d);
     for(var i=0;i<o.crackle;i++){var x=Math.pow(R(),1.7)*o.spread;nz(t+.1+x,.008+R()*.02,'bandpass',1600+R()*5500,900+R()*900,(.04+R()*.1)*(R()<.08?2.2:1)*o.vol*1.4,1.3,.0008,d);}}
-  var M1={dist:.42,vol:.6,size:.9,crackle:5,spread:.9};
+  var M1={dist:.42,vol:.6,size:.9,crackle:2,spread:.7};
   function start(){
     try{if(!ac||ac.state==='closed'){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();master=mkMaster();
       var n=Math.floor(ac.sampleRate*.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;}
-      master.gain.value=muted?0:.5;if(ac.state!=='running')ac.resume();return true;}catch(e){return false;}
+      master.gain.value=muted?0:.5;lastB=-9;lastL=-9;if(ac.state!=='running')ac.resume();return true;}catch(e){return false;}
   }
   function stop(){try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}}
   function ok(){return ac&&ac.state==='running';}
+  var lastB=-9,lastL=-9;
+  function wake(){try{if(ac&&!muted&&ac.state!=='running'&&ac.state!=='closed')ac.resume();}catch(e){}}
   return {
     start:start,stop:stop,
-    launch:function(pan){if(!ok()||Math.random()<.5)return;try{rLaunch(pan||0,M1);}catch(e){}},
-    burst:function(pan){if(!ok())return;try{rBurst(pan||0,M1);}catch(e){}},
+    /* sounds are spaced out (a burst at most every 0.28 s, a launch every 0.5 s) so the browser's audio thread is never overloaded; too many overlapping sounds made it drop out */
+    launch:function(pan){if(!ok()||Math.random()<.5)return;var t=ac.currentTime;if(t-lastL<.5)return;lastL=t;try{rLaunch(pan||0,M1);}catch(e){}},
+    burst:function(pan){wake();if(!ok())return;var t=ac.currentTime;if(t-lastB<.28)return;lastB=t;try{rBurst(pan||0,M1);}catch(e){}},
     mute:function(m){muted=m;if(master)master.gain.value=m?0:.5;return muted;},
     isMuted:function(){return muted;}
   };
@@ -514,7 +517,7 @@ function congrats(r,graduated){
   var old=document.getElementById('kzgrad');if(old)old.remove();
   var nm=(S.name||'').trim(),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   var ov=document.createElement('div');ov.id='kzgrad';ov.className='ky-ov kg-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Congratulations, you graduated');
-  ov.innerHTML='<div class="kg-stage" id="kgst"><canvas class="kg-fx" id="kgfx" width="1000" height="562"></canvas><div class="kg-txt"><h2 class="kg-h kg-p" id="kgh">Congratulations,<br><span>Blazer Alumni!</span></h2><p class="kg-s kg-p" id="kgs">You graduated'+(nm?', '+esc(nm):'')+'. Your College Readiness game is complete.</p><button type="button" class="btn kg-go kg-p" id="kggo">Continue to the hotwash</button></div>'+(calm?'':'<button type="button" class="kg-snd" id="kgsnd" aria-label="Turn sound off">Sound on</button>')+'</div>';
+  ov.innerHTML='<div class="kg-stage" id="kgst"><canvas class="kg-fx" id="kgfx" width="1000" height="562"></canvas><div class="kg-txt"><h2 class="kg-h kg-p" id="kgh">Congratulations,<br><span>Blazer Alumni!</span></h2><p class="kg-s kg-p" id="kgs">You graduated'+(nm?', '+esc(nm):'')+'. Your College Readiness game is complete.</p><button type="button" class="btn kg-go kg-p" id="kggo">Continue to the hotwash</button></div>'+(calm?'':'<div class="kg-bar" aria-hidden="true"><i id="kgfill"></i></div>')+(calm?'':'<button type="button" class="kg-snd" id="kgsnd" aria-label="Turn sound off">Sound on</button>')+'</div>';
   document.body.appendChild(ov);tell({kzcr:'top'});
   var st=ov.querySelector('#kgst'),cv=ov.querySelector('#kgfx'),cx=cv.getContext('2d'),tm=[],raf=0,fin=false,prev=0,clock=0,parts=[],rockets=[],loopUntil=0;
   function fit(){var vh=innerHeight-24;if(EMBED){try{vh=Math.min(vh,parent.innerHeight-120);}catch(e){}}var s=Math.max(.4,Math.min(innerWidth*.97/1000,vh/562));st.style.transform='scale('+s+')';}
@@ -530,6 +533,7 @@ function congrats(r,graduated){
   if(sb)sb.addEventListener('click',function(){var m=!KZSND.isMuted();KZSND.mute(m);if(!m)KZSND.start();sb.textContent=m?'Sound off':'Sound on';sb.setAttribute('aria-label',m?'Turn sound on':'Turn sound off');});
   if(calm){ov.querySelectorAll('.kg-p').forEach(function(e){e.classList.add('in');});ov.querySelector('#kggo').focus();return;}
   KZSND.start();
+  var fillEl=ov.querySelector('#kgfill');if(fillEl){fillEl.style.transition='width 27s linear';requestAnimationFrame(function(){requestAnimationFrame(function(){fillEl.style.width='100%';});});}
   var COL=['#ff6b73','#ffd36b','#ffffff','#a9c0ea','#ff9ec0','#7fe3c0'];
   function pick(){return COL[Math.floor(Math.random()*COL.length)];}
   function launch(x,ty,big){KZSND.launch(x/1000*2-1);rockets.push({x:x,y:566,ty:ty,vx:(Math.random()-.5)*.4,vy:-Math.sqrt(2*.09*(566-ty)),col:pick(),big:big});}

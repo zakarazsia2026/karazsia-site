@@ -326,3 +326,5 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 .kg-p.in{opacity:1;transform:none;pointer-events:auto}
 .kg-snd{position:absolute;top:12px;right:14px;font:inherit;font-size:13px;padding:6px 12px;border-radius:16px;border:1px solid #3a5a96;background:rgba(10,24,50,.7);color:#eaf0fb;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.kg-p{transition:none}}
+.kg-bar{position:absolute;left:40px;right:40px;bottom:20px;height:10px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden}
+.kg-bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#e0232e,#f2b84b)}
