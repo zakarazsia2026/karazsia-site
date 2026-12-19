@@ -9,6 +9,7 @@ import * as admin from './api/admin.js';
 import * as instructor from './api/instructor.js';
 import * as game from './api/game.js';
 import * as intro from './api/intro.js';
+import * as feedback from './api/feedback.js';
 import { json, WARGAMES, requireStudent, hasAccess } from './_lib.js';
 
 const routes = {
@@ -19,6 +20,7 @@ const routes = {
   '/api/unlock': { POST: unlock.onRequestPost },
   '/api/visit': { POST: visit.onRequestPost },
   '/api/instructor': { GET: instructor.onRequestGet, POST: instructor.onRequestPost },
+  '/api/feedback': { POST: feedback.onRequestPost },
   '/api/intro': { GET: intro.onRequestGet, POST: intro.onRequestPost },
   '/api/game': { GET: game.onRequestGet, POST: game.onRequestPost },
   '/api/admin/export': { GET: admin.onRequestGet },

@@ -777,9 +777,28 @@ function downloadReport(r){
     doc.save(fn);
   });
 }
+function viewFeedback(){
+  var h='<p class="kicker">Feedback</p><h1>Share your feedback</h1><p class="lead">Your feedback on the simulation helps improve its playability and the user experience. Type your comments below and submit them here. They will be sent to Dr. Zachary Karazsia.</p>';
+  if(S.fbDone){
+    h+='<div class="card"><h2>Thank you!</h2><p>Your comments were sent to Dr. Karazsia. They will be used to improve the simulation.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbback" type="button">Back to my summary</button></div></div>';
+    return h;
+  }
+  h+='<div class="card"><label for="fbText"><b>Your comments</b></label><p class="muted" style="margin:4px 0 8px">What worked well? What was confusing? What would make the game easier to play or more useful for learning?</p><textarea id="fbText" maxlength="4000" rows="8" placeholder="Type your comments here" style="min-height:160px">'+esc(S.fbDraft||'')+'</textarea><p class="muted" style="margin:6px 0 0" id="fbCount"></p><p class="err" id="err" role="alert"></p><div class="row" style="margin-top:12px"><button class="btn" data-act="fbsend" type="button"'+(S.fbBusy?' disabled':'')+'>Send feedback</button><button class="btn ghost" data-act="fbback" type="button">Back to my summary</button></div></div>';
+  return h;
+}
+function sendFeedback(){
+  var ta=document.getElementById('fbText');var t=ta?ta.value.trim():'';
+  S.fbDraft=ta?ta.value:'';
+  if(t.length<3){flagBad([ta]);setErr('Please type your comments before sending.');return;}
+  clearBad();setErr('');S.fbBusy=true;
+  var btn=app.querySelector('[data-act=fbsend]');if(btn){btn.disabled=true;btn.textContent='Sending…';}
+  var done=function(ok,msg){S.fbBusy=false;if(ok){S.fbDone=true;S.fbDraft='';render();}else{if(btn){btn.disabled=false;btn.textContent='Send feedback';}setErr(msg||'Your comments could not be sent. Please try again.');}};
+  if(!PROD){setTimeout(function(){done(true);},300);return;}
+  fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:GAME,text:t})}).then(function(r){return r.json().then(function(j){return {ok:r.ok&&j&&j.ok,j:j};});}).then(function(x){done(x.ok,x.j&&x.j.error);}).catch(function(){done(false);});
+}
 function viewSummary(r,fromHistory){
   var h=(fromHistory?'':stepper(7))+'<p class="kicker">Summary</p><h1>Your College Readiness game</h1><p class="lead">'+(r.completedAt?'Completed '+esc(fmtDate(r.completedAt))+'. ':'')+'Pace: '+esc(paceOf(r).name)+'.'+(r.start&&r.start.year?' Began: '+esc(r.start.sem+' '+r.start.year)+'.':'')+' Download your performance report as a PDF.</p>';
-  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report (PDF)</button><button class="btn ghost" data-act="print" type="button">Print this page</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'</div>';
+  h+='<div class="row noprint" style="margin-top:16px"><button class="btn" data-act="report" type="button">Download my report (PDF)</button><button class="btn ghost" data-act="print" type="button">Print this page</button><button class="btn ghost" data-act="home" type="button">Back to the start</button>'+(fromHistory?'':'<button class="btn ghost" data-act="newfromsum" type="button">Play again</button>')+'<button class="btn ghost" data-act="feedback" type="button">Feedback</button></div>';
   h+=profileHtml(r);
   h+='<div class="two"><div class="card"><h2>Your original plan</h2>'+planHtml(r.originalPlan||{})+'</div><div class="card"><h2>Your final plan</h2>'+planHtml((r.rounds[r.rounds.length-1]&&r.rounds[r.rounds.length-1].planAfter)||r.plan||{})+'</div></div>';
   h+='<div class="card"><h2>Turn by turn</h2>'+r.rounds.map(function(t,i){
@@ -816,6 +835,7 @@ function render(keep){
   else if(S.view==='round')h+=viewRound();
   else if(S.view==='hotwash')h+=viewHotwash();
   else if(S.view==='summary')h+=viewSummary(S.view_run,S.fromHistory);
+  else if(S.view==='feedback')h+=viewFeedback();
   if(S.run&&NAVV.indexOf(S.view)>=0&&h.indexOf('class="jp ')<0)h=h.replace('</h1>','</h1>'+journeyFor(S.run,dispIdx(S.run)));
   if(S.run&&NAVV.indexOf(S.view)>=0)h+=navBar(S.run);
   app.innerHTML=h;
@@ -1091,6 +1111,9 @@ app.addEventListener('click',function(e){
   else if(act==='print'){window.print();}
   else if(act==='report'){if(S.view_run)downloadReport(S.view_run);}
   else if(act==='newfromsum'){S.view='home';render();}
+  else if(act==='feedback'){S.fbDone=false;S.view='feedback';render();}
+  else if(act==='fbback'){S.view='summary';render();}
+  else if(act==='fbsend'){sendFeedback();}
 });
 
 /* ---------- start ---------- */

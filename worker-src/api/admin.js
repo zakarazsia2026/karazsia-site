@@ -39,6 +39,18 @@ function people(events) {
 const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const toCsv = (cols, rows) => [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n';
 
+async function allFeedback(env) {
+  const out = [];
+  let cursor;
+  for (let i = 0; i < 10; i++) {
+    const page = await env.STUDENTS.list({ prefix: 'fb:', cursor, limit: 1000 });
+    for (const k of page.keys) { try { const v = JSON.parse((await env.STUDENTS.get(k.name)) || 'null'); if (v) out.push(v); } catch (e) {} }
+    if (page.list_complete) break;
+    cursor = page.cursor;
+  }
+  return out;
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.ADMIN_TOKEN || !env.STUDENTS) return nf();
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -72,6 +84,7 @@ export async function onRequestGet({ request, env }) {
     const cols = Object.keys(t[0] || { note: '' });
     return new Response(toCsv(cols, t), { headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8' } });
   }
+  if (url.searchParams.get('table') === 'feedback') return json({ generated_utc: new Date().toISOString(), feedback: await allFeedback(env) }, 200, headers);
   return json({ generated_utc: new Date().toISOString(), events: eventRows, people: peopleRows, plays: playRows }, 200, headers);
 }
 export const onRequest = nf;
