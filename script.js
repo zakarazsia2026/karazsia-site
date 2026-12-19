@@ -1114,6 +1114,22 @@
     t.setAttribute('tabindex','-1');try{t.focus({preventScroll:true});}catch(x){}
   }
   document.addEventListener('click',go);
+  /* a "Back to top" button on each section heading, returning to the Jump to bar */
+  function addTop(){
+    [].forEach.call(document.querySelectorAll('#v-news h3.src-sec'),function(h){
+      if(h.querySelector('.src-top'))return;
+      var b=document.createElement('button');b.type='button';b.className='src-top';b.setAttribute('aria-label','Back to the top of Sources and Organizations');b.innerHTML='&uarr; Back to top';h.appendChild(b);
+    });
+  }
+  function top(e){
+    var b=e.target.closest&&e.target.closest('.src-top');if(!b)return;
+    var t=document.querySelector('#v-news .src-jump');if(!t)return;
+    var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+    var f=t.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(x){}
+  }
+  document.addEventListener('click',top);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTop);else addTop();
 })();
 
 /* News tabs: live story counts (stories on the tab, published today, in the archive) */
