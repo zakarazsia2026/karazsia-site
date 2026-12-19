@@ -549,7 +549,8 @@ function congrats(r,graduated){
   function frame(now){
     if(fin)return;
     var dt=prev?Math.min((now-prev)/16.667,2.5):1;prev=now;clock+=dt*16.667;
-    cx.clearRect(0,0,1000,562);sky();cx.globalCompositeOperation='lighter';
+    /* soft fading trails instead of redrawing hard streaks every frame: smoother, glowing sparks */
+    cx.globalCompositeOperation='destination-out';cx.globalAlpha=1-Math.pow(.8,dt);cx.fillStyle='#000';cx.fillRect(0,0,1000,562);cx.globalAlpha=1;sky();cx.globalCompositeOperation='lighter';
     if(clock>nextL&&clock<loopUntil){nextL+=150+Math.random()*170;launch(70+Math.random()*860,90+Math.random()*240,Math.random()<.25);}
     var i,r,p;
     for(i=rockets.length-1;i>=0;i--){r=rockets[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.09*dt;
@@ -558,7 +559,7 @@ function congrats(r,graduated){
       if(r.vy>-.6){burst(r);rockets.splice(i,1);}}
     var f=Math.pow(.985,dt);
     cx.lineCap='round';
-    for(i=parts.length-1;i>=0;i--){p=parts[i];cx.globalAlpha=Math.max(p.life,0);cx.strokeStyle=p.col;cx.lineWidth=1.2+p.life*1.6;cx.beginPath();cx.moveTo(p.x-p.vx*3.2,p.y-p.vy*3.2);cx.lineTo(p.x,p.y);cx.stroke();
+    for(i=parts.length-1;i>=0;i--){p=parts[i];cx.globalAlpha=Math.max(p.life,0)*.9;cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,1.1+p.life*1.7,0,6.283);cx.fill();
       p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=f;p.vy=p.vy*f+.035*dt;p.life-=.013*dt;if(p.life<=0)parts.splice(i,1);}
     cx.globalAlpha=1;raf=requestAnimationFrame(frame);
   }
