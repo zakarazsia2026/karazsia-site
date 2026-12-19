@@ -476,6 +476,52 @@ function congrats(r,graduated){
     '<p>You made it! Thanks for completing the College Readiness Assessment.'+'</p><p class="muted">One step is left: the hotwash. Look back at your plan, the events you faced, and what you learned.</p>',
     [{label:'Continue to the hotwash',fn:function(){}}]);
 }
+/* Pop-up shown when a player finishes freshman, sophomore, junior or senior year: the cap travels the journey bar, a marker drops for each event faced, then the plan fills in with this year's changes marked NEW. Built only from the saved run. */
+function yearPopup(r,yi,done){
+  var old=document.getElementById('kzyr');if(old)old.remove();
+  var p=paceOf(r),n=p.terms.length,rounds=r.rounds.slice(yi*n,(yi+1)*n);
+  var aft=clean((rounds[rounds.length-1]||{}).planAfter||r.plan),bef=clean((rounds[0]||{}).planBefore||aft);
+  var evs=[];
+  rounds.forEach(function(t,k){migrate(t);(t.draws||[]).forEach(function(d){if(!d.done)return;var e=evOf(d);if(e)evs.push({type:e.type,term:(p.terms[k]||'Year').split(' ')[0]});});});
+  var diff=LEVELS.map(function(l){var a=bef[l.k],b=aft[l.k];return {l:l,added:b.filter(function(x){return a.indexOf(x)<0;}),dropped:a.filter(function(x){return b.indexOf(x)<0;}),kept:b};});
+  var nAdd=0,nDrop=0;diff.forEach(function(d){nAdd+=d.added.length;nDrop+=d.dropped.length;});
+  var L=['Planning','Freshman','Sophomore','Junior','Senior','Blazer Alumni!'],pos=[2,20,38,56,74,93],last=(yi>=3);
+  var h='<div class="ky-top"><div class="ky-k">'+esc(SHORT[yi])+' year complete &middot; '+nAdd+' added, '+nDrop+' dropped in your plan</div></div><div class="ky-bar"><div class="ky-rail"></div><div class="ky-fill" id="kyf"></div>';
+  L.forEach(function(s,k){h+='<div class="ky-st'+(k<=yi+1?' d':'')+'" id="kys'+k+'" style="left:'+pos[k]+'%"></div><div class="ky-sl'+(k===5?' g':'')+'" style="left:'+pos[k]+'%">'+s+'</div>';});
+  evs.forEach(function(e,j){var x=pos[yi+1]+(pos[yi+2]-pos[yi+1])*(j+1)/(evs.length+1);h+='<div class="ky-mk '+e.type+'" id="kym'+j+'" style="left:'+x+'%"></div><div class="ky-ml" id="kyl'+j+'" style="left:'+x+'%">'+esc(e.term)+'</div>';});
+  h+='<div class="ky-cap" id="kyc" style="left:'+pos[yi+1]+'%">\ud83c\udf93</div></div><div class="ky-tiers">';
+  diff.forEach(function(d,k){
+    var its=d.kept.slice(0,4).map(function(x){var nw=d.added.indexOf(x)>=0;return '<div class="ky-it'+(nw?' new':'')+'">'+esc(x)+(nw?'<span class="ky-nw">NEW</span>':'')+'</div>';}).join('');
+    if(d.kept.length>4)its+='<div class="ky-it more">+ '+(d.kept.length-4)+' more</div>';
+    h+='<div class="ky-tier" id="kyt'+k+'"><div class="ky-lab ky-l'+k+'"><b>'+esc(d.l.pl)+'</b><small>'+esc(d.l.t)+'</small></div><div class="ky-its">'+its+'</div></div>';});
+  h+='</div>';
+  var ov=document.createElement('div');ov.id='kzyr';ov.className='ky-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',SHORT[yi]+' year complete');
+  ov.innerHTML='<div class="ky-stage" id="kyst">'+h+'<canvas class="ky-fx" id="kyfx"></canvas><button type="button" class="btn ky-go" id="kygo">'+(last?'Continue':'Continue to '+esc(SHORT[yi+1])+' year')+' &rarr;</button></div>';
+  document.body.appendChild(ov);tell({kzcr:'top'});
+  var st=ov.querySelector('#kyst'),fx=ov.querySelector('#kyfx'),cx=fx.getContext('2d'),tm=[],raf=0,fin=false;
+  fx.width=1000;fx.height=562;
+  function fit(){var s=Math.min(innerWidth*.97/1000,innerHeight*.95/562);st.style.transform='scale('+s+')';}
+  fit();addEventListener('resize',fit);
+  function T(f,ms){tm.push(setTimeout(f,ms));}
+  function end(){if(fin)return;fin=true;tm.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',key);ov.remove();done();}
+  function key(e){if(e.key==='Escape')end();}
+  addEventListener('keydown',key);
+  var go=ov.querySelector('#kygo');go.addEventListener('click',end);
+  function confetti(){var P=[],cs=['#e0232e','#f2b84b','#4f7fe0','#fff','#4cc38a'],i;for(i=0;i<(last?150:55);i++)P.push({x:500,y:300,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,r:3+Math.random()*4,c:cs[i%5],a:Math.random()*6,l:1});
+    (function f(){cx.clearRect(0,0,1000,562);var al=0;P.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=.35;q.vx*=.99;q.a+=.2;q.l-=.007;if(q.l>0){al++;cx.save();cx.globalAlpha=Math.max(0,q.l);cx.translate(q.x,q.y);cx.rotate(q.a);cx.fillStyle=q.c;cx.fillRect(-q.r,-q.r/2,q.r*2,q.r);cx.restore();}});if(al)raf=requestAnimationFrame(f);})();}
+  var cap=ov.querySelector('#kyc'),fl=ov.querySelector('#kyf');fl.style.width=(pos[yi+1]-2)+'%';
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function showAll(){cap.style.left=pos[yi+2]+'%';fl.style.width=(pos[yi+2]-2)+'%';evs.forEach(function(e,j){ov.querySelector('#kym'+j).style.opacity=1;ov.querySelector('#kyl'+j).style.opacity=1;});ov.querySelector('#kys'+(yi+2)).classList.add('d');ov.querySelectorAll('.ky-tier').forEach(function(t){t.style.opacity=1;t.style.transform='none';});go.classList.add('on');}
+  if(calm){st.classList.add('calm');showAll();}
+  else{
+    T(function(){cap.style.left=pos[yi+2]+'%';fl.style.width=(pos[yi+2]-2)+'%';},500);
+    evs.forEach(function(e,j){T(function(){ov.querySelector('#kym'+j).style.opacity=1;ov.querySelector('#kyl'+j).style.opacity=1;},500+2200*(j+1)/(evs.length+1));});
+    T(function(){ov.querySelector('#kys'+(yi+2)).classList.add('d');confetti();},2800);
+    diff.forEach(function(d,k){T(function(){var t=ov.querySelector('#kyt'+k);t.style.opacity=1;t.style.transform='none';},3000+k*650);});
+    T(function(){go.classList.add('on');},5800);
+  }
+  go.focus();
+}
 function askGraduate(r){
   var n=paceOf(r).terms.length;
   showModal('You finished your senior year',
@@ -1010,12 +1056,15 @@ app.addEventListener('click',function(e){
     if(!after.goals.length||!after.strategies.length||!after.tactics.length||!after.tasks.length){flagBad(badPlan(after));setErr('Your plan needs at least one goal, one strategy, one tactic, and one task.');return;}
     tr.planAfter=after;
     r.plan=clonePlan(after);LEVELS.forEach(function(l){while(r.plan[l.k].length<l.rows)r.plan[l.k].push('');});
-    var nT=paceOf(r).terms.length;
-    if(r.round===4*nT-1&&r.rounds.length>4*nT&&!r.seniorChoice){queueSave();flush().then(function(){askGraduate(r);});return;}
-    var toHot=false;
-    if(r.round<r.rounds.length-1){r.round++;r.rounds[r.round].planBefore=clonePlan(after);}
-    else{r.stage='hotwash';toHot=true;}
-    queueSave();flush().then(function(){S.view=viewForRun(r);render();if(toHot)congrats(r,!!r.graduated);});
+    var nT=paceOf(r).terms.length,yi=Math.floor(r.round/nT),yEnd=((r.round+1)%nT===0&&yi<4);
+    var proceed=function(){
+      if(r.round===4*nT-1&&r.rounds.length>4*nT&&!r.seniorChoice){queueSave();flush().then(function(){askGraduate(r);});return;}
+      var toHot=false;
+      if(r.round<r.rounds.length-1){r.round++;r.rounds[r.round].planBefore=clonePlan(after);}
+      else{r.stage='hotwash';toHot=true;}
+      queueSave();flush().then(function(){S.view=viewForRun(r);render();if(toHot)congrats(r,!!r.graduated);});
+    };
+    if(yEnd){queueSave();flush().then(function(){yearPopup(r,yi,proceed);});}else proceed();
   }
   else if(act==='complete'){
     var hw=r.hotwash||{},miss=HOT.slice(0,5).some(function(q){return !String(hw[q[0]]||'').trim();});
