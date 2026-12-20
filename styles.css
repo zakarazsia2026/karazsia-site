@@ -1317,22 +1317,22 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .war-list + .soon-wrap{margin:30px 0 24px}
 
 /* Teaching & Service: the dropdown lists just Teaching and Service; hovering one flies its sub-tabs out to the side */
-.dd .panel>.sub{position:relative}
+.dd .panel>.dsub{position:relative}
 .dd .panel .subtop,.dd .panel .fly>a{display:block;padding:11px 18px;font-size:.92rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-top:0;white-space:nowrap}
 .dd .panel .subtop{display:flex;align-items:center;justify-content:space-between;gap:26px}
 .dd .panel .subtop::after{content:"\203A";font-size:1.2rem;line-height:1;opacity:.8}
-.dd .panel>.sub:first-child>.subtop,.dd .panel .fly>a:first-child{border-top:1px solid var(--line);border-radius:10px 10px 0 0}
-.dd .panel>.sub:last-child>.subtop,.dd .panel .fly>a:last-child{border-radius:0 0 10px 10px}
-.dd .panel>.sub:first-child:last-child>.subtop{border-radius:10px}
-.dd .panel .subtop:hover,.dd .panel .fly>a:hover,.dd .panel>.sub:hover>.subtop{color:var(--text);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
+.dd .panel>.dsub:first-child>.dsubtop,.dd .panel .fly>a:first-child{border-top:1px solid var(--line);border-radius:10px 10px 0 0}
+.dd .panel>.dsub:last-child>.dsubtop,.dd .panel .fly>a:last-child{border-radius:0 0 10px 10px}
+.dd .panel>.dsub:first-child:last-child>.dsubtop{border-radius:10px}
+.dd .panel .subtop:hover,.dd .panel .fly>a:hover,.dd .panel>.dsub:hover>.dsubtop{color:var(--text);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
 .dd .panel .fly{display:none;position:absolute;top:0;left:100%;min-width:250px;padding-left:6px}
-.dd .panel>.sub:hover>.fly,.dd .panel>.sub:focus-within>.fly{display:block}
+.dd .panel>.dsub:hover>.fly,.dd .panel>.dsub:focus-within>.fly{display:block}
 body .nav.scrolled .dd .panel .subtop,body .nav.scrolled .dd .panel .fly>a{background:#0b2147;color:#d6e0f0;border-color:#1c3560}
-body .nav.scrolled .dd .panel .subtop:hover,body .nav.scrolled .dd .panel .fly>a:hover,body .nav.scrolled .dd .panel>.sub:hover>.subtop{background:#143267;color:#fff}
+body .nav.scrolled .dd .panel .subtop:hover,body .nav.scrolled .dd .panel .fly>a:hover,body .nav.scrolled .dd .panel>.dsub:hover>.dsubtop{background:#143267;color:#fff}
 @media(max-width:900px){
-  .dd .panel>.sub .subtop{display:block;font-weight:700;color:var(--text);background:none;border:0!important;border-radius:0!important;padding:10px 0 4px;box-shadow:none!important}
+  .dd .panel>.dsub .subtop{display:block;font-weight:700;color:var(--text);background:none;border:0!important;border-radius:0!important;padding:10px 0 4px;box-shadow:none!important}
   .dd .panel .subtop::after{content:none}
   .dd .panel .fly{display:block;position:static;min-width:0;padding:0 0 4px 14px}
   .dd .panel .fly>a{background:none;border:0!important;border-radius:0!important;padding:8px 0;box-shadow:none!important}
-  .dd .panel>.sub{display:flex;flex-direction:column-reverse}
+  .dd .panel>.dsub{display:flex;flex-direction:column-reverse}
 }
