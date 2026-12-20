@@ -1197,7 +1197,7 @@ Store.load().then(function(d){
     whoEl.textContent=S.name?'Signed in as '+S.name:'';
     S.view='home';render();
   } else if(d&&(d._s===401||d._s===403)){
-    app.innerHTML='<h1>Please sign in</h1><p class="lead">This wargame is available to signed-in students who have unlocked it. <a href="../../#student-library">Go to the Wargames &amp; Simulation Library</a>.</p>';
+    app.innerHTML='<h1>Please sign in</h1><p class="lead">This wargame is available to signed-in students who have unlocked it. <a href="../../#student-library">Go to the Wargames &amp; Simulations Library</a>.</p>';
   } else {
     app.innerHTML='<h1>Not available right now</h1><p class="lead">'+esc((d&&d.error)||'The game could not load.')+' Please try again later.</p>';
   }
