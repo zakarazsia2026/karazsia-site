@@ -1290,3 +1290,11 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .lib-poster .lp-body .lib-note{order:2;margin-top:8px}
 .lib-poster .lp-body .lib-err{order:3;margin-top:4px}
 .lib-sec h3{font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.2}
+
+/* News tabs: floating Back to top button (right side) */
+.news-totop{position:fixed;right:22px;bottom:26px;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--accent);color:#fff;font:600 .92rem var(--sans);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s,background .15s}
+.news-totop.show{opacity:1;visibility:visible;transform:none}
+.news-totop:hover{background:#c61d27}
+.news-totop:focus-visible{outline:2px solid var(--accent-t);outline-offset:3px}
+@media(max-width:560px){.news-totop{right:14px;bottom:18px;padding:10px 14px}}
+@media print{.news-totop{display:none}}

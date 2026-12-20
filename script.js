@@ -1501,3 +1501,25 @@
   visible();
 })();
 
+
+/* News tabs: a floating "Back to top" button on the right once you scroll down */
+(function(){
+  var b=document.createElement('button');b.type='button';b.className='news-totop';b.setAttribute('aria-label','Back to top');b.innerHTML='<span aria-hidden="true">&uarr;</span> Back to top';
+  b.addEventListener('click',function(){
+    var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:rm?'auto':'smooth'});
+  });
+  document.body.appendChild(b);
+  var tick=false;
+  function upd(){
+    tick=false;
+    var v=document.getElementById('v-news');
+    var on=v&&v.classList.contains('active')&&window.scrollY>600;
+    b.classList.toggle('show',!!on);
+  }
+  function req(){if(!tick){tick=true;requestAnimationFrame(upd);}}
+  window.addEventListener('scroll',req,{passive:true});
+  window.addEventListener('hashchange',req);
+  window.addEventListener('resize',req);
+  upd();
+})();
