@@ -1255,11 +1255,6 @@ a.lib-poster:hover,a.lib-poster:focus-visible{transform:translateY(-3px);border-
 #cr-intro .cri-bar i{display:block;width:100%;height:100%;border-radius:999px;background:#f2b84b;animation:crbar linear forwards;will-change:transform}
 @keyframes crbar{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 
-/* Sources & Organizations: Back to top button on each section heading */
-#v-news h3.src-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-#v-news .src-top{all:unset;box-sizing:border-box;cursor:pointer;flex:none;font-family:var(--sans,system-ui);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);transition:border-color .15s,background .15s}
-#v-news .src-top:hover{border-color:var(--accent);background:rgba(255,255,255,.06)}
-#v-news .src-top:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
 #v-news .src-jump{scroll-margin-top:100px}
 
 /* Teaching & Service: one top tab, with a Teaching | Service switch at the top of both pages */
