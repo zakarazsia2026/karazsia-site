@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env, ctx }) {
   if (clean(b.website, 50)) return json({ ok: true }); // honeypot: bots fill this in
   const name = clean(b.name, 120), org = clean(b.org, 160), email = clean(b.email, 160);
   const type = TYPES.includes(b.type) ? b.type : 'Other';
-  const about = clean(b.about, 4000), timeline = clean(b.timeline, 300);
+  const about = clean(b.about, 4000), timeline = clean(b.timeline, 300), budget = clean(b.budget, 300);
   if (!name) return json({ error: 'Please enter your name.', field: 'name' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'Please enter a valid email address.', field: 'email' }, 400);
   if (about.length < 5) return json({ error: 'Please describe the decision or program in a few words.', field: 'about' }, 400);
@@ -27,14 +27,14 @@ export async function onRequestPost({ request, env, ctx }) {
     if (n >= 5) return json({ error: 'You have sent several inquiries in a short time. Please try again later.' }, 429);
     try {
       await Promise.all([
-        env.STUDENTS.put('inq:' + t + ':' + Math.random().toString(36).slice(2, 6), JSON.stringify({ t, name, org, email, type, about, timeline })),
+        env.STUDENTS.put('inq:' + t + ':' + Math.random().toString(36).slice(2, 6), JSON.stringify({ t, name, org, email, type, about, timeline, budget })),
         env.STUDENTS.put(rl, String(n + 1), { expirationTtl: 3600 }),
       ]);
     } catch (e) { return json({ error: 'Your inquiry could not be saved. Please try again.' }, 500); }
   }
   const after = (async () => {
     let sent = false;
-    const body = 'Type: ' + type + '\nName: ' + name + '\nOrganization: ' + (org || '(none)') + '\nEmail: ' + email + '\nTimeline: ' + (timeline || '(not given)') + '\nSent: ' + new Date().toUTCString() + '\n\nThe decision or program:\n' + about + '\n';
+    const body = 'Type: ' + type + '\nName: ' + name + '\nOrganization: ' + (org || '(none)') + '\nEmail: ' + email + '\nTimeline: ' + (timeline || '(not given)') + '\nEstimated budget: ' + (budget || '(not given)') + '\nSent: ' + new Date().toUTCString() + '\n\nThe decision or program:\n' + about + '\n';
     try { sent = await emailIt(env, 'Consulting inquiry (' + type + ') from ' + hdr(name), body, 'Consulting inquiry'); } catch (e) {}
     await logEvent(env, request, 'inquiry', { n: name, t: type, u: sent ? 1 : 0 });
   })();
