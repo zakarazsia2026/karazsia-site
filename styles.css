@@ -1287,3 +1287,6 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 @media(max-width:560px){.lib-grid.lib-soongrid{grid-template-columns:1fr}}
 .lib-tile .lib-lock{margin-top:auto}
 .lib-poster .lp-body .lib-row{margin-top:auto;padding-top:14px}
+.lib-poster .lp-body .lib-note{order:2;margin-top:8px}
+.lib-poster .lp-body .lib-err{order:3;margin-top:4px}
+.lib-sec h3{font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.2}
