@@ -958,7 +958,9 @@
     var btn=document.createElement('button');btn.type='button';btn.className='wg-more';btn.textContent='Show more';btn.setAttribute('aria-expanded','false');
     ctl.appendChild(btn);
     if(href){var v=document.createElement('a');v.className='wg-view';v.href=href;v.innerHTML='View wargame &rarr;';ctl.appendChild(v);}
-    d.appendChild(h);d.appendChild(body);d.appendChild(ctl);
+    d.appendChild(h);
+    if(row.dataset.short){var sp=document.createElement('p');sp.className='wg-short';sp.textContent=row.dataset.short;d.appendChild(sp);}
+    d.appendChild(body);d.appendChild(ctl);
     row.replaceChild(d,a);
     btn.addEventListener('click',function(){
       var o=d.classList.toggle('open');btn.textContent=o?'Show less':'Show more';btn.setAttribute('aria-expanded',o?'true':'false');

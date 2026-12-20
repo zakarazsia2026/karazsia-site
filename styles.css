@@ -1293,3 +1293,24 @@ body .nav.scrolled .dd .panel>.grp{background:#0b2147;border-color:#1c3560}
 .news-totop:focus-visible{outline:2px solid var(--accent-t);outline-offset:3px}
 @media(max-width:560px){.news-totop{right:14px;bottom:18px;padding:10px 14px}}
 @media print{.news-totop{display:none}}
+
+/* Wargames overview: compact briefing-video list (thumbnail, title, one-line summary, running time) */
+.war-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.war-list .war-row{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:18px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);transition:background .15s}
+.war-list .war-row:last-child{border-bottom:0}
+.war-list .war-row:hover{background:var(--surface-2,#183461)}
+.war-list .war-row .war-thumb{order:0;grid-column:1;grid-row:1;margin:0;border-radius:8px;align-self:center}
+.war-list .war-row .war-thumb:hover,.war-list .war-row .war-thumb:focus-visible{transform:none}
+.war-list .war-row .war-thumb .play{width:34px;height:34px;margin:-17px 0 0 -17px;border-width:1.5px}
+.war-list .war-row .war-thumb .play::after{left:13px;top:8px;border-width:8px 0 8px 12px}
+.war-list .war-row .tile{grid-column:2;grid-row:1;align-self:center}
+.war-list .war-row .tile h3{font-size:1.05rem;margin:0 0 3px}
+.war-list .war-row .tile::before{margin:0 0 2px}
+.war-list .war-row .wg-short{margin:0 0 6px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.war-list .war-row .tile .wg-body{display:none}
+.war-list .war-row .tile.open .wg-body{display:block;margin-top:4px}
+.war-list .war-row .tile.open .wg-short{display:none}
+.war-list .war-row .tile .wg-ctl{margin-top:0;padding-top:0}
+.war-list .war-row .war-dur{grid-column:3;grid-row:1;font:600 .8rem var(--mono);color:var(--accent-t);white-space:nowrap}
+.war-list.has-open{align-items:stretch}
+@media(max-width:700px){.war-list .war-row{grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 12px}.war-list .war-row .war-dur{display:none}.war-list .war-row .war-thumb .play{display:none}}
