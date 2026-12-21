@@ -819,29 +819,28 @@ function buildReportPdf(r,name,imgs){
   /* student ID card (with the player's photo) on the first inside page */
   function idCard(){
     var phU=photoOf(r);if(!phU)return;
-    var h=128,x0=M,y0=y,mix=function(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];};
-    need(h+16);y0=y;
+    var h=90,x0=M,y0,mix=function(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];};
+    need(h+12);y0=y;
     fill([255,255,255]);doc.roundedRect(x0,y0,CW,h,5,5,'F');
-    fill(NAVY);doc.roundedRect(x0,y0,14,22,5,5,'F');doc.rect(x0+7,y0,7,22,'F');
-    fill(RED);doc.roundedRect(x0+CW-14,y0,14,22,5,5,'F');doc.rect(x0+CW-14,y0,7,22,'F');
-    var N=36,sw=(CW-28)/N;for(var i=0;i<N;i++){fill(mix(NAVY,RED,i/(N-1)));doc.rect(x0+14+i*sw,y0,sw+.6,22,'F');}
-    ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('CAMPUS STUDENT ID  '+DOT+'  COLLEGE READINESS ASSESSMENT',x0+14,y0+14,{charSpace:1.3});
-    if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',x0+CW-30,y0+3,16,16);}catch(e){}}
-    var px=x0+14,py=y0+32,pw2=62,ph2=78;
+    fill(NAVY);doc.roundedRect(x0,y0,14,18,5,5,'F');doc.rect(x0+7,y0,7,18,'F');
+    fill(RED);doc.roundedRect(x0+CW-14,y0,14,18,5,5,'F');doc.rect(x0+CW-14,y0,7,18,'F');
+    var N=36,sw=(CW-28)/N;for(var i=0;i<N;i++){fill(mix(NAVY,RED,i/(N-1)));doc.rect(x0+14+i*sw,y0,sw+.6,18,'F');}
+    ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('CAMPUS STUDENT ID  '+DOT+'  COLLEGE READINESS ASSESSMENT',x0+14,y0+12,{charSpace:1.3});
+    if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',x0+CW-30,y0+2,14,14);}catch(e){}}
+    var px=x0+14,py=y0+24,pw2=50,ph2=62;
     try{doc.addImage(phU,'JPEG',px,py,pw2,ph2);}catch(e){fill(LIGHT);doc.rect(px,py,pw2,ph2,'F');}
     stroke(RULE);doc.setLineWidth(.8);doc.rect(px,py,pw2,ph2,'S');
     var tx=px+pw2+16;
-    ink(NAVY);doc.setFont('times','bold');doc.setFontSize(19);doc.text(T(name||'Student'),tx,y0+50);
-    var rowsI=[['Pace',p.name+' ('+n+' turns)'],['Began',began],['Completed',completed]],ry=y0+68;
-    rowsI.forEach(function(m){ink(GREY);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(m[0],tx,ry);ink([20,33,61]);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(T(m[1]),tx+44,ry);ry+=13;});
+    ink(NAVY);doc.setFont('times','bold');doc.setFontSize(18);doc.text(T(name||'Student'),tx,y0+42);
+    var rowsI=[['Pace',p.name+' ('+n+' turns)'],['Began',began],['Completed',completed]],ry=y0+55;
+    rowsI.forEach(function(m){ink(GREY);doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.text(m[0],tx,ry);ink([20,33,61]);doc.setFont('helvetica','normal');doc.setFontSize(8.4);doc.text(T(m[1]),tx+44,ry);ry+=10.5;});
     function badge(t,col,by){doc.setFont('helvetica','bold');doc.setFontSize(6.8);var bw=doc.getTextWidth(t)+18+t.length*.9;fill(col);doc.roundedRect(x0+CW-14-bw,by,bw,15,3,3,'F');ink([255,255,255]);doc.text(t,x0+CW-14-bw/2,by+10.2,{align:'center',charSpace:.9});}
-    badge('FRESHMAN',RED,y0+34);if(r.graduated)badge('GRADUATED',GREEN,y0+54);
-    var cx=x0+CW-52,cy=y0+h-36,cols=[[242,193,78],[255,107,115],[156,194,255],[76,195,138],[242,193,78],[255,107,115]];
-    for(var k=0;k<6;k++){var a1=k*Math.PI/3,a2=(k+1)*Math.PI/3;fill(cols[k]);doc.triangle(cx,cy,cx+12*Math.cos(a1),cy+12*Math.sin(a1),cx+12*Math.cos(a2),cy+12*Math.sin(a2),'F');}
-    fill([255,255,255]);doc.circle(cx,cy,3.5,'F');
-    fill([20,33,61]);var bx=x0+14,bw2=CW-28,i2=0;while(bx<x0+14+bw2-60){var w2=(i2%3===0)?2:1;doc.rect(bx,y0+h-14,w2,8,'F');bx+=w2+(i2%2?2.2:1.4);i2++;}
+    badge('FRESHMAN',RED,y0+26);if(r.graduated)badge('GRADUATED',GREEN,y0+45);
+    var cx=x0+CW-60,cy=y0+h-16,cols=[[242,193,78],[255,107,115],[156,194,255],[76,195,138],[242,193,78],[255,107,115]];
+    for(var k=0;k<6;k++){var a1=k*Math.PI/3,a2=(k+1)*Math.PI/3;fill(cols[k]);doc.triangle(cx,cy,cx+10*Math.cos(a1),cy+10*Math.sin(a1),cx+10*Math.cos(a2),cy+10*Math.sin(a2),'F');}
+    fill([255,255,255]);doc.circle(cx,cy,3,'F');
     stroke(RULE);doc.setLineWidth(.8);doc.roundedRect(x0,y0,CW,h,5,5,'S');
-    ink([0,0,0]);y=y0+h+14;
+    ink([0,0,0]);y=y0+h+10;
   }
   /* summary page */
   newPage();kicker('Performance report');h2('The game and your situation');
@@ -849,16 +848,16 @@ function buildReportPdf(r,name,imgs){
   para('The College Readiness Assessment is a one-sided wargame. The opposing force is chance, life circumstances, and broader societal headwinds. You built a plan for finishing college, then responded to randomly drawn events one turn at a time, adjusting your goals, strategies, tactics, and tasks as circumstances changed.');
   para((r.graduated?'You graduated after your senior year. ':(r.seniorChoice==='second'?'You took a second senior year. ':''))+'Across '+n+' turns you faced '+st.events+' events ('+st.rerolls+' re-roll'+(st.rerolls===1?'':'s')+' taken, each adding an event) and wrote '+st.responses+' written responses.',{after:8});
   var tiles=[[st.events,'EVENTS FACED'],[st.type.Positive||0,'POSITIVE'],[st.type.Negative||0,'NEGATIVE'],[neu,'NEUTRAL'],[st.rerolls,'RE-ROLLS']],tw=(CW-4*7)/5;
-  tiles.forEach(function(t,i){var x=M+i*(tw+7);fill(NAVY);doc.roundedRect(x,y,tw,52,2,2,'F');fill(RED);doc.rect(x,y+49,tw,3,'F');ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text(''+t[0],x+tw/2,y+28,{align:'center'});doc.setFontSize(6);ink([201,212,234]);doc.text(t[1],x+tw/2,y+42,{align:'center',charSpace:1});});
-  y+=66;kicker('Performance at a glance');
+  tiles.forEach(function(t,i){var x=M+i*(tw+7);fill(NAVY);doc.roundedRect(x,y,tw,46,2,2,'F');fill(RED);doc.rect(x,y+43,tw,3,'F');ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(''+t[0],x+tw/2,y+25,{align:'center'});doc.setFontSize(6);ink([201,212,234]);doc.text(t[1],x+tw/2,y+37,{align:'center',charSpace:1});});
+  y+=56;kicker('Performance at a glance');
   var rows=[['Times you reconsidered your goal',''+st.rec.goal],['Times you reconsidered your strategy',''+st.rec.strategy],['Times you reconsidered your tactics',''+st.rec.tactics],['Times you reconsidered your tasks',''+st.rec.tasks],['Events where you kept the plan as it was',''+st.rec.none]];
   LEVELS.forEach(function(l){rows.push(['Plan changes at the '+l.n.toLowerCase()+' level','+'+st.chg[l.k].add+' added, -'+st.chg[l.k].rem+' removed']);});
   rows.push(['Did your goal change from start to finish?',st.goalChanged?'Yes':'No']);
   fill(NAVY);doc.rect(M,y,CW,17,'F');ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('MEASURE',M+7,y+11.5,{charSpace:1.2});doc.text('RESULT',W-M-7,y+11.5,{align:'right',charSpace:1.2});y+=17;
-  rows.forEach(function(rw,i){need(17);if(i%2===0){fill(LIGHT);doc.rect(M,y,CW,16,'F');}ink([20,33,61]);doc.setFont('times','normal');doc.setFontSize(9.8);doc.text(T(rw[0]),M+7,y+11);doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.text(T(rw[1]),W-M-7,y+11,{align:'right'});stroke(RULE);doc.setLineWidth(.4);doc.line(M,y+16,W-M,y+16);y+=16;});
-  y+=14;
+  rows.forEach(function(rw,i){need(16);if(i%2===0){fill(LIGHT);doc.rect(M,y,CW,15,'F');}ink([20,33,61]);doc.setFont('times','normal');doc.setFontSize(9.8);doc.text(T(rw[0]),M+7,y+10.6);doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.text(T(rw[1]),W-M-7,y+10.6,{align:'right'});stroke(RULE);doc.setLineWidth(.4);doc.line(M,y+15,W-M,y+15);y+=15;});
+  y+=10;
   var cats=Object.keys(st.cat).sort(function(a,b){return st.cat[b]-st.cat[a];});
-  if(cats.length){h4('Events by category');var mx=st.cat[cats[0]];cats.forEach(function(c){need(15);ink([20,33,61]);doc.setFont('helvetica','normal');doc.setFontSize(8.4);doc.text(T(c),M,y+8);var bx=M+175,bw=CW-175-24;fill([230,235,245]);doc.rect(bx,y+1,bw,8,'F');fill(RED);doc.rect(bx,y+1,Math.max(2,bw*st.cat[c]/mx),8,'F');doc.setFont('helvetica','bold');doc.text(''+st.cat[c],W-M,y+8,{align:'right'});y+=14;});y+=6;}
+  if(cats.length){h4('Events by category');var mx=st.cat[cats[0]];cats.forEach(function(c){need(13);ink([20,33,61]);doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.text(T(c),M,y+7.5);var bx=M+175,bw=CW-175-24;fill([230,235,245]);doc.rect(bx,y+1,bw,7.5,'F');fill(RED);doc.rect(bx,y+1,Math.max(2,bw*st.cat[c]/mx),7.5,'F');doc.setFont('helvetica','bold');doc.text(''+st.cat[c],W-M,y+7.5,{align:'right'});y+=10.8;});y+=4;}
   var obs=[],lv=['tasks','tactics','strategy','goal'].map(function(k){return [k,st.rec[k]];}).sort(function(a,b){return b[1]-a[1];});
   if(st.events){obs.push('You most often reconsidered your '+lv[0][0]+' ('+lv[0][1]+' time'+(lv[0][1]===1?'':'s')+').');
     obs.push(st.rec.goal===0?'You kept your original goal through every event.':'You reconsidered your goal '+st.rec.goal+' time'+(st.rec.goal===1?'':'s')+'.');
