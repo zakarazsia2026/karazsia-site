@@ -801,7 +801,7 @@
         var rows=document.querySelectorAll('#v-wargames .war-row'),src=null;
         [].forEach.call(rows,function(r){
           var v=r.querySelector('.wg-view'),h=r.querySelector('h3');
-          if((id&&v&&v.getAttribute('href')==='#'+id)||(!id&&h&&h.textContent.trim()===title))src=r.querySelector('.tags');
+          if((id&&v&&v.getAttribute('href')==='#'+id)||(h&&h.textContent.trim()===title))src=r.querySelector('.tags');
         });
         if(!src||!src.children.length)return null;
         var ul=el('ul','tags');
