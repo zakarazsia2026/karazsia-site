@@ -787,7 +787,6 @@ function buildReportPdf(r,name,imgs){
   if(imgs.cover){try{doc.addImage(imgs.cover,'JPEG',0,0,W,W*906/900);}catch(e){}}
   fill([6,20,46]);doc.rect(0,H*.47,W,H*.53+1,'F');doc.triangle(0,H*.47,W,H*.47,W,H*.385,'F');
   if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',44,36,40,40);}catch(e){}}
-  var phU=photoOf(r);if(phU){try{fill([255,255,255]);doc.roundedRect(W-44-98,574,98,121,5,5,'F');doc.addImage(phU,'JPEG',W-44-95,577,92,115);}catch(e){}}
   ink([255,255,255]);doc.setFont('helvetica','bolditalic');doc.setFontSize(41);
   doc.text('THE COLLEGE',44,448);doc.text('READINESS',44,488);ink(PINK);doc.text('ASSESSMENT',44,528);
   ink([231,236,247]);doc.setFont('times','italic');doc.setFontSize(19);doc.text('Performance Report',44,566);
@@ -817,8 +816,36 @@ function buildReportPdf(r,name,imgs){
   function bullets(a,indent){var x=M+(indent||0);(a&&a.length?a:['-']).forEach(function(t){var Ls=L(t,CW-(indent||0)-12,10,['times','normal']);Ls.forEach(function(l,i){need(14);if(i===0){fill(RED);doc.circle(x+3,y+6.4,1.2,'F');}ink([20,33,61]);doc.setFont('times','normal');doc.setFontSize(10);doc.text(l,x+11,y+10);y+=13.4;});y+=1.5;});ink([0,0,0]);}
   var pct=function(x){return st.events?Math.round(100*x/st.events)+'%':'0%';};
   var neu=(st.type.Neutral||0)+(st.type.Mixed||0);
+  /* student ID card (with the player's photo) on the first inside page */
+  function idCard(){
+    var phU=photoOf(r);if(!phU)return;
+    var h=128,x0=M,y0=y,mix=function(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];};
+    need(h+16);y0=y;
+    fill([255,255,255]);doc.roundedRect(x0,y0,CW,h,5,5,'F');
+    fill(NAVY);doc.roundedRect(x0,y0,14,22,5,5,'F');doc.rect(x0+7,y0,7,22,'F');
+    fill(RED);doc.roundedRect(x0+CW-14,y0,14,22,5,5,'F');doc.rect(x0+CW-14,y0,7,22,'F');
+    var N=36,sw=(CW-28)/N;for(var i=0;i<N;i++){fill(mix(NAVY,RED,i/(N-1)));doc.rect(x0+14+i*sw,y0,sw+.6,22,'F');}
+    ink([255,255,255]);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('CAMPUS STUDENT ID  '+DOT+'  COLLEGE READINESS ASSESSMENT',x0+14,y0+14,{charSpace:1.3});
+    if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',x0+CW-30,y0+3,16,16);}catch(e){}}
+    var px=x0+14,py=y0+32,pw2=62,ph2=78;
+    try{doc.addImage(phU,'JPEG',px,py,pw2,ph2);}catch(e){fill(LIGHT);doc.rect(px,py,pw2,ph2,'F');}
+    stroke(RULE);doc.setLineWidth(.8);doc.rect(px,py,pw2,ph2,'S');
+    var tx=px+pw2+16;
+    ink(NAVY);doc.setFont('times','bold');doc.setFontSize(19);doc.text(T(name||'Student'),tx,y0+50);
+    var rowsI=[['Pace',p.name+' ('+n+' turns)'],['Began',began],['Completed',completed]],ry=y0+68;
+    rowsI.forEach(function(m){ink(GREY);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(m[0],tx,ry);ink([20,33,61]);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(T(m[1]),tx+44,ry);ry+=13;});
+    function badge(t,col,by){doc.setFont('helvetica','bold');doc.setFontSize(6.8);var bw=doc.getTextWidth(t)+18+t.length*.9;fill(col);doc.roundedRect(x0+CW-14-bw,by,bw,15,3,3,'F');ink([255,255,255]);doc.text(t,x0+CW-14-bw/2,by+10.2,{align:'center',charSpace:.9});}
+    badge('FRESHMAN',RED,y0+34);if(r.graduated)badge('GRADUATED',GREEN,y0+54);
+    var cx=x0+CW-52,cy=y0+h-36,cols=[[242,193,78],[255,107,115],[156,194,255],[76,195,138],[242,193,78],[255,107,115]];
+    for(var k=0;k<6;k++){var a1=k*Math.PI/3,a2=(k+1)*Math.PI/3;fill(cols[k]);doc.triangle(cx,cy,cx+12*Math.cos(a1),cy+12*Math.sin(a1),cx+12*Math.cos(a2),cy+12*Math.sin(a2),'F');}
+    fill([255,255,255]);doc.circle(cx,cy,3.5,'F');
+    fill([20,33,61]);var bx=x0+14,bw2=CW-28,i2=0;while(bx<x0+14+bw2-60){var w2=(i2%3===0)?2:1;doc.rect(bx,y0+h-14,w2,8,'F');bx+=w2+(i2%2?2.2:1.4);i2++;}
+    stroke(RULE);doc.setLineWidth(.8);doc.roundedRect(x0,y0,CW,h,5,5,'S');
+    ink([0,0,0]);y=y0+h+14;
+  }
   /* summary page */
   newPage();kicker('Performance report');h2('The game and your situation');
+  idCard();
   para('The College Readiness Assessment is a one-sided wargame. The opposing force is chance, life circumstances, and broader societal headwinds. You built a plan for finishing college, then responded to randomly drawn events one turn at a time, adjusting your goals, strategies, tactics, and tasks as circumstances changed.');
   para((r.graduated?'You graduated after your senior year. ':(r.seniorChoice==='second'?'You took a second senior year. ':''))+'Across '+n+' turns you faced '+st.events+' events ('+st.rerolls+' re-roll'+(st.rerolls===1?'':'s')+' taken, each adding an event) and wrote '+st.responses+' written responses.',{after:8});
   var tiles=[[st.events,'EVENTS FACED'],[st.type.Positive||0,'POSITIVE'],[st.type.Negative||0,'NEGATIVE'],[neu,'NEUTRAL'],[st.rerolls,'RE-ROLLS']],tw=(CW-4*7)/5;
