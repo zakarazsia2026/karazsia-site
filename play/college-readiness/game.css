@@ -357,3 +357,14 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 @keyframes kzidstamp{0%{opacity:0;transform:rotate(-12deg) scale(2.4)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
 @keyframes kzidfall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.kzid-k,.kzid-wrap,.kzid-ph span,.kzid-yr,.kzid-holo,.kzid-shine,.kzid-stamp,.kzid-go{animation:none;opacity:1}.kzid-shine{display:none}.kzid-stamp{transform:rotate(-12deg)}.kzid-wrap{transform:none}}
+
+.kzid-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.kzid-tools{margin-top:16px;max-width:420px;opacity:0;animation:kzidup .5s 1.8s both}
+.kzid-note{font-size:.85rem;color:var(--muted);line-height:1.45;margin-bottom:10px}
+.kzid-pb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kzid-pb .btn{padding:8px 14px;font-size:.92rem}
+.kzid-msg{min-height:1.2em;margin-top:8px;font-size:.85rem;color:var(--accent-t)}
+.kzid-cam{margin-top:16px;width:min(320px,100%)}
+.kzid-cam[hidden],.kzid-tools[hidden],.kzid-pb [hidden]{display:none}
+.kzid-cam video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#000;transform:scaleX(-1);margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.kzid-tools{animation:none;opacity:1}}

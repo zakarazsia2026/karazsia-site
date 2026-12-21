@@ -472,14 +472,53 @@ function showModal(title,body,buttons,cls){
   document.body.appendChild(ov);tell({kzcr:'top'});var f=row.querySelector('button');if(f)f.focus();
 }
 /* ---------- start of freshman year: holographic student ID (shown after the planning stage) ---------- */
+var PHOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+function photoOf(r){return r&&typeof r.photo==='string'&&r.photo.length<60000&&PHOTO_RE.test(r.photo)?r.photo:'';}
+/* Crops whatever the camera or file gives us to a small 4:5 portrait and returns a compact JPEG data URL (about 12 KB). */
+function shrinkPhoto(src,w,h){
+  var W=200,H=250,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var sw=w,sh=h,tr=W/H;if(sw/sh>tr){sw=sh*tr;}else{sh=sw/tr;}
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,W,H);
+  return c.toDataURL('image/jpeg',.72);
+}
 function idCeremony(r,cb){
   var old=document.getElementById('kzid');if(old)old.remove();
   var nm=(S.name||'').trim()||'Student',st=r&&r.start&&r.start.year?r.start.sem+' '+r.start.year:'';
   var ov=document.createElement('div');ov.id='kzid';ov.className='kzid-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your student ID');
-  ov.innerHTML='<div class="kzid-panel"><div class="kzid-k">You are officially a student</div><div class="kzid-wrap"><div class="kzid"><div class="kzid-h">Campus Student ID</div><div class="kzid-stamp">ENROLLED</div><div class="kzid-b"><div class="kzid-ph"><span>\u{1F9D1}\u200D\u{1F393}</span></div><div><b>'+esc(nm)+'</b>'+(st?'<em>Began '+esc(st)+'</em>':'')+'<em>Plan: complete</em><div class="kzid-yr">Freshman</div></div></div><i class="kzid-holo"></i><div class="kzid-bc"></div><i class="kzid-shine"></i></div></div><button class="btn kzid-go" type="button">Begin freshman year</button></div>';
+  ov.innerHTML='<div class="kzid-panel"><div class="kzid-k">You are officially a student</div><div class="kzid-wrap"><div class="kzid"><div class="kzid-h">Campus Student ID</div><div class="kzid-stamp">ENROLLED</div><div class="kzid-b"><div class="kzid-ph"><span>\u{1F9D1}\u200D\u{1F393}</span></div><div><b>'+esc(nm)+'</b>'+(st?'<em>Began '+esc(st)+'</em>':'')+'<em>Plan: complete</em><div class="kzid-yr">Freshman</div></div></div><i class="kzid-holo"></i><div class="kzid-bc"></div><i class="kzid-shine"></i></div></div><div class="kzid-tools"><p class="kzid-note">Optional: put your own photo on your ID and in your final report. It stays in your saved game and is never shown to anyone else.</p><div class="kzid-pb"><button class="btn ghost" type="button" data-p="cam">Take my photo</button><button class="btn ghost" type="button" data-p="up">Upload a photo</button><button class="btn ghost" type="button" data-p="rm" hidden>Remove photo</button></div><p class="kzid-msg" role="status"></p></div><div class="kzid-cam" hidden><video autoplay playsinline muted></video><div class="kzid-pb"><button class="btn" type="button" data-p="snap">Capture</button><button class="btn ghost" type="button" data-p="cancel">Cancel</button></div></div><input class="kzid-file" type="file" accept="image/*" capture="user" hidden><button class="btn kzid-go" type="button">Begin freshman year</button></div>';
   var cols=['#e0232e','#f2c14e','#ffffff','#4a7bd0','#ff6b73'],calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!calm)setTimeout(function(){if(!ov.isConnected)return;for(var i=0;i<60;i++){var c=document.createElement('i');c.className='kzid-cf';c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%5];c.style.animationDuration=(2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';ov.appendChild(c);}},1150);
-  ov.querySelector('.kzid-go').addEventListener('click',function(){ov.remove();cb();});
+  var ph=ov.querySelector('.kzid-ph'),msg=ov.querySelector('.kzid-msg'),tools=ov.querySelector('.kzid-tools'),camBox=ov.querySelector('.kzid-cam'),vid=ov.querySelector('video'),fileIn=ov.querySelector('.kzid-file'),rmBtn=ov.querySelector('[data-p=rm]'),stream=null;
+  function showPhoto(){var u=photoOf(r);if(u){var im=new Image();im.alt='Your photo';im.src=u;ph.innerHTML='';ph.appendChild(im);}else ph.innerHTML='<span>\u{1F9D1}\u200D\u{1F393}</span>';rmBtn.hidden=!u;}
+  function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}vid.srcObject=null;camBox.hidden=true;tools.hidden=false;}
+  function setPhoto(u){if(u)r.photo=u;else delete r.photo;showPhoto();queueSave();msg.textContent=u?'Photo added.':'';}
+  ov.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-p]');if(!b)return;var a=b.getAttribute('data-p');msg.textContent='';
+    if(a==='up'){fileIn.value='';fileIn.click();}
+    else if(a==='rm'){setPhoto('');}
+    else if(a==='cam'){
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='A camera is not available here. Use Upload a photo instead. On a phone it opens the camera.';return;}
+      navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:800}},audio:false}).then(function(s){
+        if(!ov.isConnected){s.getTracks().forEach(function(t){t.stop();});return;}
+        stream=s;vid.srcObject=s;tools.hidden=true;camBox.hidden=false;var pl=vid.play();if(pl&&pl.catch)pl.catch(function(){});
+      }).catch(function(){msg.textContent='The camera could not be opened. Allow camera access, or use Upload a photo instead.';});
+    }
+    else if(a==='snap'){
+      if(!vid.videoWidth){msg.textContent='The camera is still starting. Try again in a moment.';return;}
+      var u=shrinkPhoto(vid,vid.videoWidth,vid.videoHeight);stopCam();setPhoto(u);
+    }
+    else if(a==='cancel'){stopCam();}
+  });
+  fileIn.addEventListener('change',function(){
+    var f=fileIn.files&&fileIn.files[0];if(!f)return;
+    if(!/^image\//.test(f.type)){msg.textContent='Please choose an image file.';return;}
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){try{setPhoto(shrinkPhoto(im,im.naturalWidth,im.naturalHeight));}catch(e){msg.textContent='That photo could not be used. Try another.';}URL.revokeObjectURL(url);};
+    im.onerror=function(){msg.textContent='That photo could not be used. Try another.';URL.revokeObjectURL(url);};
+    im.src=url;
+  });
+  ov.querySelector('.kzid-go').addEventListener('click',function(){stopCam();ov.remove();cb();});
+  showPhoto();
   document.body.appendChild(ov);var b=ov.querySelector('.kzid-go');if(b)b.focus();
 }
 /* ---------- graduation celebration: fireworks with sound (sound engine adapted from the site's intro pop-up) ---------- */
@@ -674,7 +713,8 @@ function buildReport(r,name){
   var pct=function(x){return st.events?Math.round(100*x/st.events)+'%':'0%';};
   function ul(a){return a.length?'<ul style="margin:2px 0 0 18px">'+a.map(function(x){return '<li>'+E(x)+'</li>';}).join('')+'</ul>':'<p>—</p>';}
   var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>The College Readiness Assessment: Performance Report</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:14pt;color:#1f3a6b;border-bottom:1px solid #1f3a6b;margin:18pt 0 6pt}h3{font-size:12pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%}p{margin:3pt 0}</style></head><body>';
-  h+='<h1>The College Readiness Assessment</h1><p style="font-size:13pt"><b>Performance Report</b></p>';
+  var phH=photoOf(r);
+  h+=(phH?'<img src="'+phH+'" width="90" height="113" alt="Student photo" style="float:right;border:1px solid #999;margin:0 0 8px 12px">':'')+'<h1>The College Readiness Assessment</h1><p style="font-size:13pt"><b>Performance Report</b></p>';
   h+='<table width="100%"><tr><td '+tdS+'><b>Student</b></td><td '+tdS+'>'+E(name||'')+'</td><td '+tdS+' width="16%"><b>Completed</b></td><td '+tdS+'>'+E(r.completedAt?fmtDate(r.completedAt):fmtDate(new Date().toISOString()))+'</td></tr>';
   h+='<tr><td '+tdS+'><b>Pace</b></td><td '+tdS+'>'+E(p.name)+' ('+n+' turns)</td><td '+tdS+'><b>Began</b></td><td '+tdS+'>'+E(r.start&&r.start.year?r.start.sem+' '+r.start.year:'Not recorded')+'</td></tr>';
   h+='<tr><td '+tdS+'><b>First turn</b></td><td '+tdS+'>'+E(first)+'</td><td '+tdS+'><b>Last turn</b></td><td '+tdS+'>'+E(last)+'</td></tr></table>';
@@ -747,6 +787,7 @@ function buildReportPdf(r,name,imgs){
   if(imgs.cover){try{doc.addImage(imgs.cover,'JPEG',0,0,W,W*906/900);}catch(e){}}
   fill([6,20,46]);doc.rect(0,H*.47,W,H*.53+1,'F');doc.triangle(0,H*.47,W,H*.47,W,H*.385,'F');
   if(imgs.emblem){try{doc.addImage(imgs.emblem,'PNG',44,36,40,40);}catch(e){}}
+  var phU=photoOf(r);if(phU){try{fill([255,255,255]);doc.roundedRect(W-44-98,574,98,121,5,5,'F');doc.addImage(phU,'JPEG',W-44-95,577,92,115);}catch(e){}}
   ink([255,255,255]);doc.setFont('helvetica','bolditalic');doc.setFontSize(41);
   doc.text('THE COLLEGE',44,448);doc.text('READINESS',44,488);ink(PINK);doc.text('ASSESSMENT',44,528);
   ink([231,236,247]);doc.setFont('times','italic');doc.setFontSize(19);doc.text('Performance Report',44,566);

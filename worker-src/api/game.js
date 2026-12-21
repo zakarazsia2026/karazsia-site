@@ -3,7 +3,7 @@ import { json, requireStudent, sameOrigin, hasAccess } from '../_lib.js';
 // Saved progress for single-player digital wargames. One KV record per student per game:
 //   game:<id>:<email> -> { current: <run in progress or null>, history: [<finished runs, newest first>] }
 const GAMES = ['college-readiness'];
-const MAX_RUN_BYTES = 60000;
+const MAX_RUN_BYTES = 100000; // room for the optional small student photo
 const MAX_HISTORY = 25;
 
 const key = (id, email) => 'game:' + id + ':' + email;
