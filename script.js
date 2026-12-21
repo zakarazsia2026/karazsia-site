@@ -1108,8 +1108,16 @@
       l.concat(lis(arch)).forEach(function(li){if(li.getAttribute('data-added')===key)n++;});
       c1.b.textContent=l.length;c2.b.textContent=n;c3.b.textContent=lis(arch).length;
       c2.e.textContent=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
+      /* "Added today" label: shown only on stories stamped with today's US Eastern date; it drops off by itself when the day ends */
+      l.forEach(function(li){
+        var on=li.getAttribute('data-added')===key,tag=li.querySelector('.news-tag'),b=li.querySelector('.nt-new');
+        if(on&&tag&&!b){b=document.createElement('span');b.className='nt-new';b.textContent='Added today';tag.appendChild(b);}
+        else if(!on&&b)b.parentNode.removeChild(b);
+      });
     }
     render();
+    setInterval(render,60000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
     if(window.MutationObserver){var mo=new MutationObserver(render);mo.observe(ol,{childList:true});if(arch)mo.observe(arch,{childList:true});}
   }
   function ready(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);}

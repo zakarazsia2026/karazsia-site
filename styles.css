@@ -1349,3 +1349,6 @@ body .nav.scrolled .dd .panel .subtop:hover,body .nav.scrolled .dd .panel .fly>a
 .war-list .war-row .tile .wg-more,.war-list .war-row .tile .wg-view{font-size:.95rem}
 .war-list .war-row .war-dur{font-size:.9rem}
 @media(max-width:860px){.war-list .war-row{grid-template-columns:1fr;gap:16px;padding:24px 20px}.war-list .war-row .war-thumb{grid-column:1;grid-row:1}.war-list .war-row .tile{grid-column:1;grid-row:2}.war-list .war-row .war-dur{display:block;grid-column:1;grid-row:3}}
+
+/* "Added today" label on news stories added today (Genocide & Mass Atrocities and United Nations tabs); removed automatically when the day ends */
+#v-news .news-tag .nt-new{display:inline-block;margin-left:12px;padding:3px 11px;border-radius:999px;background:#e0232e;color:#fff;font-size:.74rem;font-weight:700;letter-spacing:.12em;line-height:1.3;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
