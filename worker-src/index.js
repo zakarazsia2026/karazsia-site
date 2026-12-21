@@ -32,6 +32,46 @@ const routes = {
 // Files under /assets/ that belong to a wargame. A new wargame's briefing video or PDFs must match this pattern (and be listed in wrangler.jsonc run_worker_first) to be locked.
 const GATED_ASSET = /^\/assets\/(Taiwan_Invasion_|College_Readiness_|MARO_|Counterinsurgency_|Countdown_|Zero_Day_)[^/]*\.(mp4|pdf)$/i;
 
+// Video files are served with HTTP Range support so a browser can start playing at once and seek, instead of downloading the whole file first.
+function parseRange(h, total) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((h || '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  let start, end;
+  if (m[1] === '') { const n = parseInt(m[2], 10); start = Math.max(0, total - n); end = total - 1; }
+  else { start = parseInt(m[1], 10); end = m[2] === '' ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
+  return start > end || start >= total ? { bad: true } : { start, end };
+}
+function sliceBody(body, start, end) {
+  let pos = 0;
+  return body.pipeThrough(new TransformStream({
+    transform(chunk, ctrl) {
+      const cs = pos, ce = pos + chunk.byteLength;
+      pos = ce;
+      if (ce > start && cs <= end) ctrl.enqueue(chunk.subarray(Math.max(0, start - cs), Math.min(chunk.byteLength, end + 1 - cs)));
+      if (ce > end) ctrl.terminate();
+    },
+  }));
+}
+const videoSizes = new Map();
+async function serveVideo(request, env) {
+  const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
+  const base = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=3600', 'X-Robots-Tag': 'noindex' };
+  if (!res.ok) return new Response(res.body, { status: res.status, headers: { 'Cache-Control': 'no-store' } });
+  const path = new URL(request.url).pathname;
+  const wantsRange = !!request.headers.get('Range');
+  let total = parseInt(res.headers.get('Content-Length') || '0', 10) || videoSizes.get(path) || 0;
+  let buf = null;
+  if (!total && wantsRange) { buf = await res.arrayBuffer(); total = buf.byteLength; } // size not reported: read once, then remember it
+  if (total) videoSizes.set(path, total);
+  const rg = total ? parseRange(request.headers.get('Range'), total) : null;
+  if (rg && rg.bad) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + total, 'Cache-Control': 'no-store' } });
+  if (!rg) return new Response(request.method === 'HEAD' ? null : (buf || res.body), { status: 200, headers: { ...base, ...(total ? { 'Content-Length': String(total) } : {}) } });
+  const part = buf ? buf.slice(rg.start, rg.end + 1) : sliceBody(res.body, rg.start, rg.end);
+  return new Response(request.method === 'HEAD' ? null : part, {
+    status: 206,
+    headers: { ...base, 'Content-Range': 'bytes ' + rg.start + '-' + rg.end + '/' + total, 'Content-Length': String(rg.end - rg.start + 1) },
+  });
+}
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -68,6 +108,7 @@ export default {
         }
         return new Response('Sign in on the Play the Wargames page first.', { status: 401, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       }
+      if (/\.mp4$/i.test(url.pathname)) return serveVideo(request, env);
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);
       out.headers.set('Cache-Control', 'private, no-store');

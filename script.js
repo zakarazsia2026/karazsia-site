@@ -314,33 +314,7 @@
   if(tbox){tbox.innerHTML=th;if(mapNode)tbox.appendChild(mapNode);}
 })();
 
-/* Video helpers: the host does not support HTTP range requests, so skipping ahead only works once a video is fully
-   downloaded. We load each video into memory first (cached), which makes the scrub bar and skip buttons work everywhere. */
-(function(){
-  var cache={};
-  function load(url){
-    if(!cache[url]){
-      cache[url]=fetch(url).then(function(r){if(!r.ok)throw new Error('load');return r.blob();}).then(function(b){return URL.createObjectURL(b);}).catch(function(){delete cache[url];return null;});
-    }
-    return cache[url];
-  }
-  window.seekableVideo=load;
-
-  /* Inline players on each wargame page: swap to the fully loaded copy the first time play is pressed */
-  document.querySelectorAll('.video-wrap video').forEach(function(v){
-    var src=v.querySelector('source');if(!src)return;
-    var url=src.getAttribute('src'),done=false;
-    v.addEventListener('play',function(){
-      if(done)return;done=true;
-      var t=v.currentTime;v.pause();
-      load(url).then(function(blobUrl){
-        if(blobUrl){v.src=blobUrl;}
-        v.addEventListener('loadedmetadata',function h(){v.removeEventListener('loadedmetadata',h);v.currentTime=t;v.play();});
-        v.load();
-      });
-    });
-  });
-})();
+/* Videos stream straight from the server, which supports partial (Range) requests for the wargame briefing videos, so they start at once and can be skipped around without a full download first. */
 
 /* Video pop-up for wargame thumbnails */
 (function(){
@@ -359,12 +333,13 @@
       if(c15){var cfg=[['-15','\u2212 15s','Back 15 seconds'],['15','+ 15s','Forward 15 seconds'],null][i];if(cfg){b.hidden=false;b.dataset.skip=cfg[0];b.textContent=cfg[1];b.setAttribute('aria-label',cfg[2]);}else b.hidden=true;}
       else{b.hidden=false;b.dataset.skip=d[0];b.textContent=d[1];b.setAttribute('aria-label',d[2]);}
     });m.hidden=false;document.body.classList.add('lb-open');
-    v.removeAttribute('src');ld.hidden=false;m.querySelector('.vm-close').focus();
-    window.seekableVideo(btn.dataset.video).then(function(u){
-      if(my!==token)return;ld.hidden=true;v.src=u||btn.dataset.video;
-      var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-    });
+    var im=btn.querySelector('img');v.poster=im?im.currentSrc||im.src:'';
+    ld.textContent='Loading video\u2026';ld.hidden=false;m.querySelector('.vm-close').focus();
+    v.preload='auto';v.src=btn.dataset.video;
+    var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
   }
+  ['loadeddata','playing','canplay'].forEach(function(ev){v.addEventListener(ev,function(){ld.hidden=true;});});
+  v.addEventListener('error',function(){if(v.getAttribute('src')){ld.textContent='This video could not load. Please sign in on the Wargames page and try again.';ld.hidden=false;}});
   function close(){token++;v.pause();v.removeAttribute('src');v.load();m.hidden=true;document.body.classList.remove('lb-open');if(last)last.focus();}
   thumbs.forEach(function(b){b.addEventListener('click',function(){open(b);});});
   m.addEventListener('click',function(e){
