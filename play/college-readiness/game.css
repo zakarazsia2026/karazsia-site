@@ -368,3 +368,4 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 .kzid-cam[hidden],.kzid-tools[hidden],.kzid-pb [hidden]{display:none}
 .kzid-cam video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#000;transform:scaleX(-1);margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.kzid-tools{animation:none;opacity:1}}
+.ev.Neutral .evtop{color:#14213d}.ev.Neutral .evtop span{color:#14213d}
