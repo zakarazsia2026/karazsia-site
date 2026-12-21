@@ -471,6 +471,17 @@ function showModal(title,body,buttons,cls){
   buttons.forEach(function(b){var el=document.createElement('button');el.type='button';el.className='btn'+(b.ghost?' ghost':'');el.textContent=b.label;el.addEventListener('click',function(){ov.remove();b.fn();});row.appendChild(el);});
   document.body.appendChild(ov);tell({kzcr:'top'});var f=row.querySelector('button');if(f)f.focus();
 }
+/* ---------- start of freshman year: holographic student ID (shown after the planning stage) ---------- */
+function idCeremony(r,cb){
+  var old=document.getElementById('kzid');if(old)old.remove();
+  var nm=(S.name||'').trim()||'Student',st=r&&r.start&&r.start.year?r.start.sem+' '+r.start.year:'';
+  var ov=document.createElement('div');ov.id='kzid';ov.className='kzid-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your student ID');
+  ov.innerHTML='<div class="kzid-k">You are officially a student</div><div class="kzid-wrap"><div class="kzid"><div class="kzid-h">Campus Student ID</div><div class="kzid-stamp">ENROLLED</div><div class="kzid-b"><div class="kzid-ph"><span>\u{1F9D1}\u200D\u{1F393}</span></div><div><b>'+esc(nm)+'</b>'+(st?'<em>Began '+esc(st)+'</em>':'')+'<em>Plan: complete</em><div class="kzid-yr">Freshman</div></div></div><i class="kzid-holo"></i><div class="kzid-bc"></div><i class="kzid-shine"></i></div></div><button class="btn kzid-go" type="button">Begin freshman year</button>';
+  var cols=['#e0232e','#f2c14e','#ffffff','#4a7bd0','#ff6b73'],calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!calm)setTimeout(function(){if(!ov.isConnected)return;for(var i=0;i<60;i++){var c=document.createElement('i');c.className='kzid-cf';c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%5];c.style.animationDuration=(2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';ov.appendChild(c);}},1150);
+  ov.querySelector('.kzid-go').addEventListener('click',function(){ov.remove();cb();});
+  document.body.appendChild(ov);var b=ov.querySelector('.kzid-go');if(b)b.focus();
+}
 /* ---------- graduation celebration: fireworks with sound (sound engine adapted from the site's intro pop-up) ---------- */
 var KZSND=(function(){
   /* The fireworks sound is a small pre-rendered audio file (fireworks.mp3: 6 burst sounds + 3 launch sounds) played back as plain samples.
@@ -1121,7 +1132,7 @@ app.addEventListener('click',function(e){
   else if(act==='plan2Done'){
     if(profBlocked(PROF.length-1))return;
     r.stage='round';r.round=0;
-    queueSave();flush().then(function(){S.view='round';render();});
+    queueSave();flush().then(function(){S.view='round';render();idCeremony(r,function(){});});
   }
   else if(act==='draw'||act==='reroll'){
     var tn=r.rounds[r.round];tn.draws=tn.draws||[];

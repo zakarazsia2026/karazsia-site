@@ -328,3 +328,31 @@ label.f[for=stsem],label.f[for=stsem] .hint{font-size:17px}
 @media (prefers-reduced-motion:reduce){.kg-p{transition:none}}
 .kg-bar{position:absolute;left:40px;right:40px;bottom:20px;height:10px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden}
 .kg-bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#e0232e,#f2b84b)}
+
+/* ---------- start of freshman year: holographic student ID ---------- */
+.kzid-ov{position:fixed;inset:0;z-index:110;background:radial-gradient(ellipse at 50% 0,#1b3d78,#0b1f3f 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow:hidden;text-align:center}
+.kzid-k{font:700 .85rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent-t);margin-bottom:22px;opacity:0;animation:kzidup .6s .1s both}
+.kzid-wrap{width:min(400px,92%);animation:kzidtilt 3s .1s ease-in-out both}
+.kzid{position:relative;border-radius:16px;overflow:hidden;background:#fff;color:#14213d;box-shadow:0 30px 60px -18px rgba(0,0,0,.85);text-align:left}
+.kzid-h{background:linear-gradient(90deg,#173360,#c8102e);color:#fff;padding:13px 20px;font:700 .82rem var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.kzid-b{display:flex;gap:18px;padding:18px 20px}
+.kzid-ph{width:92px;height:112px;border-radius:8px;background:linear-gradient(160deg,#d7dff0,#9db3dc);display:flex;align-items:flex-end;justify-content:center;font-size:3.3rem;overflow:hidden;flex:none}
+.kzid-ph span{animation:kzidph .5s .4s both}
+.kzid-b b{display:block;font:700 1.45rem var(--serif);overflow-wrap:anywhere}
+.kzid-b em{display:block;font-style:normal;font-size:.92rem;color:#44506b;margin-top:2px}
+.kzid-yr{display:inline-block;margin-top:10px;background:#c8102e;color:#fff;font:700 .82rem var(--sans);letter-spacing:.14em;padding:5px 12px;border-radius:6px;text-transform:uppercase;animation:kzidpop .4s .8s both}
+.kzid-bc{height:24px;margin:0 20px 16px;background:repeating-linear-gradient(90deg,#14213d 0 2px,transparent 2px 5px,#14213d 5px 6px,transparent 6px 10px)}
+.kzid-holo{position:absolute;right:20px;bottom:44px;width:44px;height:44px;border-radius:50%;background:conic-gradient(#f2c14e,#ff6b73,#9cc2ff,#4cc38a,#f2c14e);animation:kzidpop .5s 1.2s both,kzidspin 6s 1.2s linear infinite}
+.kzid-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7) 45%,rgba(255,215,120,.55) 50%,transparent 60%);transform:translateX(-120%);animation:kzidshine 1.4s 1.6s ease-in-out both;pointer-events:none}
+.kzid-stamp{position:absolute;right:76px;bottom:46px;border:3px solid #2fa36b;color:#2fa36b;border-radius:8px;padding:2px 10px;font:700 .95rem var(--sans);letter-spacing:.14em;transform:rotate(-12deg);background:rgba(255,255,255,.85);opacity:0;animation:kzidstamp .4s 1.3s both}
+.kzid-go{margin-top:24px;font-size:1.1rem;padding:14px 28px;opacity:0;animation:kzidpop .5s 2.4s both}
+.kzid-cf{position:absolute;top:-10px;width:10px;height:16px;border-radius:2px;opacity:0;animation:kzidfall linear forwards;pointer-events:none}
+@keyframes kzidup{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
+@keyframes kzidpop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes kzidtilt{0%{opacity:0;transform:perspective(900px) rotateY(-55deg) scale(.6)}25%{opacity:1;transform:perspective(900px) rotateY(20deg) scale(1)}55%{transform:perspective(900px) rotateY(-12deg)}100%{opacity:1;transform:perspective(900px) rotateY(0)}}
+@keyframes kzidph{0%{opacity:0;transform:scale(1.6)}100%{opacity:1;transform:none}}
+@keyframes kzidspin{to{transform:rotate(360deg)}}
+@keyframes kzidshine{to{transform:translateX(120%)}}
+@keyframes kzidstamp{0%{opacity:0;transform:rotate(-12deg) scale(2.4)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes kzidfall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.kzid-k,.kzid-wrap,.kzid-ph span,.kzid-yr,.kzid-holo,.kzid-shine,.kzid-stamp,.kzid-go{animation:none;opacity:1}.kzid-shine{display:none}.kzid-stamp{transform:rotate(-12deg)}.kzid-wrap{transform:none}}
