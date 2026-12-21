@@ -1041,7 +1041,7 @@ function shuffleThen(after,info){
   var AU=craSoundOn()?craAudio():null,sndShuf=false,sndChime=false;
   var g=cv.getContext('2d');if(!g){after();return;}
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  var GL={Positive:'#4cc38a',Negative:'#ff6b73',Mixed:'#f2b84b',Neutral:'#6ea8ff'}[info.type]||'#f2b84b';
+  var GL={Positive:'#4cc38a',Negative:'#ff6b73',Mixed:'#f2b84b',Neutral:'#ffd84d'}[info.type]||'#f2b84b';
   var TAG={Positive:'Good news',Negative:'A setback',Mixed:'Mixed news',Neutral:'A decision'}[info.type]||'Your event';
   var N=10,CW=90,CH=128,DK={x:150,y:310},PV={x:480,y:692},R=400,K=.65,t0=Date.now();
   var pick=randInt(N),dv=[randInt(6)+1,randInt(6)+1];
