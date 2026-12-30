@@ -1316,7 +1316,7 @@
 /* Intro pop-up when a player opens The College Readiness Assessment: 15 x 2 x 4 = Graduation with fireworks, shown 15 seconds, closable with the X */
 (function(){
   var SHOW=15000,ov=null,timer=0,raf=0;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false; /* fireworks play even when the device's Reduce motion setting is on (owner's choice); the pop-up is short, closable and can be turned off */
   function close(){
     if(!ov)return;var o=ov;ov=null;clearTimeout(timer);cancelAnimationFrame(raf);
     document.removeEventListener('keydown',onKey);document.removeEventListener('keydown',wake);

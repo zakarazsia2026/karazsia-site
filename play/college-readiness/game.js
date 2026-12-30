@@ -550,7 +550,7 @@ var KZSND=(function(){
 })();
 function congrats(r,graduated){
   var old=document.getElementById('kzgrad');if(old)old.remove();
-  var nm=(S.name||'').trim(),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var nm=(S.name||'').trim(),calm=false; /* fireworks play even when Reduce motion is on (owner's choice) */
   var ov=document.createElement('div');ov.id='kzgrad';ov.className='ky-ov kg-ov noprint';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Congratulations, you graduated');
   ov.innerHTML='<div class="kg-stage" id="kgst"><canvas class="kg-fx" id="kgfx" width="1000" height="562"></canvas><div class="kg-txt"><h2 class="kg-h kg-p" id="kgh">Congratulations,<br><span>Blazer Alumni!</span></h2><p class="kg-s kg-p" id="kgs">You graduated'+(nm?', '+esc(nm):'')+'. Your College Readiness game is complete.</p><button type="button" class="btn kg-go kg-p" id="kggo">Continue to the hotwash</button></div>'+(calm?'':'<div class="kg-bar" aria-hidden="true"><i id="kgfill"></i></div>')+(calm?'':'<button type="button" class="kg-snd" id="kgsnd" aria-label="Turn sound off">Sound on</button>')+'</div>';
   document.body.appendChild(ov);tell({kzcr:'top'});
