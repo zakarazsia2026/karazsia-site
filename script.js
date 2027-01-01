@@ -316,6 +316,20 @@
 
 /* Videos stream straight from the server, which supports partial (Range) requests for the wargame briefing videos, so they start at once and can be skipped around without a full download first. */
 
+/* Big play button in the middle of every video (the normal controls stay at the bottom) */
+function kzBigPlay(box,v){
+  if(!box||!v||box.querySelector('.vbig'))return;
+  var b=document.createElement('button');b.type='button';b.className='vbig';b.setAttribute('aria-label','Play video');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  v.insertAdjacentElement('afterend',b);
+  function show(){b.hidden=false;}function hide(){b.hidden=true;}
+  b.addEventListener('click',function(){var p=v.play();if(p&&p.catch)p.catch(show);});
+  ['play','playing'].forEach(function(e){v.addEventListener(e,hide);});
+  ['pause','ended','error','emptied'].forEach(function(e){v.addEventListener(e,show);});
+  if(!v.paused)hide();
+}
+[].forEach.call(document.querySelectorAll('.video-wrap'),function(w){kzBigPlay(w,w.querySelector('video'));});
+
 /* Video pop-up for wargame thumbnails */
 (function(){
   var thumbs=document.querySelectorAll('.war-thumb[data-video]');
@@ -323,6 +337,7 @@
   var m=document.createElement('div');m.className='vm';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
   m.innerHTML='<button class="vm-close" type="button" aria-label="Close video">\u00d7</button><div class="vm-box"><video controls playsinline></video><div class="vm-loading">Loading video\u2026</div></div><div class="vm-skip"><button type="button" data-skip="-10" aria-label="Back 10 seconds">\u2212 10s</button><button type="button" data-skip="10" aria-label="Forward 10 seconds">+ 10s</button><button type="button" data-skip="30" aria-label="Forward 30 seconds">+ 30s</button></div><div class="vm-title"></div>';
   document.body.appendChild(m);
+  kzBigPlay(m.querySelector('.vm-box'),m.querySelector('video'));
   var v=m.querySelector('video'),t=m.querySelector('.vm-title'),ld=m.querySelector('.vm-loading'),last=null,token=0;
   function open(btn){
     last=btn;var my=++token;t.textContent=btn.dataset.title||'';
